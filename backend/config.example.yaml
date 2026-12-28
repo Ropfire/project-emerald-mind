@@ -1,0 +1,268 @@
+# Project Emerald Mind - Example Configuration
+# Copy this file to `backend/config.yaml` and fill in your API keys via `.env` or environment variables.
+
+language: "ru"  # "ru" | "en"
+
+server:
+  host: "127.0.0.1"
+  port: 23333
+  debug: false
+
+llm:
+  # Primary Provider: 'openrouter' | 'cliproxy' | 'kinetic' | 'lmstudio'
+  default_provider: "openrouter"
+
+  openrouter:
+    api_key: ""  # Set OPENROUTER_API_KEY in .env
+    base_url: "https://openrouter.ai/api/v1"
+    primary_model: "deepseek/deepseek-v4-flash"
+    vision_model: "qwen/qwen3.8-flash"
+    reasoning_model: "google/gemini-3.7-flash"
+    free_fallback_model: "nvidia/nemotron-3.5-lightning:free"
+    timeout_seconds: 60
+
+  cliproxy:
+    base_url: "http://127.0.0.1:8317/v1"
+    api_key: ""  # Set CLIPROXY_API_KEY in .env
+    primary_model: "deepseek-v4.1-flash"
+    vision_model: "deepseek-v4.1-flash-1214"
+    vision_fallback_model: "glm-5.3-flash"
+    reasoning_model: "deepseek-v4-pro"
+    fallback_model: "deepseek-v4.1-flash"
+    timeout_seconds: 60
+
+  kinetic:
+    base_url: "https://api.kineticrouter.com/v1"
+    api_key: ""  # Set KINETIC_API_KEY in .env
+    primary_model: "deepseek-v4.1-flash-1017"
+    fallback_model: "deepseek-v4.1-flash"
+    reasoning_model: "deepseek-v4-pro"
+    timeout_seconds: 60
+
+  lmstudio:
+    base_url: "http://127.0.0.1:1234/v1"
+    api_key: "lm-studio"
+    local_model: "Qwen/Qwen3.8-27B"
+    timeout_seconds: 90
+
+memory:
+  sqlite_db_path: "backend/data/memory.db"
+  diary_export_dir: "memory_diary"
+  vector_backend: "sqlite_fts5"
+  core_memory_max_tokens: 500
+
+voice:
+  # BYO-Voice: Place your own local TTS/STT endpoint or keep silent_mode: true
+  fish_audio_url: "http://127.0.0.1:7865/v1/tts"
+  fallback_tts_url: ""
+  reference_id: "default"
+  silent_mode: true
+  max_cache_entries: 32
+  stt_url: null
+  stt_model: "whisper-1"
+  stt_pc_url: "http://127.0.0.1:7870/v1/audio/transcriptions"
+  stt_server_url: ""
+  stt_connect_timeout: 2.5
+  stt_timeout_seconds: 20.0
+  stt_providers_file: "backend/data/stt_providers.json"
+  wake_word_default: "monika"
+  voiceprint_threshold: 0.65
+  state_file: "backend/data/voice_state.json"
+  timeout_seconds: 60
+
+perception:
+  enabled: true
+  source_mode: client
+  stale_seconds: 540
+  heartbeat_seconds: 20
+  keep_days: 7
+  game_vision_interval_seconds: 90
+  work_vision_interval_seconds: 120
+  app_session_duration_minutes: 10
+  session_grace_seconds: 300
+  session_min_persist_minutes: 10
+  vision_proactive_cooldown_seconds: 300
+  vision_state_file: "backend/data/vision_state.json"
+  vision_storage_dir: "backend/data/vision_frames"
+  vision_save_frames: false
+  vision_storage_max_mb: 250
+  privacy_mode_default: false
+  allow_computer_use: false
+  allow_screenshots: false  # Strictly opt-in VLM screen capture
+  vision_max_bytes: 2000000
+  vision_rotate_models: false
+  vision:
+    cloud_only: true
+    thinking:
+      type: "disabled"
+    bg_screen:
+      provider: "cliproxy"
+      model: "deepseek-v4.1-flash-1214"
+      fallback_provider: ""
+      fallback_model: ""
+      max_dim: 1024
+      timeout_seconds: 10.0
+      thinking:
+        type: "disabled"
+      dhash_dedup: true
+      dhash_max_hamming: 6
+      silent_on_error: true
+      max_fallback_retries: 0
+    user_photo:
+      provider: "cliproxy"
+      model: "deepseek-v4.1-flash-1214"
+      fallback_provider: "cliproxy"
+      fallback_model: "glm-5.3-flash"
+      max_dim: 1600
+      timeout_seconds: 25.0
+      thinking:
+        type: "disabled"
+      dhash_dedup: false
+      dhash_max_hamming: 6
+      silent_on_error: false
+      max_fallback_retries: 1
+
+intimacy:
+  allow_18_plus: false  # Strictly opt-in; 18+ prompt layer is excluded when false
+
+autonomy:
+  idle_enabled: true
+  idle_interval_seconds: 1800
+  min_idle_seconds: 1800
+  telegram_enabled: false
+  telegram_poll_timeout: 25
+  reminder_check_interval_seconds: 60
+
+smarthome:
+  enabled: false
+  ha_url: "http://127.0.0.1:8123"
+  ha_token: ""  # Set MONIKA_HA_TOKEN in .env
+  default_policy: "allow_all"
+  protected_domains:
+    - "lock"
+    - "alarm_control_panel"
+    - "siren"
+  allow_cameras: false
+  ws_enabled: true
+  proactive_events_enabled: true
+  proactive_cooldown_seconds: 1800
+  state_cache_ttl_seconds: 30
+  timeout_seconds: 10.0
+  state_file: "backend/data/smarthome_state.json"
+
+security:
+  profile: "SAFE"
+  audit_log_path: "backend/data/audit.log"
+  action_log_path: "backend/data/actions.log"
+  allowed_workspaces:
+    - "workspace"
+    - "memory_diary"
+
+observability:
+  traces_enabled: true
+  retention_days: 7
+  max_traces: 500
+  max_payload_chars: 4096
+
+recipes:
+  enabled: true
+  catalog_dir: "backend/recipes/catalog"
+  max_concurrent_runs: 2
+  default_approval_ttl_seconds: 600
+  notice_ttl_seconds: 21600
+
+diagnostics:
+  allow_remote_bundle: true
+  github_repo: "your-org/project-emerald-mind"
+  max_bundle_mb: 5
+  rate_limit_seconds: 10.0
+
+hygiene:
+  enabled: true
+  tainted_policy: "balanced"
+  prompt_budget_tokens: 16000
+  max_extra_retries_per_turn: 1
+  background_daily_token_cap: 1200000
+  background_burst_limit_10m: 30
+  leak_alert_threshold: 0.30
+  leak_samples_path: "backend/data/leak_samples.jsonl"
+  leak_samples_max: 50
+
+watchdog:
+  enabled: true
+  probe_interval_seconds: 1.5
+  micro_freeze_ms: 1000.0
+  warning_ms: 3500.0
+  critical_ms: 15000.0
+  deadlock_ms: 45000.0
+  grace_period_seconds: 15.0
+  on_deadlock: "health_503"
+  health_probe_enabled: true
+  health_probe_port: 23338
+
+notices:
+  monika_mentions_critical_tech: true
+  lease_seconds: 60
+  max_attempts: 5
+  cleanup_days: 7
+
+sandbox:
+  enabled: false
+
+graphiti:
+  enabled: false
+  host: "127.0.0.1"
+  port: 6379
+  database: "emerald_mind"
+  group_id: "monika_main"
+  password: ""  # Set MONIKA_FALKORDB_PASSWORD in .env if auth is enabled
+  mem_limit_mb: 512
+  batch_mode: true
+  batch_interval_seconds: 1800
+  max_batch_episodes: 20
+  query_timeout_ms: 200
+  query_limit: 8
+  llm_provider: "cliproxy"
+  llm_model: "deepseek-v4.1-flash"
+  thinking_disabled: true
+  exclude_vault_private: true
+  exclude_temporary_chat: true
+  backfill_default_days: 60
+  retry_queue_path: "backend/data/graphiti_retry_queue.jsonl"
+
+embedding:
+  enabled: true
+  provider: "local"  # local | cloud | disabled
+  active_space_id: "embeddinggemma-2:768"
+  model_name: "google/embeddinggemma-2"
+  dimensions: 768
+  local_url: "http://127.0.0.1:8090/v1/embeddings"
+  local_device: "cpu"
+  quantization: "q8_0"
+  cloud_fallback: false  # Never mix embeddinggemma-2:768 and gemini-embedding-2 vectors
+  cloud_provider: "gemini"
+  cloud_model: "gemini-embedding-2"
+  cloud_space_id: "gemini-embedding-2:768"
+  cloud_api_key: ""  # Set MONIKA_EMBEDDING_CLOUD_API_KEY or GEMINI_API_KEY in .env
+  fts5_ppr_fallback: true
+  multimodal_images_enabled: true
+  timeout_seconds: 15.0
+  batch_size: 16
+  max_context_tokens: 8192
+
+background_quotas:
+  enabled: true
+  daily_total_tokens: 5000000
+  on_exhausted: "skipped"  # skipped | log_only (never error)
+  protected_buckets:
+    - "night_dream"
+  min_night_dream_reserve_tokens: 250000
+  bucket_shares:
+    consolidation: 0.35
+    proactive: 0.15
+    inner_thoughts: 0.15
+    condenser: 0.15
+    idle_loop: 0.10
+    night_dream: 0.10
+  reset_hour_local: 4
+  state_file: "backend/data/bg_quotas_state.json"

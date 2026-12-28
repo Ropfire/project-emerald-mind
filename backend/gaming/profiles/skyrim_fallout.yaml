@@ -1,0 +1,18 @@
+game_id: skyrim_fallout
+display_name: "Skyrim / Fallout (Mantella)"
+process_names:
+  - skyrimse.exe
+  - skyrimvr.exe
+  - fallout4.exe
+  - fallout4vr.exe
+mode: embodied
+style_mode: lore
+non_military_style: true
+anti_spoiler: true
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: true
+ram_offload_required: false
+callout_pack: default
+notes: "Воплощённый компаньон через Mantella OpenAI-шлюз (/v1/game/{game})."

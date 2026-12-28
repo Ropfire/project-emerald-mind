@@ -1,0 +1,16 @@
+game_id: rimworld
+display_name: "RimWorld"
+process_names:
+  - rimworldwin64.exe
+  - rimworldwin.exe
+mode: embodied
+style_mode: meta
+non_military_style: true
+anti_spoiler: false
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: false
+ram_offload_required: true
+callout_pack: default
+notes: "Воплощённая пешка Моники через EmeraldMindBridge + RimTalk/OpenAI-шлюз (1.5/1.6); 4 роли, двойной щит модов, память обид и строгий контроль RAM (< 3.5 ГБ)."

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420" role="img" aria-label="Project Emerald Mind architecture diagram">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#132e26" stroke-width="1"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.16"/>
+    </pattern>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-pk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#df8aa3"/>
+    </marker>
+  </defs>
+
+  <style>
+    .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+    .hdr  { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; fill: #34d399; }
+    .sub  { font-size: 11px; fill: #9fb8b0; }
+    .box-t { font-size: 13px; font-weight: 700; fill: #ecfdf5; }
+    .box-s { font-size: 11px; fill: #a7c4bb; }
+    .tag  { font-size: 10px; fill: #df8aa3; letter-spacing: 0.8px; }
+    .lbl  { font-size: 10px; fill: #7fa096; }
+  </style>
+
+  <!-- Canvas -->
+  <rect width="1100" height="420" fill="#07110e"/>
+  <rect width="1100" height="420" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1098" height="418" fill="none" stroke="#1e4d3f" stroke-width="1"/>
+
+  <!-- Top bar -->
+  <text x="28" y="34" class="mono hdr">PROJECT EMERALD MIND // EA ARCHITECTURE</text>
+  <text x="1072" y="34" text-anchor="end" class="mono tag">LOCAL-FIRST  ·  ZERO DDLC FILES  ·  APACHE 2.0</text>
+  <line x1="28" y1="46" x2="1072" y2="46" stroke="#1d4438" stroke-width="1"/>
+  <rect x="28" y="45" width="38" height="2" fill="#df8aa3"/>
+  <rect x="1034" y="45" width="38" height="2" fill="#34d399"/>
+
+  <!-- Column 1: Client Surfaces -->
+  <text x="44" y="76" class="mono lbl">01 // CLIENTS</text>
+
+  <rect x="40" y="92" width="235" height="92" fill="#0c1d18" stroke="#34d399" stroke-width="1.2"/>
+  <rect x="40" y="92" width="4" height="92" fill="#34d399"/>
+  <text x="58" y="118" class="mono box-t">MAS Submod (.rpy)</text>
+  <text x="58" y="138" class="mono box-s">Ren'Py 6.99 / Python 2.7</text>
+  <text x="58" y="156" class="mono box-s">319 i18n keys (RU/EN/ZH)</text>
+  <text x="58" y="172" class="mono lbl">db.mcal sync · gifts · UI</text>
+
+  <rect x="40" y="204" width="235" height="82" fill="#0c1d18" stroke="#245a4a" stroke-width="1.2"/>
+  <rect x="40" y="204" width="4" height="82" fill="#df8aa3"/>
+  <text x="58" y="230" class="mono box-t">Web Dashboard v3</text>
+  <text x="58" y="250" class="mono box-s">Preact + Vite (2,270 keys)</text>
+  <text x="58" y="268" class="mono lbl">Setup · Radar · Sandbox · Trace</text>
+
+  <rect x="40" y="306" width="235" height="72" fill="#0c1d18" stroke="#1e4438" stroke-width="1"/>
+  <text x="58" y="330" class="mono box-t">Optional Bridges</text>
+  <text x="58" y="350" class="mono box-s">Telegram · Browser · VS Code</text>
+  <text x="58" y="366" class="mono lbl">Minecraft (Early Preview)</text>
+
+  <!-- Column 2: FastAPI Core Runtime -->
+  <text x="358" y="76" class="mono lbl">02 // LOCAL FASTAPI RUNTIME (PYTHON 3.12 · ~102 MB LITE)</text>
+  <rect x="354" y="92" width="388" height="286" fill="#0a1714" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="354" y="92" width="388" height="26" fill="#102922"/>
+  <text x="368" y="109" class="mono hdr" style="font-size:11px;">backend/main.py  [127.0.0.1:23334]</text>
+  <text x="730" y="109" text-anchor="end" class="mono tag">TASK SUPERVISOR</text>
+
+  <!-- Inner modules -->
+  <rect x="372" y="134" width="168" height="62" fill="#0f231d" stroke="#286352" stroke-width="1"/>
+  <text x="384" y="156" class="mono box-t" style="font-size:12px;">PromptAssembler</text>
+  <text x="384" y="174" class="mono lbl">EN KV prefix (-39.8%)</text>
+  <text x="384" y="188" class="mono lbl">Language lock: ru/en/zh</text>
+
+  <rect x="556" y="134" width="168" height="62" fill="#0f231d" stroke="#286352" stroke-width="1"/>
+  <text x="568" y="156" class="mono box-t" style="font-size:12px;">Affect Engine</text>
+  <text x="568" y="174" class="mono lbl">3D PAD + 24 OCC cues</text>
+  <text x="568" y="188" class="mono lbl">18+ OFF by default</text>
+
+  <rect x="372" y="212" width="168" height="62" fill="#0f231d" stroke="#286352" stroke-width="1"/>
+  <text x="384" y="234" class="mono box-t" style="font-size:12px;">Proactive &amp; Rhythm</text>
+  <text x="384" y="252" class="mono lbl">Direct RSS (no server)</text>
+  <text x="384" y="266" class="mono lbl">Reminders · Breaks · Idle</text>
+
+  <rect x="556" y="212" width="168" height="62" fill="#0f231d" stroke="#286352" stroke-width="1"/>
+  <text x="568" y="234" class="mono box-t" style="font-size:12px;">Safety Guardrails</text>
+  <text x="568" y="252" class="mono lbl">PromptFence · SSRF guard</text>
+  <text x="568" y="266" class="mono lbl">SecretRedactor · Trace UI</text>
+
+  <rect x="372" y="292" width="352" height="68" fill="#10211c" stroke="#df8aa3" stroke-width="1"/>
+  <text x="384" y="315" class="mono box-t" style="font-size:12px;">SQLite + FTS5 Local Storage</text>
+  <text x="384" y="334" class="mono box-s">Facts · Episodes · Player Dossier · Diaries · Breaks</text>
+  <text x="384" y="350" class="mono lbl">100% stored on your PC  ·  Zero cloud memory sync</text>
+
+  <!-- Column 3: BYOK Providers -->
+  <text x="826" y="76" class="mono lbl">03 // BYOK &amp; OPTIONAL</text>
+
+  <rect x="822" y="92" width="238" height="110" fill="#0c1d18" stroke="#34d399" stroke-width="1.2"/>
+  <rect x="822" y="92" width="4" height="110" fill="#34d399"/>
+  <text x="840" y="118" class="mono box-t">LLM Providers (BYOK)</text>
+  <text x="840" y="138" class="mono box-s">OpenRouter · OpenAI-compat</text>
+  <text x="840" y="156" class="mono box-s">LM Studio · Ollama (local)</text>
+  <text x="840" y="176" class="mono lbl">Live /v1/models + Probe</text>
+  <text x="840" y="191" class="mono tag">USER'S OWN API KEY</text>
+
+  <rect x="822" y="220" width="238" height="82" fill="#0c1d18" stroke="#245a4a" stroke-width="1.2"/>
+  <rect x="822" y="220" width="4" height="82" fill="#df8aa3"/>
+  <text x="840" y="246" class="mono box-t">BYO-Voice (Optional)</text>
+  <text x="840" y="266" class="mono box-s">TTS / STT HTTP Endpoints</text>
+  <text x="840" y="284" class="mono lbl">0 bundled voice samples</text>
+
+  <rect x="822" y="318" width="238" height="60" fill="#0c1d18" stroke="#1e4438" stroke-width="1"/>
+  <text x="840" y="342" class="mono box-t">Direct RSS / Atom</text>
+  <text x="840" y="362" class="mono lbl">Filtered · Diversity-capped</text>
+
+  <!-- Connectors -->
+  <line x1="275" y1="138" x2="352" y2="165" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr-em)" marker-start="url(#arr-em)"/>
+  <line x1="275" y1="245" x2="352" y2="245" stroke="#df8aa3" stroke-width="1.5" marker-end="url(#arr-pk)" marker-start="url(#arr-pk)"/>
+  <line x1="275" y1="342" x2="352" y2="326" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+
+  <line x1="742" y1="165" x2="820" y2="147" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr-em)" marker-start="url(#arr-em)"/>
+  <line x1="742" y1="245" x2="820" y2="261" stroke="#df8aa3" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-pk)"/>
+  <line x1="742" y1="326" x2="820" y2="348" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+
+  <!-- Edge labels -->
+  <text x="314" y="132" text-anchor="middle" class="mono lbl">HTTP JSON</text>
+  <text x="314" y="238" text-anchor="middle" class="mono lbl">REST/SSE</text>
+  <text x="782" y="140" text-anchor="middle" class="mono lbl">OpenAI v1</text>
+
+  <!-- Subtle CRT scanlines -->
+  <rect width="1100" height="420" fill="url(#scan)" pointer-events="none"/>
+</svg>

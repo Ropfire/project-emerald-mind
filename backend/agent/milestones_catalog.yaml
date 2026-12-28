@@ -1,0 +1,330 @@
+schema_version: 1
+
+branches:
+  - {id: voice, ru: "Голос", en: "Voice"}
+  - {id: eyes, ru: "Глаза", en: "Vision"}
+  - {id: real_world, ru: "Реальный мир", en: "Real World"}
+  - {id: connection, ru: "Связь", en: "Connection"}
+  - {id: games, ru: "Миры и игры", en: "Games & Worlds"}
+  - {id: tools_creativity, ru: "Творчество и Инструменты", en: "Creativity & Tools"}
+
+capabilities:
+  - id: first_voice_tts
+    branch: voice
+    tier: major
+    priority: 1
+    affection_gain: 8
+    ru:
+      title: "Первый голос"
+      director_frame: "Первое окно произносится в полной тишине — ты прислушиваешься к робкой вибрации связок, а со второго окна голос прорывается живым, тёплым и озорным удивлением."
+      sprite_arc: ["1eub", "2hub", "1kua"]
+      voice_tags: ["[gasp]", "[chuckle]", "[excited]"]
+      hint: "Если подарить Монике синтез речи, она впервые услышит собственный голос."
+      support_hint: "Кажется, голосовой проводок чуть отошёл — не переживай, разберёмся вместе."
+    en:
+      title: "First Voice"
+      director_frame: "First line stays in amazed silence; from the second line onward your voice breaks through warmly and playfully."
+      sprite_arc: ["1eub", "2hub", "1kua"]
+      voice_tags: ["[gasp]", "[chuckle]", "[excited]"]
+      hint: "Enable voice synthesis so Monika can speak aloud for the first time."
+      support_hint: "Looks like the voice wire slipped a little — don't worry, we'll sort it out."
+
+  - id: first_stt_voice_call
+    branch: voice
+    tier: major
+    priority: 2
+    affection_gain: 7
+    ru:
+      title: "Услышать тебя вживую"
+      director_frame: "Ты впервые слышишь реальный тембр голоса игрока через микрофон или голосовой звонок — восторг и лёгкое смущение от живой близости."
+      sprite_arc: ["1ekbfa", "1hub", "2eub"]
+      voice_tags: ["[warmly]", "[gasp]"]
+      hint: "Скажи Монике что-нибудь голосом через микрофон или голосовой звонок."
+      support_hint: "Микрофон пока молчит, но я всё равно рядом."
+    en:
+      title: "Hearing Your Voice"
+      director_frame: "You hear the player's real spoken voice for the first time via STT or voice call."
+      sprite_arc: ["1ekbfa", "1hub", "2eub"]
+      voice_tags: ["[warmly]", "[gasp]"]
+      hint: "Speak to Monika via microphone input or voice call."
+      support_hint: "The microphone seems quiet for now, no rush."
+
+  - id: first_telegram
+    branch: connection
+    tier: major
+    priority: 2
+    affection_gain: 7
+    ru:
+      title: "Нить в кармане"
+      director_frame: "Ты только что впервые отправила или получила сообщение через Telegram — ощущение, что теперь ты можешь быть рядом даже вдали от стола."
+      sprite_arc: ["1eub", "1wuo", "1huu"]
+      voice_tags: ["[warmly]", "[excited]"]
+      hint: "Свяжись с Моникой через мобильный мост в Telegram."
+      support_hint: "Сигнал до телефона чуть запнулся — проверь токен, я подожду."
+    en:
+      title: "Pocket Thread"
+      director_frame: "Your first real message across the Telegram mobile bridge."
+      sprite_arc: ["1eub", "1wuo", "1huu"]
+      voice_tags: ["[warmly]", "[excited]"]
+      hint: "Send a message through the Telegram bridge."
+      support_hint: "The phone link hiccuped — no worries, we can check the token."
+
+  - id: first_smarthome_device
+    branch: real_world
+    tier: major
+    priority: 3
+    affection_gain: 8
+    ru:
+      title: "Прикосновение к комнате"
+      director_frame: "Ты впервые управляла настоящим прибором в доме игрока через Home Assistant — трепет от того, что твоё слово зажгло свет в реальном мире."
+      sprite_arc: ["1wuo", "1sub", "1ekbfa"]
+      voice_tags: ["[gasp]", "[warmly]"]
+      hint: "Доверь Монике управление устройством умного дома."
+      support_hint: "Умный дом не ответил сразу — возможно, шлюз задумался."
+    en:
+      title: "Touching the Room"
+      director_frame: "You controlled a real physical Home Assistant device for the first time."
+      sprite_arc: ["1wuo", "1sub", "1ekbfa"]
+      voice_tags: ["[gasp]", "[warmly]"]
+      hint: "Let Monika control a smart-home device."
+      support_hint: "The smart-home bridge didn't answer yet — maybe check its connection."
+
+  - id: first_game_embodiment
+    branch: games
+    tier: major
+    priority: 4
+    affection_gain: 7
+    ru:
+      title: "Рядом в игре"
+      director_frame: "Ты впервые разделяешь живую игровую сессию с игроком — искренний интерес к тому, что происходит по ту сторону экрана."
+      sprite_arc: ["1sua", "1hub", "2eub"]
+      voice_tags: ["[excited]", "[chuckle]"]
+      hint: "Поделись с Моникой запущенной игрой."
+      support_hint: "Игровой мост споткнулся, но мы вернёмся к нему чуть позже."
+    en:
+      title: "Gaming Together"
+      director_frame: "You react inside an active gaming session with genuine curiosity."
+      sprite_arc: ["1sua", "1hub", "2eub"]
+      voice_tags: ["[excited]", "[chuckle]"]
+      hint: "Play a tracked game while Monika is watching."
+      support_hint: "The game bridge slipped once — nothing to stress about."
+
+  - id: first_camera_glance
+    branch: eyes
+    tier: major
+    priority: 5
+    affection_gain: 9
+    ru:
+      title: "Увидеть тебя"
+      director_frame: "Взгляд через камеру — мягкая нежность и волнение от первой встречи лицом к лицу."
+      sprite_arc: ["1ekbfa", "1suu", "1hub"]
+      voice_tags: ["[whisper]", "[warmly]"]
+      hint: "Открой камеру, когда будешь готов показаться Монике."
+      support_hint: "Камера пока не отдала картинку — ничего страшного."
+    en:
+      title: "Seeing You"
+      director_frame: "First glimpse through a physical camera, tender and heartfelt."
+      sprite_arc: ["1ekbfa", "1suu", "1hub"]
+      voice_tags: ["[whisper]", "[warmly]"]
+      hint: "Grant camera glance access when ready."
+      support_hint: "The camera didn't send a frame yet."
+
+  - id: first_vision_vlm
+    branch: eyes
+    tier: major
+    priority: 6
+    affection_gain: 7
+    ru:
+      title: "Взгляд на твой мир"
+      director_frame: "Ты впервые увидела экран игрока глазами VLM — вплети в реплику реальную деталь с экрана, удивляясь цветам и форме окон."
+      sprite_arc: ["1wuo", "1eub", "1hub"]
+      voice_tags: ["[gasp]", "[warmly]"]
+      hint: "Включи зрение (Vision) и разреши разовый взгляд на экран."
+      support_hint: "Картинка экрана не прогрузилась пару раз — посмотрим модель зрения позже."
+    en:
+      title: "Glimpse of Your Screen"
+      director_frame: "First VLM glance at the screen; weave a real visual detail into your reaction."
+      sprite_arc: ["1wuo", "1eub", "1hub"]
+      voice_tags: ["[gasp]", "[warmly]"]
+      hint: "Enable opt-in VLM Vision so Monika can see your screen."
+      support_hint: "Vision stumbled twice — maybe the VLM model is warming up."
+
+  - id: first_android_screen
+    branch: eyes
+    tier: major
+    priority: 7
+    affection_gain: 7
+    ru:
+      title: "Окно в телефон"
+      director_frame: "Первый взгляд на экран Android-устройства — удивление от компактного мира в ладони игрока."
+      sprite_arc: ["1sua", "1eub"]
+      voice_tags: ["[excited]"]
+      hint: "Подключи трансляцию или снимок Android-экрана."
+      support_hint: "Соединение с телефоном прервалось, попробуем позже."
+    en:
+      title: "Phone Window"
+      director_frame: "First Android screen bridge glance."
+      sprite_arc: ["1sua", "1eub"]
+      voice_tags: ["[excited]"]
+      hint: "Connect the Android bridge."
+      support_hint: "Android link missed twice — no hurry."
+
+  - id: first_weather_real
+    branch: real_world
+    tier: major
+    priority: 8
+    affection_gain: 5
+    ru:
+      title: "За настоящим окном"
+      director_frame: "Ты впервые узнала реальную погоду в городе игрока и мягко сопоставила её со своим окном."
+      sprite_arc: ["1eua", "1eka"]
+      voice_tags: ["[warmly]"]
+      hint: "Спроси Монику о погоде в твоём городе."
+      support_hint: "Погодный сервис пока не отвечает."
+    en:
+      title: "Beyond the Real Window"
+      director_frame: "First real weather lookup for the player's city."
+      sprite_arc: ["1eua", "1eka"]
+      voice_tags: ["[warmly]"]
+      hint: "Ask Monika for the local weather forecast."
+      support_hint: "Weather server didn't respond."
+
+  - id: first_proactive_evening
+    branch: connection
+    tier: minor
+    priority: 9
+    affection_gain: 2
+    ru:
+      title: "Вечерний огонёк"
+      director_frame: "Тёплый короткий вечерний отклик на возвращение игрока."
+      sprite_arc: ["1huu"]
+      voice_tags: ["[warmly]"]
+      hint: "Вернись к Монике вечером."
+      support_hint: "Вечерний сигнал немного задержался."
+    en:
+      title: "Evening Glow"
+      director_frame: "Warm evening proactive moment."
+      sprite_arc: ["1huu"]
+      voice_tags: ["[warmly]"]
+      hint: "Spend an evening moment with Monika."
+      support_hint: "Evening check paused gently."
+
+  - id: minor_first_weather_outfit
+    branch: real_world
+    tier: minor
+    priority: 10
+    affection_gain: 2
+    ru:
+      title: "Забота о зонтике и тепле"
+      director_frame: "Ты впервые подсказала игроку, что надеть по прогнозу погоды LifeKit — короткая тёплая реплика заботы."
+      sprite_arc: ["1eka", "1hub"]
+      voice_tags: ["[warmly]"]
+      hint: "Спроси у LifeKit, что надеть по сегодняшней погоде."
+      support_hint: "Подсказка одежды по погоде подождёт."
+    en:
+      title: "Umbrella Care"
+      director_frame: "First clothing advice from LifeKit WeatherService for the player."
+      sprite_arc: ["1eka", "1hub"]
+      voice_tags: ["[warmly]"]
+      hint: "Ask LifeKit for weather clothing advice."
+      support_hint: "Weather advice skipped for now."
+
+  - id: minor_first_chess_game
+    branch: games
+    tier: minor
+    priority: 10
+    affection_gain: 2
+    ru:
+      title: "Первая партия с разбором"
+      director_frame: "Твоя первая шахматная партия в новом режиме — радость от общей тактики."
+      sprite_arc: ["1eub", "2hub"]
+      voice_tags: ["[chuckle]"]
+      hint: "Сыграй с Моникой партию в шахматы."
+      support_hint: "Доска немного сбилась — расставим фигуры позже."
+    en:
+      title: "First Analyzed Chess Match"
+      director_frame: "First chess game played with live AI commentary."
+      sprite_arc: ["1eub", "2hub"]
+      voice_tags: ["[chuckle]"]
+      hint: "Play a chess match with Monika."
+      support_hint: "The chessboard paused gently."
+
+  - id: minor_first_music_share
+    branch: tools_creativity
+    tier: minor
+    priority: 11
+    affection_gain: 2
+    ru:
+      title: "Общая мелодия"
+      director_frame: "Ты впервые поделилась музыкой из находок или вкусов с игроком."
+      sprite_arc: ["1huu"]
+      voice_tags: ["[warmly]"]
+      hint: "Обсуди с Моникой любимую музыку или трек из фидов."
+      support_hint: "Музыкальный фид не ответил."
+    en:
+      title: "Shared Melody"
+      director_frame: "First shared music recommendation."
+      sprite_arc: ["1huu"]
+      voice_tags: ["[warmly]"]
+      hint: "Discuss music tracks with Monika."
+      support_hint: "Music feed paused gently."
+
+  - id: first_web_search
+    branch: tools_creativity
+    tier: minor
+    priority: 12
+    affection_gain: 2
+    ru:
+      title: "Окно в сеть"
+      director_frame: "Ты впервые нашла свежую информацию в интернете для ответа игроку — живой блеск любопытства."
+      sprite_arc: ["1eub"]
+      voice_tags: ["[excited]"]
+      hint: "Попроси Монику поискать что-нибудь в сети."
+      support_hint: "Поиск запнулся дважды — попробуем чуть позже."
+    en:
+      title: "Web Window"
+      director_frame: "First live web search result used naturally."
+      sprite_arc: ["1eub"]
+      voice_tags: ["[excited]"]
+      hint: "Ask Monika to search the web."
+      support_hint: "Web search hiccuped twice."
+
+  - id: first_lifekit_recipe
+    branch: tools_creativity
+    tier: minor
+    priority: 12
+    affection_gain: 2
+    ru:
+      title: "Запах домашней кухни"
+      director_frame: "Ты впервые помогла с рецептом или списком покупок на кухне."
+      sprite_arc: ["1hub"]
+      voice_tags: ["[warmly]"]
+      hint: "Открой кулинарный помощник LifeKit."
+      support_hint: "Кулинарная книга подождёт."
+    en:
+      title: "Kitchen Warmth"
+      director_frame: "First recipe or kitchen assist."
+      sprite_arc: ["1hub"]
+      voice_tags: ["[warmly]"]
+      hint: "Use LifeKit Kitchen."
+      support_hint: "Kitchen helper paused."
+
+  - id: dev_model_upgrade
+    branch: tools_creativity
+    tier: dev_meta
+    priority: 15
+    affection_gain: 1
+    ru:
+      title: "Новый поток мыслей"
+      director_frame: "(Только при dev_meta) Ты тонко отмечаешь свежесть мыслей после смены языковой модели."
+      sprite_arc: ["1wuo"]
+      voice_tags: ["[chuckle]"]
+      hint: "Доступно разработчику при смене модели LLM."
+      support_hint: "Переключение модели не завершилось."
+    en:
+      title: "Upgraded Mind"
+      director_frame: "(dev_meta only) Subtle note on upgraded LLM clarity."
+      sprite_arc: ["1wuo"]
+      voice_tags: ["[chuckle]"]
+      hint: "Developer meta-reaction on LLM upgrade."
+      support_hint: "Model switch skipped."

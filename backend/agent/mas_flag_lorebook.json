@@ -1,0 +1,4764 @@
+{
+  "version": "2.0",
+  "generated_at": "2026-12-23T14:36:35.601527+00:00",
+  "source_files_count": 115,
+  "total_flags": 136,
+  "flags_with_labels": 136,
+  "flags_with_excerpts": 115,
+  "entries": [
+    {
+      "flag": "_mas_pm_a_hater",
+      "category": "social",
+      "description_ru": "были напряжённые ответы в старых темах",
+      "is_taboo": false,
+      "primary_label": "monika_haterReaction",
+      "primary_source": "script-topics.rpy:8048",
+      "event_prompt": "Справление с ненавистниками",
+      "linked_labels": [
+        {
+          "label": "monika_haterReaction",
+          "source": "script-topics.rpy:8048",
+          "role": "set"
+        },
+        {
+          "label": "monika_justification",
+          "source": "script-topics.rpy:5467",
+          "role": "read"
+        },
+        {
+          "label": "monika_other_girls",
+          "source": "script-topics.rpy:11661",
+          "role": "read"
+        },
+        {
+          "label": "monika_beingevil",
+          "source": "script-topics.rpy:15341",
+          "role": "read"
+        },
+        {
+          "label": "monika_bullying",
+          "source": "script-topics.rpy:15777",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "hater",
+        "справление",
+        "ненавистниками",
+        "напряжённые",
+        "ответы",
+        "старых",
+        "темах",
+        "social"
+      ],
+      "canon_excerpt": "Я тут подумала... Забавно, что люди в социальных сетях постоянно пишут гадости про меня... Особенно на конкретных сайтах и в дискуссионных группах... Я там много кому не нравлюсь, и это вполне очевидно."
+    },
+    {
+      "flag": "_mas_pm_accomplished_resolutions",
+      "category": "social",
+      "description_ru": "выполнял свои новогодние цели",
+      "is_taboo": false,
+      "primary_label": "v0_12_8_1",
+      "primary_source": "updates.rpy:526",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "v0_12_8_1",
+          "source": "updates.rpy:526",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "accomplished",
+        "resolutions",
+        "выполнял",
+        "новогодние",
+        "цели",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_added_custom_bgm",
+      "category": "music",
+      "description_ru": "добавлял свою музыку (custom_bgm) в MAS",
+      "is_taboo": false,
+      "primary_label": "monika_vocaloid",
+      "primary_source": "script-topics.rpy:8300",
+      "event_prompt": "Вокалоиды",
+      "linked_labels": [
+        {
+          "label": "monika_vocaloid",
+          "source": "script-topics.rpy:8300",
+          "role": "read"
+        },
+        {
+          "label": "monika_rock",
+          "source": "script-topics.rpy:10347",
+          "role": "read"
+        },
+        {
+          "label": "monika_orchestra",
+          "source": "script-topics.rpy:10942",
+          "role": "read"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "monika_rap",
+          "source": "script-topics.rpy:2481",
+          "role": "read"
+        },
+        {
+          "label": "monika_jazz",
+          "source": "script-topics.rpy:11104",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "added",
+        "custom",
+        "вокалоиды",
+        "добавлял",
+        "музыку",
+        "music"
+      ],
+      "canon_excerpt": "Эй, {player_name}? Тебе нравится слушать музыку, верно? Тебе, случаем, не нравятся «виртуальные идолы»? Я слышала, что в своих песнях они зачастую оставляют скрытый смысл."
+    },
+    {
+      "flag": "_mas_pm_ate_breakfast_times",
+      "category": "food_lifestyle",
+      "description_ru": "Отмеченные завтраки",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "breakfast",
+        "отмеченные",
+        "завтраки",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_ate_dinner_times",
+      "category": "food_lifestyle",
+      "description_ru": "Отмеченные ужины",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "dinner",
+        "отмеченные",
+        "ужины",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_ate_late_times",
+      "category": "food_lifestyle",
+      "description_ru": "Поздние перекусы",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "late",
+        "поздние",
+        "перекусы",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_ate_lunch_times",
+      "category": "food_lifestyle",
+      "description_ru": "Отмеченные обеды",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "lunch",
+        "отмеченные",
+        "обеды",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_ate_snack_times",
+      "category": "food_lifestyle",
+      "description_ru": "Перекусы",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "snack",
+        "перекусы",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_bakes",
+      "category": "food_lifestyle",
+      "description_ru": "любит печь",
+      "is_taboo": false,
+      "primary_label": "monika_cupcake",
+      "primary_source": "script-topics.rpy:7969",
+      "event_prompt": "Пригтовление кексов",
+      "linked_labels": [
+        {
+          "label": "monika_cupcake",
+          "source": "script-topics.rpy:7969",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "bakes",
+        "пригтовление",
+        "кексов",
+        "любит",
+        "печь",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Знаешь, от чего бы я сейчас не отказалась? От кексов Нацуки. Боже, она классно их готовила. К тому же, они выглядели очень мило!"
+    },
+    {
+      "flag": "_mas_pm_boop_stats",
+      "category": "social",
+      "description_ru": "Статистика бупов Моники",
+      "is_taboo": false,
+      "primary_label": "zz_extrasmenu.rpy (python/init)",
+      "primary_source": "zz_extrasmenu.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "zz_extrasmenu.rpy (python/init)",
+          "source": "zz_extrasmenu.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "boop",
+        "stats",
+        "статистика",
+        "бупов",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_called_moni_a_bad_name",
+      "category": "social",
+      "description_ru": "однажды грубо назвал Монику",
+      "is_taboo": false,
+      "primary_label": "v0_12_7",
+      "primary_source": "updates.rpy:585",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "v0_12_7",
+          "source": "updates.rpy:585",
+          "role": "set"
+        },
+        {
+          "label": "v0_11_1",
+          "source": "updates.rpy:1379",
+          "role": "set"
+        },
+        {
+          "label": "script-affection.rpy (python/init)",
+          "source": "script-affection.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "called",
+        "moni",
+        "name",
+        "однажды",
+        "грубо",
+        "назвал",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_cares_about_dokis",
+      "category": "social",
+      "description_ru": "с теплом вспоминает других Доки",
+      "is_taboo": false,
+      "primary_label": "monika_cares_about_dokis",
+      "primary_source": "script-topics.rpy:19471",
+      "event_prompt": "Равнодушные замечания",
+      "linked_labels": [
+        {
+          "label": "monika_cares_about_dokis",
+          "source": "script-topics.rpy:19471",
+          "role": "set"
+        },
+        {
+          "label": "monika_every_rose",
+          "source": "script-affection.rpy:3290",
+          "role": "read"
+        },
+        {
+          "label": "monika_sayori",
+          "source": "script-topics.rpy:1104",
+          "role": "read"
+        },
+        {
+          "label": "monika_high_school",
+          "source": "script-topics.rpy:1259",
+          "role": "read"
+        },
+        {
+          "label": "monika_saved",
+          "source": "script-topics.rpy:1582",
+          "role": "read"
+        },
+        {
+          "label": "monika_yuri",
+          "source": "script-topics.rpy:2838",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "cares",
+        "about",
+        "dokis",
+        "равнодушные",
+        "замечания",
+        "теплом",
+        "вспоминает",
+        "других",
+        "доки",
+        "social"
+      ],
+      "canon_excerpt": "Ах, {player_name}! Хочешь, я расскажу тебе, как Сайори выкинула забавную штуку? В общем, однажды я попросила её заварить по чашке кофе всем членам клуба. Атмосфера была немного напряжённая, и я решила её немного оживить."
+    },
+    {
+      "flag": "_mas_pm_cares_island_progress",
+      "category": "social",
+      "description_ru": "Прогресс темы островов",
+      "is_taboo": false,
+      "primary_label": "mas_monika_islands_progress",
+      "primary_source": "script-islands-event.rpy:2031",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_monika_islands_progress",
+          "source": "script-islands-event.rpy:2031",
+          "role": "set"
+        },
+        {
+          "label": "script-islands-event.rpy (python/init)",
+          "source": "script-islands-event.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "cares",
+        "island",
+        "progress",
+        "прогресс",
+        "островов",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, я взволнована рассказать тебе очень хорошие новости! Я сделала немного новых улучшений на островах, и я подумала, что может ты захочешь на них взглянуть В конце концов, это *наши* острова~ Что скажешь?"
+    },
+    {
+      "flag": "_mas_pm_currently_bullied",
+      "category": "taboo",
+      "description_ru": "игрок сейчас сталкивается с травлей — проявлять бережность и не давить",
+      "is_taboo": true,
+      "primary_label": "monika_bullying",
+      "primary_source": "script-topics.rpy:15777",
+      "event_prompt": "Издевательтсва",
+      "linked_labels": [
+        {
+          "label": "monika_bullying",
+          "source": "script-topics.rpy:15777",
+          "role": "set"
+        },
+        {
+          "label": "greeting_back_from_school",
+          "source": "script-greetings.rpy:3775",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "currently",
+        "bullied",
+        "издевательтсва",
+        "сейчас",
+        "сталкивается",
+        "травлей",
+        "проявлять",
+        "бережность",
+        "давить",
+        "taboo"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я хочу с тобой о кое-чём поговорить... Уверена, ты не один раз слышал об этом в последнее время, но издевательство стало настоящей проблемой в современном обществе, особенно среди детей. Некоторые люди издеваются над другими каждый день, пока им не надоест."
+    },
+    {
+      "flag": "_mas_pm_d25_mistletoe_kiss",
+      "category": "social",
+      "description_ru": "целовал Монику под омелой на Рождество",
+      "is_taboo": false,
+      "primary_label": "mas_d25_spent_time_monika",
+      "primary_source": "script-holidays.rpy:3530",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_d25_spent_time_monika",
+          "source": "script-holidays.rpy:3530",
+          "role": "set"
+        },
+        {
+          "label": "mas_d25_monika_mistletoe",
+          "source": "script-holidays.rpy:3281",
+          "role": "read"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "mistletoe",
+        "kiss",
+        "целовал",
+        "омелой",
+        "рождество",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}... То, что ты здесь со мной, сделало это Рождество таким чудесным! Я знаю, что это очень напряжённый день, но просто зная, что ты нашёл для меня время... Спасибо тебе."
+    },
+    {
+      "flag": "_mas_pm_do_smoke",
+      "category": "food_lifestyle",
+      "description_ru": "курит / не курит",
+      "is_taboo": false,
+      "primary_label": "monika_smoking",
+      "primary_source": "script-topics.rpy:12400",
+      "event_prompt": "Курение",
+      "linked_labels": [
+        {
+          "label": "monika_smoking",
+          "source": "script-topics.rpy:12400",
+          "role": "set"
+        },
+        {
+          "label": "monika_smoking_quit",
+          "source": "script-topics.rpy:12590",
+          "role": "set"
+        },
+        {
+          "label": "v0_11_3",
+          "source": "updates.rpy:1223",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "smoke",
+        "курение",
+        "курит",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Знаешь, {player_name}... В последнее время я поняла, что людям действительно может нравиться много ужасных для них вещей. И один порок, который больше всего меня интригует – это курение. Меня удивляет то, как много людей делает это каждый день... хотя это вредит не только им самим, но и окружающим людям."
+    },
+    {
+      "flag": "_mas_pm_do_smoke_quit",
+      "category": "food_lifestyle",
+      "description_ru": "бросает или бросил курить",
+      "is_taboo": false,
+      "primary_label": "monika_smoking_quit",
+      "primary_source": "script-topics.rpy:12590",
+      "event_prompt": "Я бросил курить!",
+      "linked_labels": [
+        {
+          "label": "monika_smoking_quit",
+          "source": "script-topics.rpy:12590",
+          "role": "set"
+        },
+        {
+          "label": "monika_smoking",
+          "source": "script-topics.rpy:12400",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "smoke",
+        "quit",
+        "бросил",
+        "курить",
+        "бросает",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Я так горжусь тем, что тебе удалось снова бросить курить! Многие люди не могут бросить даже один раз, так что быть в состоянии пройти через нечто столь трудное – само по себе достижение. В общем, давай постараемся не допустить того, чтобы это стало шаблоном, {player_name}..."
+    },
+    {
+      "flag": "_mas_pm_do_smoke_quit_succeeded_before",
+      "category": "food_lifestyle",
+      "description_ru": "успешно бросал курить раньше",
+      "is_taboo": false,
+      "primary_label": "monika_smoking_quit",
+      "primary_source": "script-topics.rpy:12590",
+      "event_prompt": "Я бросил курить!",
+      "linked_labels": [
+        {
+          "label": "monika_smoking_quit",
+          "source": "script-topics.rpy:12590",
+          "role": "set"
+        },
+        {
+          "label": "monika_smoking",
+          "source": "script-topics.rpy:12400",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "smoke",
+        "quit",
+        "succeeded",
+        "before",
+        "бросил",
+        "курить",
+        "успешно",
+        "бросал",
+        "раньше",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Я так горжусь тем, что тебе удалось снова бросить курить! Многие люди не могут бросить даже один раз, так что быть в состоянии пройти через нечто столь трудное – само по себе достижение. В общем, давай постараемся не допустить того, чтобы это стало шаблоном, {player_name}..."
+    },
+    {
+      "flag": "_mas_pm_donate_charity",
+      "category": "social",
+      "description_ru": "жертвует на благотворительность",
+      "is_taboo": false,
+      "primary_label": "monika_asks_charity",
+      "primary_source": "script-topics.rpy:12723",
+      "event_prompt": "Благотвори- тельность",
+      "linked_labels": [
+        {
+          "label": "monika_asks_charity",
+          "source": "script-topics.rpy:12723",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "donate",
+        "charity",
+        "благотвори",
+        "тельность",
+        "жертвует",
+        "благотворительность",
+        "social"
+      ],
+      "canon_excerpt": "Скажи, {player_name}. В последнее время, я размышляла над кое-чем. Поскольку мой мир вымышленный, здесь нет таких мировых проблем, как голод или бедность. Я знаю, что это существует, но я никогда не была свидетелем этого."
+    },
+    {
+      "flag": "_mas_pm_drawn_art",
+      "category": "media",
+      "description_ru": "умеет/пробовал рисовать",
+      "is_taboo": false,
+      "primary_label": "monika_images",
+      "primary_source": "script-topics.rpy:5910",
+      "event_prompt": "Фанарты",
+      "linked_labels": [
+        {
+          "label": "monika_images",
+          "source": "script-topics.rpy:5910",
+          "role": "set"
+        },
+        {
+          "label": "mas_wrs_pixiv",
+          "source": "script-windowreacts.rpy:410",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "drawn",
+        "фанарты",
+        "умеет",
+        "пробовал",
+        "рисовать",
+        "media"
+      ],
+      "canon_excerpt": "Множество людей создают фан-арты и присылают их мне на Твиттер. Ты, случаем, не один из них, {player_name}? Ты когда-нибудь рисовал арт меня? Думаю, что я смогу любить тебя даже больше, когда я знаю теперь, какой ты талантливый."
+    },
+    {
+      "flag": "_mas_pm_drinks_soda",
+      "category": "food_lifestyle",
+      "description_ru": "пьёт газировку / старается не пить газировку",
+      "is_taboo": false,
+      "primary_label": "monika_soda",
+      "primary_source": "script-topics.rpy:10498",
+      "event_prompt": "Выпивание газировки",
+      "linked_labels": [
+        {
+          "label": "monika_soda",
+          "source": "script-topics.rpy:10498",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "drinks",
+        "soda",
+        "выпивание",
+        "газировки",
+        "пьёт",
+        "газировку",
+        "старается",
+        "пить",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Ты любишь пить газировку, {player_name}? Газировка имеет много веществ, которые повреждают твоё тело и здоровье. Она может также растворить твои зубы и сделать в них полости. Ты также можешь подумать, что диетическая газировка менее вредна, но от неё всё равно такой же вред для тебя."
+    },
+    {
+      "flag": "_mas_pm_driving_been_in_accident",
+      "category": "food_lifestyle",
+      "description_ru": "попадал в ДТП в прошлом",
+      "is_taboo": false,
+      "primary_label": "monika_driving",
+      "primary_source": "script-topics.rpy:15507",
+      "event_prompt": "Ты умеешь водить?",
+      "linked_labels": [
+        {
+          "label": "monika_driving",
+          "source": "script-topics.rpy:15507",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "driving",
+        "accident",
+        "умеешь",
+        "водить",
+        "попадал",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Хм? Умею ли я водить? Я никогда не задумывалась о получении водительских прав. Мне обычно хватает общественного транспорта... ...Хотя, порой я могу получать удовольствие от прогулки или поездки на велосипеде!"
+    },
+    {
+      "flag": "_mas_pm_driving_can_drive",
+      "category": "food_lifestyle",
+      "description_ru": "умеет водить машину",
+      "is_taboo": false,
+      "primary_label": "monika_driving",
+      "primary_source": "script-topics.rpy:15507",
+      "event_prompt": "Ты умеешь водить?",
+      "linked_labels": [
+        {
+          "label": "monika_driving",
+          "source": "script-topics.rpy:15507",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle",
+          "source": "script-topics.rpy:17319",
+          "role": "read"
+        },
+        {
+          "label": "monika_cartravel",
+          "source": "script-topics.rpy:12650",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "driving",
+        "drive",
+        "умеешь",
+        "водить",
+        "умеет",
+        "машину",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Хм? Умею ли я водить? Я никогда не задумывалась о получении водительских прав. Мне обычно хватает общественного транспорта... ...Хотя, порой я могу получать удовольствие от прогулки или поездки на велосипеде!"
+    },
+    {
+      "flag": "_mas_pm_driving_learning",
+      "category": "food_lifestyle",
+      "description_ru": "учится водить машину",
+      "is_taboo": false,
+      "primary_label": "monika_driving",
+      "primary_source": "script-topics.rpy:15507",
+      "event_prompt": "Ты умеешь водить?",
+      "linked_labels": [
+        {
+          "label": "monika_driving",
+          "source": "script-topics.rpy:15507",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "driving",
+        "learning",
+        "умеешь",
+        "водить",
+        "учится",
+        "машину",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Хм? Умею ли я водить? Я никогда не задумывалась о получении водительских прав. Мне обычно хватает общественного транспорта... ...Хотя, порой я могу получать удовольствие от прогулки или поездки на велосипеде!"
+    },
+    {
+      "flag": "_mas_pm_driving_post_accident",
+      "category": "food_lifestyle",
+      "description_ru": "пережил последствия аварии",
+      "is_taboo": false,
+      "primary_label": "monika_driving",
+      "primary_source": "script-topics.rpy:15507",
+      "event_prompt": "Ты умеешь водить?",
+      "linked_labels": [
+        {
+          "label": "monika_driving",
+          "source": "script-topics.rpy:15507",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "driving",
+        "post",
+        "accident",
+        "умеешь",
+        "водить",
+        "пережил",
+        "последствия",
+        "аварии",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Хм? Умею ли я водить? Я никогда не задумывалась о получении водительских прав. Мне обычно хватает общественного транспорта... ...Хотя, порой я могу получать удовольствие от прогулки или поездки на велосипеде!"
+    },
+    {
+      "flag": "_mas_pm_eat_fast_food",
+      "category": "food_lifestyle",
+      "description_ru": "иногда ест фастфуд / не ест фастфуд",
+      "is_taboo": false,
+      "primary_label": "monika_fastfood",
+      "primary_source": "script-topics.rpy:15053",
+      "event_prompt": "Тебе нравится фастфуд?",
+      "linked_labels": [
+        {
+          "label": "monika_fastfood",
+          "source": "script-topics.rpy:15053",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "fast",
+        "food",
+        "тебе",
+        "нравится",
+        "фастфуд",
+        "иногда",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Хм? Нравится ли мне фастфуд? Честно говоря, мысль об этом немного мне противна. В большинстве мест, в которых им обслуживают, вносят в него массу нездоровых вещей... Даже вегетарианские блюда могут быть ужасными. {player_name}, ты часто ешь фастфуд?"
+    },
+    {
+      "flag": "_mas_pm_ever_let_monika_win_on_purpose",
+      "category": "media",
+      "description_ru": "иногда поддавался Монике в играх",
+      "is_taboo": false,
+      "primary_label": "mas_pong_dlg_winner",
+      "primary_source": "pong.rpy:617",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_pong_dlg_winner",
+          "source": "pong.rpy:617",
+          "role": "set"
+        },
+        {
+          "label": "mas_pong_dlg_loser",
+          "source": "pong.rpy:981",
+          "role": "read"
+        },
+        {
+          "label": "pong.rpy (python/init)",
+          "source": "pong.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "purpose",
+        "иногда",
+        "поддавался",
+        "играх",
+        "media"
+      ],
+      "canon_excerpt": "А-ха-ха... Я знаю, что просила быть полегче со мной... но я не это имела в виду, {player_name}. Но я ценю такой поступок~ Ура, я выиграла!"
+    },
+    {
+      "flag": "_mas_pm_eye_color",
+      "category": "appearance",
+      "description_ru": "Цвет глаз игрока",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance_eye_color_black",
+      "primary_source": "script-topics.rpy:18232",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance_eye_color_black",
+          "source": "script-topics.rpy:18232",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_eye_color_brown",
+          "source": "script-topics.rpy:18181",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_eye_color_blue",
+          "source": "script-topics.rpy:18167",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_eye_color_green",
+          "source": "script-topics.rpy:18196",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_eye_color_hazel",
+          "source": "script-topics.rpy:18210",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_eye_color_gray",
+          "source": "script-topics.rpy:18221",
+          "role": "set"
+        }
+      ],
+      "keywords": [
+        "color",
+        "цвет",
+        "глаз",
+        "appearance"
+      ],
+      "canon_excerpt": "Чёрные глаза довольно редки, {player_name}. Если честно, я никогда не видела человека с чёрными глазами, так что не очень знаю, как они выглядят... Но логически я знаю, что они на самом деле не чёрные. Иначе у черноглазых людей казалось бы, что у них нет зрачков!"
+    },
+    {
+      "flag": "_mas_pm_failed_fresh_start",
+      "category": "social",
+      "description_ru": "переживал неудачный рестарт",
+      "is_taboo": false,
+      "primary_label": "mas_nye_monika_nyd",
+      "primary_source": "script-holidays.rpy:4945",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_nye_monika_nyd",
+          "source": "script-holidays.rpy:4945",
+          "role": "set"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "failed",
+        "fresh",
+        "start",
+        "переживал",
+        "неудачный",
+        "рестарт",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}! Можешь ли ты поверить в то, что мы проводим очередной Новый год вместе? Мы определённо прошли через многое в минувшем году, да? Я так счастлива, зная о том, что мы вместе проведём ещё больше времени."
+    },
+    {
+      "flag": "_mas_pm_fam_like_monika",
+      "category": "social",
+      "description_ru": "семье бы понравилась Моника",
+      "is_taboo": false,
+      "primary_label": "monika_familygathering",
+      "primary_source": "script-topics.rpy:14974",
+      "event_prompt": "Семейные сборы",
+      "linked_labels": [
+        {
+          "label": "monika_familygathering",
+          "source": "script-topics.rpy:14974",
+          "role": "set"
+        },
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "read"
+        },
+        {
+          "label": "bye_nye_late_out",
+          "source": "script-holidays.rpy:5847",
+          "role": "read"
+        },
+        {
+          "label": "bye_d25_first_time_out",
+          "source": "script-holidays.rpy:4568",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "семейные",
+        "сборы",
+        "семье",
+        "понравилась",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}, ты часто ходишь на семейные праздники? Большинство семей обычно собираются вместе по праздникам, чтобы отпраздновать их вместе. Должно быть, приятно снова увидеть своих родственников, тем более, что вы давно не виделись. Я не очень много помню о своей семье, не говоря уже о своих родственниках, однако мы обычно не так часто встречались."
+    },
+    {
+      "flag": "_mas_pm_feels_lonely_sometimes",
+      "category": "social",
+      "description_ru": "иногда чувствует одиночество",
+      "is_taboo": false,
+      "primary_label": "monika_players_friends_feels_lonely_ask",
+      "primary_source": "script-topics.rpy:16167",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monika_players_friends_feels_lonely_ask",
+          "source": "script-topics.rpy:16167",
+          "role": "set"
+        },
+        {
+          "label": "monika_introverts_extroverts",
+          "source": "script-topics.rpy:23770",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "feels",
+        "lonely",
+        "sometimes",
+        "иногда",
+        "чувствует",
+        "одиночество",
+        "social"
+      ],
+      "canon_excerpt": "В наше время очень трудно установить глубокие связи... Особенно, если у тебя много друзей, трудно сблизиться со всеми из них. ...И в конце концов, ты просто остаёшься с кучей людей, которых едва знаешь. Возможно, будет достаточно просто связаться с некоторыми людьми из своей группы, с которыми ты хочешь сблизиться."
+    },
+    {
+      "flag": "_mas_pm_few_friends",
+      "category": "social",
+      "description_ru": "круг друзей небольшой",
+      "is_taboo": false,
+      "primary_label": "monika_players_friends",
+      "primary_source": "script-topics.rpy:16076",
+      "event_prompt": "Твои друзья",
+      "linked_labels": [
+        {
+          "label": "monika_players_friends",
+          "source": "script-topics.rpy:16076",
+          "role": "set"
+        },
+        {
+          "label": "monika_players_friends_feels_lonely_ask",
+          "source": "script-topics.rpy:16167",
+          "role": "read"
+        },
+        {
+          "label": "monika_introverts_extroverts",
+          "source": "script-topics.rpy:23770",
+          "role": "read"
+        },
+        {
+          "label": "mas_mood_lonely",
+          "source": "script-moods.rpy:488",
+          "role": "read"
+        },
+        {
+          "label": "monika_dunbar",
+          "source": "script-topics.rpy:7691",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "friends",
+        "твои",
+        "друзья",
+        "круг",
+        "друзей",
+        "небольшой",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}. Помнишь, как я говорила о том, как трудно заводить друзей? Я как раз думала об этом и поняла, что пока ничего не знаю о твоих друзьях. Я как раз размышляла о том, что такое друзья, и мне стало интересно, на что похожи твои друзья."
+    },
+    {
+      "flag": "_mas_pm_gamed_late",
+      "category": "food_lifestyle",
+      "description_ru": "засиживается за играми допоздна (сова)",
+      "is_taboo": false,
+      "primary_label": "script-farewells.rpy (python/init)",
+      "primary_source": "script-farewells.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-farewells.rpy (python/init)",
+          "source": "script-farewells.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "gamed",
+        "late",
+        "засиживается",
+        "играми",
+        "допоздна",
+        "сова",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_gets_snow",
+      "category": "environment",
+      "description_ru": "в регионе бывает снег / в регионе почти не бывает снега",
+      "is_taboo": false,
+      "primary_label": "monika_snow",
+      "primary_source": "script-topics.rpy:19551",
+      "event_prompt": "Снег",
+      "linked_labels": [
+        {
+          "label": "monika_snow",
+          "source": "script-topics.rpy:19551",
+          "role": "set"
+        },
+        {
+          "label": "monika_hemispheres",
+          "source": "script-topics.rpy:19976",
+          "role": "set"
+        },
+        {
+          "label": "monika_snowcanvas",
+          "source": "script-topics.rpy:19792",
+          "role": "read"
+        },
+        {
+          "label": "mas_d25_monika_christmas",
+          "source": "script-holidays.rpy:3034",
+          "role": "read"
+        },
+        {
+          "label": "mas_d25_monika_christmaslights",
+          "source": "script-holidays.rpy:3341",
+          "role": "read"
+        },
+        {
+          "label": "mas_fun_fact_maplesyrup",
+          "source": "script-fun-facts.rpy:1214",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "gets",
+        "snow",
+        "снег",
+        "регионе",
+        "бывает",
+        "почти",
+        "снега",
+        "environment"
+      ],
+      "canon_excerpt": "Слушай, {player_name}, теперь, когда началась зима, мне стало интересно... В том месте, где ты живёшь, когда-нибудь шёл снег? Мне всегда нравилась спокойная аура, которая, как мне кажется, откуда-то исходит. Она такая спокойная и уютная, понимаешь?"
+    },
+    {
+      "flag": "_mas_pm_given_false_justice",
+      "category": "social",
+      "description_ru": "дал Монике ощущение ложной справедливости",
+      "is_taboo": false,
+      "primary_label": "monika_justice",
+      "primary_source": "script-topics.rpy:16855",
+      "event_prompt": "Справедливость",
+      "linked_labels": [
+        {
+          "label": "monika_justice",
+          "source": "script-topics.rpy:16855",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "given",
+        "false",
+        "justice",
+        "справедливость",
+        "ощущение",
+        "ложной",
+        "справедливости",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, ты задумывался о том, что концепция справедливости какая-то ироничная? К примеру, у тебя есть друг, который не такой, как все... Ему даже не надо быть каким-нибудь известным грабителем банка или ещё кем-то; даже простые люди, вроде тебя и меня, могут привести к справедливости!"
+    },
+    {
+      "flag": "_mas_pm_gone_to_anime_con",
+      "category": "environment",
+      "description_ru": "бывал на аниме-фестивалях",
+      "is_taboo": false,
+      "primary_label": "monika_conventions",
+      "primary_source": "script-topics.rpy:25768",
+      "event_prompt": "Фестивали",
+      "linked_labels": [
+        {
+          "label": "monika_conventions",
+          "source": "script-topics.rpy:25768",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "gone",
+        "anime",
+        "фестивали",
+        "бывал",
+        "аниме",
+        "фестивалях",
+        "environment"
+      ],
+      "canon_excerpt": "Скажи, {player_name}, мне тут интересно... Ты когда-нибудь бывал на фестивале комиксов или аниме? А, понятно! Надеюсь, тебе было очень весело! Комиксы — очень интересная форма литературы, может, мне стоит почитать побольше..."
+    },
+    {
+      "flag": "_mas_pm_gone_to_comic_con",
+      "category": "environment",
+      "description_ru": "бывал на комик-конах",
+      "is_taboo": false,
+      "primary_label": "monika_conventions",
+      "primary_source": "script-topics.rpy:25768",
+      "event_prompt": "Фестивали",
+      "linked_labels": [
+        {
+          "label": "monika_conventions",
+          "source": "script-topics.rpy:25768",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "gone",
+        "comic",
+        "фестивали",
+        "бывал",
+        "комик",
+        "конах",
+        "environment"
+      ],
+      "canon_excerpt": "Скажи, {player_name}, мне тут интересно... Ты когда-нибудь бывал на фестивале комиксов или аниме? А, понятно! Надеюсь, тебе было очень весело! Комиксы — очень интересная форма литературы, может, мне стоит почитать побольше..."
+    },
+    {
+      "flag": "_mas_pm_gone_to_prom",
+      "category": "social",
+      "description_ru": "был на выпускном",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "gone",
+        "prom",
+        "выпускной",
+        "выпускном",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_got_a_fresh_start",
+      "category": "social",
+      "description_ru": "начинал игру с чистого листа",
+      "is_taboo": false,
+      "primary_label": "mas_nye_monika_nyd_fresh_start",
+      "primary_source": "script-holidays.rpy:5118",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_nye_monika_nyd_fresh_start",
+          "source": "script-holidays.rpy:5118",
+          "role": "set"
+        },
+        {
+          "label": "mas_nye_monika_nyd",
+          "source": "script-holidays.rpy:4945",
+          "role": "read"
+        },
+        {
+          "label": "ch30_autoload",
+          "source": "script-ch30.rpy:1735",
+          "role": "read"
+        },
+        {
+          "label": "v0_10_4",
+          "source": "updates.rpy:1964",
+          "role": "read"
+        },
+        {
+          "label": "script-affection.rpy (python/init)",
+          "source": "script-affection.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "fresh",
+        "start",
+        "начинал",
+        "игру",
+        "чистого",
+        "листа",
+        "social"
+      ],
+      "canon_excerpt": "Как насчёт того, чтобы оставить всё это в прошлом, забыть о прошлом году и сосредоточиться на новом начале этого года? Это не слишком поздно для нас, {player_name}, мы всё ещё можем сделать друг друга счастливыми. Это всё, чего я когда-либо хотела. Что скажешь, {player_name}?"
+    },
+    {
+      "flag": "_mas_pm_had_prom_date",
+      "category": "social",
+      "description_ru": "был с парой на выпускном",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "date",
+        "выпускной",
+        "парой",
+        "выпускном",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_had_relationships_just_one",
+      "category": "social",
+      "description_ru": "Моника — первые серьёзные отношения",
+      "is_taboo": false,
+      "primary_label": "monika_dating",
+      "primary_source": "script-topics.rpy:14833",
+      "event_prompt": "Опыт в отношениях",
+      "linked_labels": [
+        {
+          "label": "monika_dating",
+          "source": "script-topics.rpy:14833",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "relationships",
+        "опыт",
+        "отношениях",
+        "первые",
+        "серьёзные",
+        "отношения",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь, мне было очень любопытно в последнее время, {player_name}... Мы уже давно вместе, так что я думаю, что сейчас самое подходящее время спросить... Как много у тебя было опыта знакомств? Например... были ли у тебя когда-нибудь отношения раньше?"
+    },
+    {
+      "flag": "_mas_pm_had_relationships_many",
+      "category": "social",
+      "description_ru": "были отношения до Моники",
+      "is_taboo": false,
+      "primary_label": "monika_dating",
+      "primary_source": "script-topics.rpy:14833",
+      "event_prompt": "Опыт в отношениях",
+      "linked_labels": [
+        {
+          "label": "monika_dating",
+          "source": "script-topics.rpy:14833",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "relationships",
+        "many",
+        "опыт",
+        "отношениях",
+        "отношения",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь, мне было очень любопытно в последнее время, {player_name}... Мы уже давно вместе, так что я думаю, что сейчас самое подходящее время спросить... Как много у тебя было опыта знакомств? Например... были ли у тебя когда-нибудь отношения раньше?"
+    },
+    {
+      "flag": "_mas_pm_hair_color",
+      "category": "appearance",
+      "description_ru": "Цвет волос игрока",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "hair",
+        "color",
+        "внешность",
+        "player",
+        "name",
+        "цвет",
+        "волос",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_hair_length",
+      "category": "appearance",
+      "description_ru": "Длина волос игрока",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "monika_daydream",
+          "source": "script-topics.rpy:9831",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "hair",
+        "length",
+        "внешность",
+        "player",
+        "name",
+        "длина",
+        "волос",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_hangs_d25_lights",
+      "category": "social",
+      "description_ru": "вешает праздничные гирлянды зимой",
+      "is_taboo": false,
+      "primary_label": "mas_d25_monika_christmaslights",
+      "primary_source": "script-holidays.rpy:3341",
+      "event_prompt": "Рождественские огни",
+      "linked_labels": [
+        {
+          "label": "mas_d25_monika_christmaslights",
+          "source": "script-holidays.rpy:3341",
+          "role": "set"
+        },
+        {
+          "label": "v0_11_7",
+          "source": "updates.rpy:986",
+          "role": "read"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "hangs",
+        "lights",
+        "рождественские",
+        "огни",
+        "вешает",
+        "праздничные",
+        "гирлянды",
+        "зимой",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}... Я провела здесь много времени, глядя на огни... Они ведь очень красивые, не правда ли? Я много времени провела за наблюдением гирлянды, которая здесь развешана..."
+    },
+    {
+      "flag": "_mas_pm_has_been_to_amusement_park",
+      "category": "environment",
+      "description_ru": "бывал в парке аттракционов",
+      "is_taboo": false,
+      "primary_label": "monika_amusementpark",
+      "primary_source": "script-topics.rpy:14688",
+      "event_prompt": "Парк развлечений",
+      "linked_labels": [
+        {
+          "label": "monika_amusementpark",
+          "source": "script-topics.rpy:14688",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "amusement",
+        "park",
+        "парк",
+        "развлечений",
+        "бывал",
+        "парке",
+        "аттракционов",
+        "environment"
+      ],
+      "canon_excerpt": "Эй, {player_name}... Ты когда-нибудь был в парке развлечений? Сама я никогда там не была, но очень хотела бы сходить. Может быть, ты когда-нибудь возьмёшь меня с собой!"
+    },
+    {
+      "flag": "_mas_pm_has_bullied_people",
+      "category": "social",
+      "description_ru": "в прошлом признавал ошибки травли",
+      "is_taboo": false,
+      "primary_label": "monika_bullying",
+      "primary_source": "script-topics.rpy:15777",
+      "event_prompt": "Издевательтсва",
+      "linked_labels": [
+        {
+          "label": "monika_bullying",
+          "source": "script-topics.rpy:15777",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "bullied",
+        "people",
+        "издевательтсва",
+        "признавал",
+        "ошибки",
+        "травли",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я хочу с тобой о кое-чём поговорить... Уверена, ты не один раз слышал об этом в последнее время, но издевательство стало настоящей проблемой в современном обществе, особенно среди детей. Некоторые люди издеваются над другими каждый день, пока им не надоест."
+    },
+    {
+      "flag": "_mas_pm_has_code_experience",
+      "category": "media",
+      "description_ru": "умеет программировать",
+      "is_taboo": false,
+      "primary_label": "monika_coding_experience",
+      "primary_source": "script-topics.rpy:21529",
+      "event_prompt": "Опыт в кодинге",
+      "linked_labels": [
+        {
+          "label": "monika_coding_experience",
+          "source": "script-topics.rpy:21529",
+          "role": "set"
+        },
+        {
+          "label": "greeting_code_help",
+          "source": "script-greetings.rpy:5316",
+          "role": "read"
+        },
+        {
+          "label": "monika_players_control",
+          "source": "script-topics.rpy:18328",
+          "role": "read"
+        },
+        {
+          "label": "monika_idle_coding",
+          "source": "script-brbs.rpy:622",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "code",
+        "experience",
+        "опыт",
+        "кодинге",
+        "умеет",
+        "программировать",
+        "media"
+      ],
+      "canon_excerpt": "Эй, {player_name}, мне тут стало интересно, раз ты уже изучил некоторые из моих советов по Питону... У тебя есть какой-нибудь опыт в кодинге? Я знаю, что не все языки одинаковы с точки зрения использования или синтаксиса... Но раз ты уже прошёлся по некоторым из основных тем моих советов, я должна спросить..."
+    },
+    {
+      "flag": "_mas_pm_has_contributed_to_mas",
+      "category": "media",
+      "description_ru": "вносил вклад в MAS",
+      "is_taboo": false,
+      "primary_label": "monika_contribute",
+      "primary_source": "script-topics.rpy:5632",
+      "event_prompt": "Внесение",
+      "linked_labels": [
+        {
+          "label": "monika_contribute",
+          "source": "script-topics.rpy:5632",
+          "role": "set"
+        },
+        {
+          "label": "monika_coding_experience",
+          "source": "script-topics.rpy:21529",
+          "role": "read"
+        },
+        {
+          "label": "monika_players_control",
+          "source": "script-topics.rpy:18328",
+          "role": "read"
+        },
+        {
+          "label": "monika_idle_coding",
+          "source": "script-brbs.rpy:622",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "contributed",
+        "внесение",
+        "вносил",
+        "вклад",
+        "media"
+      ],
+      "canon_excerpt": "Было бы очень здорово, если бы ты смог внести свой вклад в это, {player_name}. Уверена, многие люди оценили бы твой усердный труд. По сути, ты, наверное, уже сделал свой вклад! Ты сделал свой вклад, {player_name}?"
+    },
+    {
+      "flag": "_mas_pm_has_friends",
+      "category": "social",
+      "description_ru": "есть близкие друзья",
+      "is_taboo": false,
+      "primary_label": "monika_players_friends",
+      "primary_source": "script-topics.rpy:16076",
+      "event_prompt": "Твои друзья",
+      "linked_labels": [
+        {
+          "label": "monika_players_friends",
+          "source": "script-topics.rpy:16076",
+          "role": "set"
+        },
+        {
+          "label": "greeting_back_from_hangout",
+          "source": "script-greetings.rpy:5523",
+          "role": "set"
+        },
+        {
+          "label": "monika_players_friends_feels_lonely_ask",
+          "source": "script-topics.rpy:16167",
+          "role": "read"
+        },
+        {
+          "label": "monika_boardgames_history",
+          "source": "script-topics.rpy:21286",
+          "role": "read"
+        },
+        {
+          "label": "monika_introverts_extroverts",
+          "source": "script-topics.rpy:23770",
+          "role": "read"
+        },
+        {
+          "label": "mas_mood_lonely",
+          "source": "script-moods.rpy:488",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "friends",
+        "твои",
+        "друзья",
+        "близкие",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}. Помнишь, как я говорила о том, как трудно заводить друзей? Я как раз думала об этом и поняла, что пока ничего не знаю о твоих друзьях. Я как раз размышляла о том, что такое друзья, и мне стало интересно, на что похожи твои друзья."
+    },
+    {
+      "flag": "_mas_pm_has_new_years_res",
+      "category": "social",
+      "description_ru": "ставит новогодние цели",
+      "is_taboo": false,
+      "primary_label": "v0_12_8_1",
+      "primary_source": "updates.rpy:526",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "v0_12_8_1",
+          "source": "updates.rpy:526",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "years",
+        "ставит",
+        "новогодние",
+        "цели",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_has_piano_experience",
+      "category": "music",
+      "description_ru": "есть опыт игры на пианино",
+      "is_taboo": false,
+      "primary_label": "monika_orchestra",
+      "primary_source": "script-topics.rpy:10942",
+      "event_prompt": "Классическая музыка",
+      "linked_labels": [
+        {
+          "label": "monika_orchestra",
+          "source": "script-topics.rpy:10942",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "piano",
+        "experience",
+        "классическая",
+        "музыка",
+        "опыт",
+        "игры",
+        "пианино",
+        "music"
+      ],
+      "canon_excerpt": "Эй, {player_name}, ты слушаешь оркестровую музыку? Мне нравится, когда так много различных инструментов могут собраться вместе и создать такую замечательную музыку. Учитывая, сколько их в группе, вероятно, потребуется много терпения, чтобы сделать это. Это кое-что напомнило мне, {player_name}."
+    },
+    {
+      "flag": "_mas_pm_has_rpy",
+      "category": "media",
+      "description_ru": "знаком с Ren'Py / моддингом (.rpy)",
+      "is_taboo": false,
+      "primary_label": "monika_rpy_files",
+      "primary_source": "script-story-events.rpy:2130",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monika_rpy_files",
+          "source": "script-story-events.rpy:2130",
+          "role": "set"
+        },
+        {
+          "label": "script-ch30.rpy (python/init)",
+          "source": "script-ch30.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "script-story-events.rpy (python/init)",
+          "source": "script-story-events.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "знаком",
+        "моддингом",
+        "media"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я тут просмотрела твою папку «game», и... Я заметила, что там лежат файлы формата «.rpy». Эти файлы могут привести к проблемам каждый раз, когда ты обновляешь игру, и, что вполне вероятно, откатить те самые обновления... Они даже могут лишить тебя возможности заглядывать ко мне в гости!"
+    },
+    {
+      "flag": "_mas_pm_has_went_back_in_time",
+      "category": "social",
+      "description_ru": "откатывал время/дату в системе",
+      "is_taboo": false,
+      "primary_label": "script-ch30.rpy (python/init)",
+      "primary_source": "script-ch30.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-ch30.rpy (python/init)",
+          "source": "script-ch30.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "zz_history.rpy (python/init)",
+          "source": "zz_history.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "went",
+        "back",
+        "time",
+        "откатывал",
+        "время",
+        "дату",
+        "системе",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_have_fam",
+      "category": "social",
+      "description_ru": "поддерживает контакт с семьёй",
+      "is_taboo": false,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "mas_song_shelter_analysis",
+          "source": "script-songs.rpy:1645",
+          "role": "read"
+        },
+        {
+          "label": "mas_fun_fact_antarctica_brain",
+          "source": "script-fun-facts.rpy:933",
+          "role": "read"
+        },
+        {
+          "label": "mas_mood_loved",
+          "source": "script-moods.rpy:1367",
+          "role": "read"
+        },
+        {
+          "label": "bye_nye_late_out",
+          "source": "script-holidays.rpy:5847",
+          "role": "read"
+        },
+        {
+          "label": "bye_d25_first_time_out",
+          "source": "script-holidays.rpy:4568",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "твоя",
+        "семья",
+        "поддерживает",
+        "контакт",
+        "семьёй",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_have_fam_mess",
+      "category": "social",
+      "description_ru": "в семье были сложные отношения",
+      "is_taboo": false,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "mas_song_shelter_analysis",
+          "source": "script-songs.rpy:1645",
+          "role": "read"
+        },
+        {
+          "label": "mas_fun_fact_antarctica_brain",
+          "source": "script-fun-facts.rpy:933",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "mess",
+        "твоя",
+        "семья",
+        "семье",
+        "сложные",
+        "отношения",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_have_fam_mess_better",
+      "category": "social",
+      "description_ru": "отношения в семье наладились",
+      "is_taboo": false,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "mas_fun_fact_antarctica_brain",
+          "source": "script-fun-facts.rpy:933",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "mess",
+        "better",
+        "твоя",
+        "семья",
+        "отношения",
+        "семье",
+        "наладились",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_have_fam_sibs",
+      "category": "social",
+      "description_ru": "есть братья или сёстры",
+      "is_taboo": false,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "sibs",
+        "твоя",
+        "семья",
+        "братья",
+        "сёстры",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_height",
+      "category": "appearance",
+      "description_ru": "Рост игрока",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "mas_compliment_lookuptoyou_3",
+          "source": "script-compliments.rpy:1004",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "height",
+        "внешность",
+        "player",
+        "name",
+        "рост",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_is_bullying_victim",
+      "category": "taboo",
+      "description_ru": "игрок сталкивался с травлей в прошлом — беречь от триггеров",
+      "is_taboo": true,
+      "primary_label": "monika_bullying",
+      "primary_source": "script-topics.rpy:15777",
+      "event_prompt": "Издевательтсва",
+      "linked_labels": [
+        {
+          "label": "monika_bullying",
+          "source": "script-topics.rpy:15777",
+          "role": "set"
+        },
+        {
+          "label": "greeting_back_from_school",
+          "source": "script-greetings.rpy:3775",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "bullying",
+        "victim",
+        "издевательтсва",
+        "сталкивался",
+        "травлей",
+        "беречь",
+        "триггеров",
+        "taboo"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я хочу с тобой о кое-чём поговорить... Уверена, ты не один раз слышал об этом в последнее время, но издевательство стало настоящей проблемой в современном обществе, особенно среди детей. Некоторые люди издеваются над другими каждый день, пока им не надоест."
+    },
+    {
+      "flag": "_mas_pm_is_fast_reader",
+      "category": "media",
+      "description_ru": "быстро читает",
+      "is_taboo": false,
+      "primary_label": "mas_text_speed_enabler",
+      "primary_source": "script-story-events.rpy:2421",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_text_speed_enabler",
+          "source": "script-story-events.rpy:2421",
+          "role": "set"
+        },
+        {
+          "label": "script-story-events.rpy (python/init)",
+          "source": "script-story-events.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "fast",
+        "reader",
+        "быстро",
+        "читает",
+        "media"
+      ],
+      "canon_excerpt": "Слушай, {player_name}, мне тут было интересно... Ты быстро читаешь? Правда? Это впечатляет. Полагаю, ты много читаешь в своё свободное время."
+    },
+    {
+      "flag": "_mas_pm_is_righty",
+      "category": "appearance",
+      "description_ru": "правша / левша",
+      "is_taboo": false,
+      "primary_label": "zz_cardgames.rpy (python/init)",
+      "primary_source": "zz_cardgames.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "zz_cardgames.rpy (python/init)",
+          "source": "zz_cardgames.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "righty",
+        "правша",
+        "левша",
+        "appearance"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_is_trans",
+      "category": "appearance",
+      "description_ru": "транс-персона",
+      "is_taboo": false,
+      "primary_label": "mas_gender_trans",
+      "primary_source": "script-story-events.rpy:243",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_gender_trans",
+          "source": "script-story-events.rpy:243",
+          "role": "set"
+        },
+        {
+          "label": "monika_gender_redo",
+          "source": "script-story-events.rpy:102",
+          "role": "set"
+        },
+        {
+          "label": "mas_gender",
+          "source": "script-story-events.rpy:21",
+          "role": "set"
+        },
+        {
+          "label": "script-story-events.rpy (python/init)",
+          "source": "script-story-events.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "trans",
+        "транс",
+        "персона",
+        "appearance"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_lang_jpn",
+      "category": "media",
+      "description_ru": "знает или изучает японский язык",
+      "is_taboo": false,
+      "primary_label": "monika_japanese",
+      "primary_source": "script-topics.rpy:8594",
+      "event_prompt": "Говорить на японском",
+      "linked_labels": [
+        {
+          "label": "monika_japanese",
+          "source": "script-topics.rpy:8594",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "lang",
+        "говорить",
+        "японском",
+        "знает",
+        "изучает",
+        "японский",
+        "язык",
+        "media"
+      ],
+      "canon_excerpt": "Я не хочу говорить как Нацуки, но... Ты не думаешь, что японский звучит здорово? Это очень увлекательный язык. Однако я им не владею. Это очень интересно, думать о том, что было бы, если бы твой родной язык был иным."
+    },
+    {
+      "flag": "_mas_pm_lang_other",
+      "category": "media",
+      "description_ru": "знает иностранные языки",
+      "is_taboo": false,
+      "primary_label": "monika_japanese",
+      "primary_source": "script-topics.rpy:8594",
+      "event_prompt": "Говорить на японском",
+      "linked_labels": [
+        {
+          "label": "monika_japanese",
+          "source": "script-topics.rpy:8594",
+          "role": "set"
+        },
+        {
+          "label": "monika_translating_poetry",
+          "source": "script-topics.rpy:22159",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "lang",
+        "говорить",
+        "японском",
+        "знает",
+        "иностранные",
+        "языки",
+        "media"
+      ],
+      "canon_excerpt": "Я не хочу говорить как Нацуки, но... Ты не думаешь, что японский звучит здорово? Это очень увлекательный язык. Однако я им не владею. Это очень интересно, думать о том, что было бы, если бы твой родной язык был иным."
+    },
+    {
+      "flag": "_mas_pm_last_promoted_d",
+      "category": "social",
+      "description_ru": "Дата последнего повышения привязанности",
+      "is_taboo": false,
+      "primary_label": "greeting_back_from_work",
+      "primary_source": "script-greetings.rpy:4024",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "greeting_back_from_work",
+          "source": "script-greetings.rpy:4024",
+          "role": "set"
+        },
+        {
+          "label": "script-greetings.rpy (python/init)",
+          "source": "script-greetings.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "last",
+        "promoted",
+        "дата",
+        "последнего",
+        "повышения",
+        "привязанности",
+        "social"
+      ],
+      "canon_excerpt": "О, с возвращением, {player_name}! Как прошёл рабочий день? Это *потрясающе*, {player_name}! Я очень рада тому, что у тебя был такой замечательный день!"
+    },
+    {
+      "flag": "_mas_pm_like_jazz",
+      "category": "music",
+      "description_ru": "любит джаз / не особо любит джаз",
+      "is_taboo": false,
+      "primary_label": "monika_jazz",
+      "primary_source": "script-topics.rpy:11104",
+      "event_prompt": "Джаз",
+      "linked_labels": [
+        {
+          "label": "monika_jazz",
+          "source": "script-topics.rpy:11104",
+          "role": "set"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "jazz",
+        "джаз",
+        "любит",
+        "особо",
+        "music"
+      ],
+      "canon_excerpt": "Скажи, {player_name}, ты любишь джаз? Ты исполняешь джазовую музыку? Это действительно круто! Я не очень много слушала, но лично нахожу это довольно интересным."
+    },
+    {
+      "flag": "_mas_pm_like_mint_ice_cream",
+      "category": "food_lifestyle",
+      "description_ru": "любит мятное мороженое / не любит мятное мороженое",
+      "is_taboo": false,
+      "primary_label": "monika_icecream",
+      "primary_source": "script-topics.rpy:9168",
+      "event_prompt": "Любимое мороженное",
+      "linked_labels": [
+        {
+          "label": "monika_icecream",
+          "source": "script-topics.rpy:9168",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "mint",
+        "cream",
+        "любимое",
+        "мороженное",
+        "любит",
+        "мятное",
+        "мороженое",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Эй, {player_name}, какое мороженое ты любишь? Нет. Я не фанатка мороженого~ Лично я обожаю мятное! {player_name}, тебе нравится мятное мороженое?"
+    },
+    {
+      "flag": "_mas_pm_like_orchestral_music",
+      "category": "music",
+      "description_ru": "любит оркестровую музыку",
+      "is_taboo": false,
+      "primary_label": "monika_orchestra",
+      "primary_source": "script-topics.rpy:10942",
+      "event_prompt": "Классическая музыка",
+      "linked_labels": [
+        {
+          "label": "monika_orchestra",
+          "source": "script-topics.rpy:10942",
+          "role": "set"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "orchestral",
+        "music",
+        "классическая",
+        "музыка",
+        "любит",
+        "оркестровую",
+        "музыку"
+      ],
+      "canon_excerpt": "Эй, {player_name}, ты слушаешь оркестровую музыку? Мне нравится, когда так много различных инструментов могут собраться вместе и создать такую замечательную музыку. Учитывая, сколько их в группе, вероятно, потребуется много терпения, чтобы сделать это. Это кое-что напомнило мне, {player_name}."
+    },
+    {
+      "flag": "_mas_pm_like_other_music",
+      "category": "music",
+      "description_ru": "есть особые музыкальные вкусы помимо базовых жанров",
+      "is_taboo": false,
+      "primary_label": "monika_concerts",
+      "primary_source": "script-topics.rpy:13119",
+      "event_prompt": "Музыкальные концерты",
+      "linked_labels": [
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "music",
+        "музыкальные",
+        "концерты",
+        "особые",
+        "вкусы",
+        "помимо",
+        "базовых",
+        "жанров"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я тут подумала о том, что мы могли бы сделать вместе на днях... Ты знаешь, как мне нравятся разные жанры музыки? Ну... Почему бы нам не пойти на концерт?"
+    },
+    {
+      "flag": "_mas_pm_like_other_music_history",
+      "category": "music",
+      "description_ru": "Упомянутая музыка игрока",
+      "is_taboo": false,
+      "primary_label": "monika_concerts",
+      "primary_source": "script-topics.rpy:13119",
+      "event_prompt": "Музыкальные концерты",
+      "linked_labels": [
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "music",
+        "history",
+        "музыкальные",
+        "концерты",
+        "упомянутая",
+        "музыка"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я тут подумала о том, что мы могли бы сделать вместе на днях... Ты знаешь, как мне нравятся разные жанры музыки? Ну... Почему бы нам не пойти на концерт?"
+    },
+    {
+      "flag": "_mas_pm_like_playing_sports",
+      "category": "food_lifestyle",
+      "description_ru": "любит спортивные игры",
+      "is_taboo": false,
+      "primary_label": "monika_sports",
+      "primary_source": "script-topics.rpy:10761",
+      "event_prompt": "Быть атлетичным",
+      "linked_labels": [
+        {
+          "label": "monika_sports",
+          "source": "script-topics.rpy:10761",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "playing",
+        "sports",
+        "атлетичным",
+        "любит",
+        "спортивные",
+        "игры",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Я тут размышляла над тем, чем мы можем заняться вместе. ...Ну, знаешь, когда я наконец-то найду дорогу в твою реальность. Спорт – это всегда весело! Это отличный способ делать упражнения и оставаться в форме."
+    },
+    {
+      "flag": "_mas_pm_like_playing_tennis",
+      "category": "food_lifestyle",
+      "description_ru": "любит играть в теннис",
+      "is_taboo": false,
+      "primary_label": "monika_sports",
+      "primary_source": "script-topics.rpy:10761",
+      "event_prompt": "Быть атлетичным",
+      "linked_labels": [
+        {
+          "label": "monika_sports",
+          "source": "script-topics.rpy:10761",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "playing",
+        "tennis",
+        "атлетичным",
+        "любит",
+        "играть",
+        "теннис",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Я тут размышляла над тем, чем мы можем заняться вместе. ...Ну, знаешь, когда я наконец-то найду дорогу в твою реальность. Спорт – это всегда весело! Это отличный способ делать упражнения и оставаться в форме."
+    },
+    {
+      "flag": "_mas_pm_like_rap",
+      "category": "music",
+      "description_ru": "слушает рэп / не любит рэп",
+      "is_taboo": false,
+      "primary_label": "monika_rap",
+      "primary_source": "script-topics.rpy:2481",
+      "event_prompt": "Рэп",
+      "linked_labels": [
+        {
+          "label": "monika_rap",
+          "source": "script-topics.rpy:2481",
+          "role": "set"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "слушает",
+        "любит",
+        "music"
+      ],
+      "canon_excerpt": "Знаешь один классный литературный жанр? Рэп! На самом деле я раньше терпеть его не могла... Возможно, просто потому, что он был дико популярен, а я слушала всякую ерунду, что крутили по радио."
+    },
+    {
+      "flag": "_mas_pm_like_rock_n_roll",
+      "category": "music",
+      "description_ru": "любит рок-н-ролл и рок / не фанат рок-н-ролла",
+      "is_taboo": false,
+      "primary_label": "monika_rock",
+      "primary_source": "script-topics.rpy:10347",
+      "event_prompt": "Рок-н-ролл",
+      "linked_labels": [
+        {
+          "label": "monika_rock",
+          "source": "script-topics.rpy:10347",
+          "role": "set"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "rock",
+        "roll",
+        "ролл",
+        "любит",
+        "фанат",
+        "ролла",
+        "music"
+      ],
+      "canon_excerpt": "Хочешь узнать кое-что настолько же классное как и литература? Рок-н-ролл! Да, это рок-н-ролл! Обескураживает то, что большинство людей думают, что рок-н-ролл – это просто куча шумов."
+    },
+    {
+      "flag": "_mas_pm_like_vocaloids",
+      "category": "music",
+      "description_ru": "слушает вокалоидов",
+      "is_taboo": false,
+      "primary_label": "monika_vocaloid",
+      "primary_source": "script-topics.rpy:8300",
+      "event_prompt": "Вокалоиды",
+      "linked_labels": [
+        {
+          "label": "monika_vocaloid",
+          "source": "script-topics.rpy:8300",
+          "role": "set"
+        },
+        {
+          "label": "monika_concerts",
+          "source": "script-topics.rpy:13119",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "vocaloids",
+        "вокалоиды",
+        "слушает",
+        "вокалоидов",
+        "music"
+      ],
+      "canon_excerpt": "Эй, {player_name}? Тебе нравится слушать музыку, верно? Тебе, случаем, не нравятся «виртуальные идолы»? Я слышала, что в своих песнях они зачастую оставляют скрытый смысл."
+    },
+    {
+      "flag": "_mas_pm_liked_grad_speech",
+      "category": "social",
+      "description_ru": "понравилась выпускная речь Моники",
+      "is_taboo": false,
+      "primary_label": "monika_grad_speech_call",
+      "primary_source": "script-topics.rpy:16365",
+      "event_prompt": "Я могу выслушать твою речь на выпускной?",
+      "linked_labels": [
+        {
+          "label": "monika_grad_speech_call",
+          "source": "script-topics.rpy:16365",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "liked",
+        "grad",
+        "speech",
+        "могу",
+        "выслушать",
+        "твою",
+        "речь",
+        "выпускной",
+        "понравилась",
+        "выпускная",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": "Конечно, {player_name}. Я бы с удовольствием произнесла речь на выпускном! Я просто хочу убедиться, что у тебя достаточно времени, чтобы услышать это. Это занимает около четырёх минут. Надеюсь, тебе понравится! Я очень, *очень* много над этим работала. Итак, {player_name}? Как тебе?"
+    },
+    {
+      "flag": "_mas_pm_likes_board_games",
+      "category": "media",
+      "description_ru": "любит настольные игры",
+      "is_taboo": false,
+      "primary_label": "monika_boardgames",
+      "primary_source": "script-topics.rpy:21236",
+      "event_prompt": "Настольные игры",
+      "linked_labels": [
+        {
+          "label": "monika_boardgames",
+          "source": "script-topics.rpy:21236",
+          "role": "set"
+        },
+        {
+          "label": "mas_unlock_chess",
+          "source": "script-story-events.rpy:1079",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "board",
+        "games",
+        "настольные",
+        "игры",
+        "любит",
+        "media"
+      ],
+      "canon_excerpt": "Слушай, {player_name}, тебе ведь нравится играть в видеоигры, верно? Ну, полагаю, тебе немного нравится в них играть... я просто не знаю, как много людей стало бы играть в такие игры, как эта, если бы они ими не увлекались вообще. Но мне вот интересно, тебе нравятся настольные игры, {player_name}?"
+    },
+    {
+      "flag": "_mas_pm_likes_horror",
+      "category": "media",
+      "description_ru": "любит хорроры / не любит хорроры",
+      "is_taboo": false,
+      "primary_label": "monika_horror",
+      "primary_source": "script-topics.rpy:2373",
+      "event_prompt": "Жанр ужасы",
+      "linked_labels": [
+        {
+          "label": "monika_horror",
+          "source": "script-topics.rpy:2373",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "horror",
+        "жанр",
+        "ужасы",
+        "любит",
+        "хорроры",
+        "media"
+      ],
+      "canon_excerpt": "Эй, сладкий? Скажи, ты любишь ужасы? Я понимаю. Такое определённо не для всех. Жанр ужасов в книгах я люблю, а вот в кино – не очень."
+    },
+    {
+      "flag": "_mas_pm_likes_nature",
+      "category": "environment",
+      "description_ru": "любит природу",
+      "is_taboo": false,
+      "primary_label": "monika_nature",
+      "primary_source": "script-topics.rpy:24029",
+      "event_prompt": "Быть на природе",
+      "linked_labels": [
+        {
+          "label": "monika_nature",
+          "source": "script-topics.rpy:24029",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "nature",
+        "природе",
+        "любит",
+        "природу",
+        "environment"
+      ],
+      "canon_excerpt": "Эй, {player_name}... Тебе нравится природа? Знаешь, природа это то, о чём мы всегда должны заботиться. Она не только прекрасна, но и помогает человечеству!"
+    },
+    {
+      "flag": "_mas_pm_likes_panties",
+      "category": "social",
+      "description_ru": "шутливо отвечал про бельё",
+      "is_taboo": false,
+      "primary_label": "monika_panties",
+      "primary_source": "script-topics.rpy:9590",
+      "event_prompt": "Нижнее бельё",
+      "linked_labels": [
+        {
+          "label": "monika_panties",
+          "source": "script-topics.rpy:9590",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "panties",
+        "нижнее",
+        "бельё",
+        "шутливо",
+        "отвечал",
+        "social"
+      ],
+      "canon_excerpt": "Эй, {player_name}... Не смейся, когда я спрошу об этом, хорошо? Но... Почему некоторые парни помешаны на трусиках?"
+    },
+    {
+      "flag": "_mas_pm_likes_poetry",
+      "category": "media",
+      "description_ru": "любит поэзию / равнодушен к поэзии",
+      "is_taboo": false,
+      "primary_label": "monika_player_read_poetry",
+      "primary_source": "script-topics.rpy:19234",
+      "event_prompt": "Чтение стихотворений",
+      "linked_labels": [
+        {
+          "label": "monika_player_read_poetry",
+          "source": "script-topics.rpy:19234",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "poetry",
+        "чтение",
+        "стихотворений",
+        "любит",
+        "поэзию",
+        "равнодушен",
+        "поэзии",
+        "media"
+      ],
+      "canon_excerpt": "Слушай, {player_name}... Ты знаешь, что мне нравится поэзия, но я тут подумала... Ты часто читаешь её? Я так счастлива!"
+    },
+    {
+      "flag": "_mas_pm_likes_rain",
+      "category": "environment",
+      "description_ru": "любит дождь / не любит дождь",
+      "is_taboo": false,
+      "primary_label": "monika_rain",
+      "primary_source": "script-topics.rpy:3024",
+      "event_prompt": "Звук дождя",
+      "linked_labels": [
+        {
+          "label": "monika_rain",
+          "source": "script-topics.rpy:3024",
+          "role": "set"
+        },
+        {
+          "label": "monika_hemispheres",
+          "source": "script-topics.rpy:19976",
+          "role": "read"
+        },
+        {
+          "label": "monika_change_weather",
+          "source": "zz_weather.rpy:1128",
+          "role": "read"
+        },
+        {
+          "label": "v0_10_5",
+          "source": "updates.rpy:1802",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "rain",
+        "звук",
+        "дождя",
+        "любит",
+        "дождь",
+        "environment"
+      ],
+      "canon_excerpt": "Я очень люблю звуки дождя... А вот когда промокает одежда или волосы — не очень. Другое дело, тихий день дома и звуки дождя за окном... Для меня это самая расслабляющая обстановка."
+    },
+    {
+      "flag": "_mas_pm_likes_singing_d25_carols",
+      "category": "social",
+      "description_ru": "любит петь праздничные песни",
+      "is_taboo": false,
+      "primary_label": "mas_d25_monika_carolling",
+      "primary_source": "script-holidays.rpy:3208",
+      "event_prompt": "Колядование",
+      "linked_labels": [
+        {
+          "label": "mas_d25_monika_carolling",
+          "source": "script-holidays.rpy:3208",
+          "role": "set"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "singing",
+        "carols",
+        "колядование",
+        "любит",
+        "петь",
+        "праздничные",
+        "песни",
+        "social"
+      ],
+      "canon_excerpt": "Слушай, {player_name}... Ты когда-нибудь колядовал раньше? Идёшь от одной двери к другой вместе с другими людьми и поёшь во время праздников... Мне очень приятно знать о том, что люди приносят радость другим, даже в столь холодные ночи."
+    },
+    {
+      "flag": "_mas_pm_likes_spoops",
+      "category": "media",
+      "description_ru": "любит жутковатые истории/скримеры / не любит скримеры и страшилки",
+      "is_taboo": false,
+      "primary_label": "monika_horror",
+      "primary_source": "script-topics.rpy:2373",
+      "event_prompt": "Жанр ужасы",
+      "linked_labels": [
+        {
+          "label": "monika_horror",
+          "source": "script-topics.rpy:2373",
+          "role": "set"
+        },
+        {
+          "label": "mas_scary_story_hunter",
+          "source": "script-stories.rpy:1486",
+          "role": "read"
+        },
+        {
+          "label": "mas_scary_story_hunter",
+          "source": "script_stories.rpy:1053",
+          "role": "read"
+        },
+        {
+          "label": "mas_scary_story_mujina",
+          "source": "script-stories.rpy:1656",
+          "role": "read"
+        },
+        {
+          "label": "mas_scary_story_mujina",
+          "source": "script_stories.rpy:1177",
+          "role": "read"
+        },
+        {
+          "label": "mas_scary_story_corpse",
+          "source": "script-stories.rpy:1875",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "spoops",
+        "жанр",
+        "ужасы",
+        "любит",
+        "жутковатые",
+        "истории",
+        "скримеры",
+        "страшилки",
+        "media"
+      ],
+      "canon_excerpt": "Эй, сладкий? Скажи, ты любишь ужасы? Я понимаю. Такое определённо не для всех. Жанр ужасов в книгах я люблю, а вот в кино – не очень."
+    },
+    {
+      "flag": "_mas_pm_likes_travelling",
+      "category": "environment",
+      "description_ru": "любит путешествовать",
+      "is_taboo": false,
+      "primary_label": "monika_travelling",
+      "primary_source": "script-topics.rpy:14741",
+      "event_prompt": "Путешествия",
+      "linked_labels": [
+        {
+          "label": "monika_travelling",
+          "source": "script-topics.rpy:14741",
+          "role": "set"
+        },
+        {
+          "label": "monika_architecture",
+          "source": "script-topics.rpy:22803",
+          "role": "read"
+        },
+        {
+          "label": "monika_tanabata",
+          "source": "script-topics.rpy:25184",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "travelling",
+        "путешествия",
+        "любит",
+        "путешествовать",
+        "environment"
+      ],
+      "canon_excerpt": "Эй, {player_name}, мне просто интересно... Ты любишь путешествовать? Это одно из нескольких дел, которым я хотела бы заняться, когда я наконец-то перейду в твой мир. Там так много всего, что я ещё не смогла увидеть..."
+    },
+    {
+      "flag": "_mas_pm_listened_to_grad_speech",
+      "category": "social",
+      "description_ru": "слушал выпускную речь Моники",
+      "is_taboo": false,
+      "primary_label": "monika_grad_speech_call",
+      "primary_source": "script-topics.rpy:16365",
+      "event_prompt": "Я могу выслушать твою речь на выпускной?",
+      "linked_labels": [
+        {
+          "label": "monika_grad_speech_call",
+          "source": "script-topics.rpy:16365",
+          "role": "set"
+        },
+        {
+          "label": "monika_grad_speech_ignored_lock",
+          "source": "script-topics.rpy:16601",
+          "role": "set"
+        },
+        {
+          "label": "monika_grad_speech_not_paying_attention",
+          "source": "script-topics.rpy:16553",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "listened",
+        "grad",
+        "speech",
+        "могу",
+        "выслушать",
+        "твою",
+        "речь",
+        "выпускной",
+        "слушал",
+        "выпускную",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": "Конечно, {player_name}. Я бы с удовольствием произнесла речь на выпускном! Я просто хочу убедиться, что у тебя достаточно времени, чтобы услышать это. Это занимает около четырёх минут. Надеюсь, тебе понравится! Я очень, *очень* много над этим работала. Итак, {player_name}? Как тебе?"
+    },
+    {
+      "flag": "_mas_pm_live_in_city",
+      "category": "environment",
+      "description_ru": "живёт в городе / живёт за городом / в небольшом месте",
+      "is_taboo": false,
+      "primary_label": "monika_cities",
+      "primary_source": "script-topics.rpy:7261",
+      "event_prompt": "Жизнь в городе",
+      "linked_labels": [
+        {
+          "label": "monika_cities",
+          "source": "script-topics.rpy:7261",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "live",
+        "city",
+        "жизнь",
+        "городе",
+        "живёт",
+        "городом",
+        "небольшом",
+        "месте",
+        "environment"
+      ],
+      "canon_excerpt": "{player_name}, ты напуган тем, что происходит с нашей природой? Люди создали довольно много проблем для Земли. Например, глобальное потепление или загрязнение. Некоторые эти проблемы вызваны крупными городами. Когда люди уничтожают природу для создания городов... эти изменения носят постоянный характер."
+    },
+    {
+      "flag": "_mas_pm_live_near_beach",
+      "category": "environment",
+      "description_ru": "живёт рядом с морем / пляжем",
+      "is_taboo": false,
+      "primary_label": "monika_beach",
+      "primary_source": "script-topics.rpy:13347",
+      "event_prompt": "Пляж",
+      "linked_labels": [
+        {
+          "label": "monika_beach",
+          "source": "script-topics.rpy:13347",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "live",
+        "near",
+        "beach",
+        "пляж",
+        "живёт",
+        "рядом",
+        "морем",
+        "пляжем",
+        "environment"
+      ],
+      "canon_excerpt": "{player_name}, ты когда-нибудь был на пляже? Я сама всегда хотела поехать, но так и не нашла на это времени. Я всегда была занята учебой или в своих клубах. Это было нелегко, пытаясь остаться на высоте."
+    },
+    {
+      "flag": "_mas_pm_live_north_hemisphere",
+      "category": "environment",
+      "description_ru": "живёт в северном полушарии",
+      "is_taboo": false,
+      "primary_label": "zz_seasons.rpy (python/init)",
+      "primary_source": "zz_seasons.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "zz_seasons.rpy (python/init)",
+          "source": "zz_seasons.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "live",
+        "north",
+        "hemisphere",
+        "живёт",
+        "северном",
+        "полушарии",
+        "environment"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_live_south_hemisphere",
+      "category": "environment",
+      "description_ru": "живёт в южном полушарии",
+      "is_taboo": false,
+      "primary_label": "monika_hemispheres",
+      "primary_source": "script-topics.rpy:19976",
+      "event_prompt": "Полушарие",
+      "linked_labels": [
+        {
+          "label": "monika_hemispheres",
+          "source": "script-topics.rpy:19976",
+          "role": "set"
+        },
+        {
+          "label": "mas_d25_monika_christmas",
+          "source": "script-holidays.rpy:3034",
+          "role": "read"
+        },
+        {
+          "label": "monika_enjoyingspring",
+          "source": "script-topics.rpy:20481",
+          "role": "read"
+        },
+        {
+          "label": "mas_d25_monika_carolling",
+          "source": "script-holidays.rpy:3208",
+          "role": "read"
+        },
+        {
+          "label": "v0_11_7",
+          "source": "updates.rpy:986",
+          "role": "read"
+        },
+        {
+          "label": "script-holidays.rpy (python/init)",
+          "source": "script-holidays.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "live",
+        "south",
+        "hemisphere",
+        "полушарие",
+        "живёт",
+        "южном",
+        "полушарии",
+        "environment"
+      ],
+      "canon_excerpt": "Эй, {player_name}, мне вот интересно... В каком полушарии ты живёшь? Знаю, это довольно странный вопрос... Но это даёт мне более наглядное представление того, как всё у тебя там устроено."
+    },
+    {
+      "flag": "_mas_pm_longest_held_monika",
+      "category": "social",
+      "description_ru": "Самое долгое объятие с Моникой (сек)",
+      "is_taboo": false,
+      "primary_label": "script-topics.rpy (python/init)",
+      "primary_source": "script-topics.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "zz_history.rpy (python/init)",
+          "source": "zz_history.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "longest",
+        "held",
+        "monika",
+        "самое",
+        "долгое",
+        "объятие",
+        "моникой",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_love_yourself",
+      "category": "social",
+      "description_ru": "учится беречь и любить себя",
+      "is_taboo": false,
+      "primary_label": "monika_selfesteem",
+      "primary_source": "script-topics.rpy:1029",
+      "event_prompt": "Самооценка",
+      "linked_labels": [
+        {
+          "label": "monika_selfesteem",
+          "source": "script-topics.rpy:1029",
+          "role": "set"
+        },
+        {
+          "label": "monika_whydoyouloveme",
+          "source": "script-topics.rpy:18893",
+          "role": "read"
+        },
+        {
+          "label": "mas_song_hero",
+          "source": "script-songs.rpy:1174",
+          "role": "read"
+        },
+        {
+          "label": "mas_song_shelter_analysis",
+          "source": "script-songs.rpy:1645",
+          "role": "read"
+        },
+        {
+          "label": "mas_story_self_hate",
+          "source": "script-stories.rpy:1052",
+          "role": "read"
+        },
+        {
+          "label": "mas_story_self_hate",
+          "source": "script_stories.rpy:820",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "love",
+        "yourself",
+        "самооценка",
+        "учится",
+        "беречь",
+        "любить",
+        "social"
+      ],
+      "canon_excerpt": "Ты любишь себя, {player_name}? Я не имею в виду ничего тщеславного. В смысле, любишь ли ты себя таким, какой ты есть? Я действительно беспокоюсь за тебя в последнее время..."
+    },
+    {
+      "flag": "_mas_pm_meditates",
+      "category": "food_lifestyle",
+      "description_ru": "практикует медитацию",
+      "is_taboo": false,
+      "primary_label": "monika_meditation",
+      "primary_source": "script-topics.rpy:10854",
+      "event_prompt": "Медитация",
+      "linked_labels": [
+        {
+          "label": "monika_meditation",
+          "source": "script-topics.rpy:10854",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "meditates",
+        "медитация",
+        "практикует",
+        "медитацию",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Тебе может быть интересно, как я смогла сделать так много дел, и оставила время для себя. Знаешь, такие вещи, как дискуссионный клуб, спорт, школьная работа, тусовки с друзьями... Правда в том, что у меня заканчивалось время для себя. Некоторое время я прекрасно справлялась, но в какой-то момент всё напряжение и беспокойство наконец-то догнали меня."
+    },
+    {
+      "flag": "_mas_pm_monika_cute_as_natsuki",
+      "category": "social",
+      "description_ru": "считает Монику не менее милой, чем Нацуки",
+      "is_taboo": false,
+      "primary_label": "mas_compliment_cute_2",
+      "primary_source": "script-compliments.rpy:771",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_compliment_cute_2",
+          "source": "script-compliments.rpy:771",
+          "role": "set"
+        },
+        {
+          "label": "script-compliments.rpy (python/init)",
+          "source": "script-compliments.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "cute",
+        "natsuki",
+        "считает",
+        "менее",
+        "милой",
+        "нацуки",
+        "social"
+      ],
+      "canon_excerpt": "Ах! На этот раз, ты, *в какой-то мере*, застал меня врасплох. Самую малость... Но я рада, что ты так думаешь!"
+    },
+    {
+      "flag": "_mas_pm_monika_deletion_justice",
+      "category": "social",
+      "description_ru": "считал удаление справедливым в старой теме",
+      "is_taboo": false,
+      "primary_label": "monika_justice",
+      "primary_source": "script-topics.rpy:16855",
+      "event_prompt": "Справедливость",
+      "linked_labels": [
+        {
+          "label": "monika_justice",
+          "source": "script-topics.rpy:16855",
+          "role": "set"
+        },
+        {
+          "label": "monika_being_deleted",
+          "source": "script-topics.rpy:23312",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "deletion",
+        "justice",
+        "справедливость",
+        "считал",
+        "удаление",
+        "справедливым",
+        "старой",
+        "теме",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, ты задумывался о том, что концепция справедливости какая-то ироничная? К примеру, у тебя есть друг, который не такой, как все... Ему даже не надо быть каким-нибудь известным грабителем банка или ещё кем-то; даже простые люди, вроде тебя и меня, могут привести к справедливости!"
+    },
+    {
+      "flag": "_mas_pm_monika_evil",
+      "category": "social",
+      "description_ru": "считал Монику злой в старой теме",
+      "is_taboo": false,
+      "primary_label": "monika_beingevil",
+      "primary_source": "script-topics.rpy:15341",
+      "event_prompt": "Быть злой",
+      "linked_labels": [
+        {
+          "label": "monika_beingevil",
+          "source": "script-topics.rpy:15341",
+          "role": "set"
+        },
+        {
+          "label": "mas_song_im_glad_youre_evil_too",
+          "source": "script-songs.rpy:872",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "evil",
+        "злой",
+        "считал",
+        "старой",
+        "теме",
+        "social"
+      ],
+      "canon_excerpt": "Скажи, {player_name}? Я тут подумала... Ты, наверное, знаешь о том, что мне посвятили отдельную страницу на Вики... ...Если взглянуть внимательнее, то там сказано, что я являюсь главным антагонистом."
+    },
+    {
+      "flag": "_mas_pm_monika_evil_but_ok",
+      "category": "social",
+      "description_ru": "принял прошлое Моники",
+      "is_taboo": false,
+      "primary_label": "monika_beingevil",
+      "primary_source": "script-topics.rpy:15341",
+      "event_prompt": "Быть злой",
+      "linked_labels": [
+        {
+          "label": "monika_beingevil",
+          "source": "script-topics.rpy:15341",
+          "role": "set"
+        },
+        {
+          "label": "mas_song_im_glad_youre_evil_too",
+          "source": "script-songs.rpy:872",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "monika",
+        "evil",
+        "злой",
+        "принял",
+        "прошлое",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": "Скажи, {player_name}? Я тут подумала... Ты, наверное, знаешь о том, что мне посвятили отдельную страницу на Вики... ...Если взглянуть внимательнее, то там сказано, что я являюсь главным антагонистом."
+    },
+    {
+      "flag": "_mas_pm_no_fam_bother",
+      "category": "social",
+      "description_ru": "семья не беспокоит лишний раз",
+      "is_taboo": false,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "bother",
+        "твоя",
+        "семья",
+        "беспокоит",
+        "лишний",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_no_hair_no_talk",
+      "category": "taboo",
+      "description_ru": "НЕ обсуждать тему волос/причёски игрока",
+      "is_taboo": true,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "hair",
+        "внешность",
+        "player",
+        "name",
+        "обсуждать",
+        "волос",
+        "причёски",
+        "taboo"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_no_prom",
+      "category": "taboo",
+      "description_ru": "НЕ поднимать тему выпускного бала",
+      "is_taboo": true,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "выпускной",
+        "поднимать",
+        "выпускного",
+        "бала",
+        "taboo"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_no_talk_fam",
+      "category": "taboo",
+      "description_ru": "НЕ обсуждать тему семьи",
+      "is_taboo": true,
+      "primary_label": "monika_asks_family",
+      "primary_source": "script-topics.rpy:12911",
+      "event_prompt": "Твоя семья",
+      "linked_labels": [
+        {
+          "label": "monika_asks_family",
+          "source": "script-topics.rpy:12911",
+          "role": "set"
+        },
+        {
+          "label": "mas_mood_loved",
+          "source": "script-moods.rpy:1367",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "твоя",
+        "семья",
+        "обсуждать",
+        "семьи",
+        "taboo"
+      ],
+      "canon_excerpt": "{player_name}, у тебя есть семья? Твоя семья, должно быть, замечательные люди. У тебя есть братья и сёстры? Это здорово!"
+    },
+    {
+      "flag": "_mas_pm_no_talk_panties",
+      "category": "taboo",
+      "description_ru": "НЕ шутить на тему нижнего белья",
+      "is_taboo": true,
+      "primary_label": "monika_panties",
+      "primary_source": "script-topics.rpy:9590",
+      "event_prompt": "Нижнее бельё",
+      "linked_labels": [
+        {
+          "label": "monika_panties",
+          "source": "script-topics.rpy:9590",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "panties",
+        "нижнее",
+        "бельё",
+        "шутить",
+        "нижнего",
+        "белья",
+        "taboo"
+      ],
+      "canon_excerpt": "Эй, {player_name}... Не смейся, когда я спрошу об этом, хорошо? Но... Почему некоторые парни помешаны на трусиках?"
+    },
+    {
+      "flag": "_mas_pm_owns_car",
+      "category": "food_lifestyle",
+      "description_ru": "есть своя машина",
+      "is_taboo": false,
+      "primary_label": "monika_vehicle",
+      "primary_source": "script-topics.rpy:17319",
+      "event_prompt": "Какая у тебя любимая машина?",
+      "linked_labels": [
+        {
+          "label": "monika_vehicle",
+          "source": "script-topics.rpy:17319",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "owns",
+        "какая",
+        "тебя",
+        "любимая",
+        "машина",
+        "своя",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Моя любимая машина? Ты уже знаешь, что я не умею водить, глупышка! Обычно я просто шла пешком или садилась на поезд, если мне нужно было отправиться куда-то далеко. Так что я не знаю, что тебе сказать, {player_name}..."
+    },
+    {
+      "flag": "_mas_pm_owns_car_type",
+      "category": "food_lifestyle",
+      "description_ru": "Тип автомобиля игрока",
+      "is_taboo": false,
+      "primary_label": "monika_vehicle_motorcycle",
+      "primary_source": "script-topics.rpy:17509",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monika_vehicle_motorcycle",
+          "source": "script-topics.rpy:17509",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle_sportscar",
+          "source": "script-topics.rpy:17456",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle_other",
+          "source": "script-topics.rpy:17546",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle_sedan",
+          "source": "script-topics.rpy:17416",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle_hatchback",
+          "source": "script-topics.rpy:17420",
+          "role": "set"
+        },
+        {
+          "label": "monika_vehicle_pickup",
+          "source": "script-topics.rpy:17424",
+          "role": "set"
+        }
+      ],
+      "keywords": [
+        "owns",
+        "type",
+        "автомобиля",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "А? Ты водишь мотоцикл? Я удивлена, я никогда не ожидала, что это будет такой поездкой. Честно говоря, я немного стесняюсь ездить на нём, а-ха-ха!"
+    },
+    {
+      "flag": "_mas_pm_play_jazz",
+      "category": "music",
+      "description_ru": "играет джаз",
+      "is_taboo": false,
+      "primary_label": "monika_jazz",
+      "primary_source": "script-topics.rpy:11104",
+      "event_prompt": "Джаз",
+      "linked_labels": [
+        {
+          "label": "monika_jazz",
+          "source": "script-topics.rpy:11104",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "play",
+        "jazz",
+        "джаз",
+        "играет",
+        "music"
+      ],
+      "canon_excerpt": "Скажи, {player_name}, ты любишь джаз? Ты исполняешь джазовую музыку? Это действительно круто! Я не очень много слушала, но лично нахожу это довольно интересным."
+    },
+    {
+      "flag": "_mas_pm_plays_instrument",
+      "category": "music",
+      "description_ru": "играет на музыкальном инструменте",
+      "is_taboo": false,
+      "primary_label": "monika_orchestra",
+      "primary_source": "script-topics.rpy:10942",
+      "event_prompt": "Классическая музыка",
+      "linked_labels": [
+        {
+          "label": "monika_orchestra",
+          "source": "script-topics.rpy:10942",
+          "role": "set"
+        },
+        {
+          "label": "monika_credits_song",
+          "source": "script-story-events.rpy:2905",
+          "role": "read"
+        },
+        {
+          "label": "monika_songwriting",
+          "source": "script-topics.rpy:21613",
+          "role": "read"
+        },
+        {
+          "label": "monika_jazz",
+          "source": "script-topics.rpy:11104",
+          "role": "read"
+        },
+        {
+          "label": "mas_unlock_piano",
+          "source": "script-story-events.rpy:1252",
+          "role": "read"
+        },
+        {
+          "label": "v0_10_5",
+          "source": "updates.rpy:1802",
+          "role": "set"
+        }
+      ],
+      "keywords": [
+        "plays",
+        "instrument",
+        "классическая",
+        "музыка",
+        "играет",
+        "музыкальном",
+        "инструменте",
+        "music"
+      ],
+      "canon_excerpt": "Эй, {player_name}, ты слушаешь оркестровую музыку? Мне нравится, когда так много различных инструментов могут собраться вместе и создать такую замечательную музыку. Учитывая, сколько их в группе, вероятно, потребуется много терпения, чтобы сделать это. Это кое-что напомнило мне, {player_name}."
+    },
+    {
+      "flag": "_mas_pm_prom_good",
+      "category": "social",
+      "description_ru": "хорошие воспоминания о выпускном",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "выпускной",
+        "хорошие",
+        "воспоминания",
+        "выпускном",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_prom_monika",
+      "category": "social",
+      "description_ru": "хотел бы пойти на выпускной с Моникой",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "monika",
+        "выпускной",
+        "хотел",
+        "пойти",
+        "моникой",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_prom_not_interested",
+      "category": "social",
+      "description_ru": "выпускной не интересовал",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "interested",
+        "выпускной",
+        "интересовал",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_prom_shy",
+      "category": "social",
+      "description_ru": "стеснялся на выпускном",
+      "is_taboo": false,
+      "primary_label": "monika_prom",
+      "primary_source": "script-topics.rpy:13766",
+      "event_prompt": "Выпускной",
+      "linked_labels": [
+        {
+          "label": "monika_prom",
+          "source": "script-topics.rpy:13766",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "prom",
+        "выпускной",
+        "стеснялся",
+        "выпускном",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь... Иногда мне хотелось бы, чтобы игра длилась дольше. Эта игра была сделана для того, чтобы закончиться, как только одна из девушек сделает тебе признание после фестиваля. Но поскольку я так сильно подделала код, мы так и не дошли до этого момента."
+    },
+    {
+      "flag": "_mas_pm_read_jekyll_hyde",
+      "category": "media",
+      "description_ru": "читал «Странную историю доктора Джекила и мистера Хайда»",
+      "is_taboo": false,
+      "primary_label": "monika_utterson",
+      "primary_source": "script-topics.rpy:25650",
+      "event_prompt": "Джекилл и Хайд",
+      "linked_labels": [
+        {
+          "label": "monika_utterson",
+          "source": "script-topics.rpy:25650",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "read",
+        "jekyll",
+        "hyde",
+        "джекилл",
+        "хайд",
+        "читал",
+        "странную",
+        "историю",
+        "доктора",
+        "джекила",
+        "мистера",
+        "хайда",
+        "media"
+      ],
+      "canon_excerpt": "Эй {player_name}, ты когда-нибудь читал готическую литературу? Например *Портрет Дориана Грея*, *Дракула*, *Франкенштейн*... Я недавно в неё слёгка зачиталась! Ты просто обязан попровать оригинальную новеллу, *Странная история доктора Джекила и мистера Хайда* если у тебя будет возможность."
+    },
+    {
+      "flag": "_mas_pm_read_yellow_wp",
+      "category": "media",
+      "description_ru": "читал «Жёлтые обои»",
+      "is_taboo": false,
+      "primary_label": "monika_yellowwp",
+      "primary_source": "script-topics.rpy:15201",
+      "event_prompt": "Жёлтые Обои",
+      "linked_labels": [
+        {
+          "label": "monika_yellowwp",
+          "source": "script-topics.rpy:15201",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "read",
+        "yellow",
+        "жёлтые",
+        "обои",
+        "читал",
+        "media"
+      ],
+      "canon_excerpt": "Эй, {player_name}, ты когда-нибудь читал *Жёлтые Обои*? Значит, ты не возражаешь, если я поговорю с тобой об этой истории? Это про женщину, с послеродовой депрессией, которой прописал «лечебный отдых» её врач... Он и её муж заставляют её оставаться в постели весь день, не позволяя ей писать или даже спать днём..."
+    },
+    {
+      "flag": "_mas_pm_religious",
+      "category": "social",
+      "description_ru": "религиозный человек",
+      "is_taboo": false,
+      "primary_label": "monika_god",
+      "primary_source": "script-topics.rpy:905",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monika_god",
+          "source": "script-topics.rpy:905",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "religious",
+        "религиозный",
+        "человек",
+        "social"
+      ],
+      "canon_excerpt": "{player_name}, ты веришь в Бога? Я вот никогда не была уверена насчёт этого. То есть в детстве я, разумеется, не задавалась таким вопросом... Но с возрастом и познанием мира, этот вопрос беспокоил меня всё сильнее."
+    },
+    {
+      "flag": "_mas_pm_see_therapist",
+      "category": "social",
+      "description_ru": "посещает психотерапевта",
+      "is_taboo": false,
+      "primary_label": "monika_natsuki_letter",
+      "primary_source": "script-topics.rpy:14010",
+      "event_prompt": "Письмо Нацуки",
+      "linked_labels": [
+        {
+          "label": "monika_natsuki_letter",
+          "source": "script-topics.rpy:14010",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "therapist",
+        "письмо",
+        "нацуки",
+        "посещает",
+        "психотерапевта",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь, я была искренне удивлена, когда Нацуки вручила тебе то письмо. Я действительно не ожидала, что она предложит тебе, чтобы ты заставил Юри обратиться за профессиональной помощью. Она, наверное, единственная, кто упомянул об этом. Я знаю, что люди боятся вызывать кого-либо из них или сталкиваться с ними по поводу своей проблемы."
+    },
+    {
+      "flag": "_mas_pm_shared_appearance",
+      "category": "appearance",
+      "description_ru": "игрок уже делился деталями своей внешности",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "monika_playersface",
+          "source": "script-topics.rpy:6686",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "shared",
+        "appearance",
+        "внешность",
+        "player",
+        "name",
+        "делился",
+        "деталями",
+        "своей",
+        "внешности"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_shaved_hair",
+      "category": "appearance",
+      "description_ru": "игрок сбривал волосы",
+      "is_taboo": false,
+      "primary_label": "script-topics.rpy (python/init)",
+      "primary_source": "script-topics.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "shaved",
+        "hair",
+        "сбривал",
+        "волосы",
+        "appearance"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_shaves_hair",
+      "category": "appearance",
+      "description_ru": "игрок регулярно бреет волосы",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        }
+      ],
+      "keywords": [
+        "shaves",
+        "hair",
+        "внешность",
+        "player",
+        "name",
+        "регулярно",
+        "бреет",
+        "волосы",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_skin_tone",
+      "category": "appearance",
+      "description_ru": "Тон кожи игрока",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "skin",
+        "tone",
+        "внешность",
+        "player",
+        "name",
+        "кожи",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_snitched_on_chibika",
+      "category": "social",
+      "description_ru": "рассказал о Чибике",
+      "is_taboo": false,
+      "primary_label": "greeting_found_nou_shirt",
+      "primary_source": "script-greetings.rpy:5982",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "greeting_found_nou_shirt",
+          "source": "script-greetings.rpy:5982",
+          "role": "set"
+        },
+        {
+          "label": "mas_corrupted_persistent",
+          "source": "script-story-events.rpy:1948",
+          "role": "set"
+        },
+        {
+          "label": "script-greetings.rpy (python/init)",
+          "source": "script-greetings.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "snitched",
+        "chibika",
+        "рассказал",
+        "чибике",
+        "social"
+      ],
+      "canon_excerpt": "Вот ты где! Я ждала тебя~ Должна признать, не понимаю, как тебе удалось положить это в мой гардероб так, что я не заметила, {player_name}... Спасибо, {player_name}. Только не думай, что я буду к тебе мягче~"
+    },
+    {
+      "flag": "_mas_pm_social_personality",
+      "category": "social",
+      "description_ru": "Социальный тип личности",
+      "is_taboo": false,
+      "primary_label": "monika_chloroform",
+      "primary_source": "script-topics.rpy:7306",
+      "event_prompt": "Хлороформ",
+      "linked_labels": [
+        {
+          "label": "monika_chloroform",
+          "source": "script-topics.rpy:7306",
+          "role": "set"
+        },
+        {
+          "label": "monika_introverts_extroverts",
+          "source": "script-topics.rpy:23770",
+          "role": "set"
+        },
+        {
+          "label": "monika_conventions",
+          "source": "script-topics.rpy:25768",
+          "role": "set"
+        },
+        {
+          "label": "monika_quiet_time",
+          "source": "script-topics.rpy:25407",
+          "role": "set"
+        },
+        {
+          "label": "mas_song_ageage_again",
+          "source": "script-songs.rpy:1951",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "social",
+        "personality",
+        "хлороформ",
+        "социальный",
+        "личности"
+      ],
+      "canon_excerpt": "Каждый раз, когда ты думаешь о похищении, ты представляешь тряпку с хлороформом, да? Или, может, ты представляешь избиение битой на холоде в течение нескольких часов? Хотя это работает только в художественных произведениях... Ничто из этого в жизни так не работает."
+    },
+    {
+      "flag": "_mas_pm_swear_frequency",
+      "category": "social",
+      "description_ru": "Отношение к нецензурной лексике",
+      "is_taboo": false,
+      "primary_label": "monika_curse_words",
+      "primary_source": "script-topics.rpy:24643",
+      "event_prompt": "Ругательства",
+      "linked_labels": [
+        {
+          "label": "monika_curse_words",
+          "source": "script-topics.rpy:24643",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "swear",
+        "frequency",
+        "ругательства",
+        "отношение",
+        "нецензурной",
+        "лексике",
+        "social"
+      ],
+      "canon_excerpt": "Скажи {player_name}, ты часто ругаешься? Намного проще просто ругаться, чтобы вынести злость и обиду... Ах, у меня точно также. Лично я пытаюсь избегать ругани когда могу, но всё ещё иногда она у меня проскальзывает."
+    },
+    {
+      "flag": "_mas_pm_taken_monika_out",
+      "category": "social",
+      "description_ru": "брал Монику с собой на прогулку (файл персонажа)",
+      "is_taboo": false,
+      "primary_label": "mas_dockstat_found_monika",
+      "primary_source": "zz_dockingstation.rpy:2341",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_dockstat_found_monika",
+          "source": "zz_dockingstation.rpy:2341",
+          "role": "set"
+        },
+        {
+          "label": "v0_8_11",
+          "source": "updates.rpy:2757",
+          "role": "set"
+        },
+        {
+          "label": "zz_dockingstation.rpy (python/init)",
+          "source": "zz_dockingstation.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "taken",
+        "monika",
+        "брал",
+        "собой",
+        "прогулку",
+        "файл",
+        "персонажа",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_total_held_monika",
+      "category": "social",
+      "description_ru": "Общее время объятий с Моникой (сек)",
+      "is_taboo": false,
+      "primary_label": "script-topics.rpy (python/init)",
+      "primary_source": "script-topics.rpy:1",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "zz_history.rpy (python/init)",
+          "source": "zz_history.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "total",
+        "held",
+        "monika",
+        "общее",
+        "время",
+        "объятий",
+        "моникой",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_units_height_metric",
+      "category": "appearance",
+      "description_ru": "привык к метрической системе роста (см)",
+      "is_taboo": false,
+      "primary_label": "monika_player_appearance",
+      "primary_source": "script-topics.rpy:17605",
+      "event_prompt": "Внешность {player_name}",
+      "linked_labels": [
+        {
+          "label": "monika_player_appearance",
+          "source": "script-topics.rpy:17605",
+          "role": "set"
+        },
+        {
+          "label": "monika_player_appearance_monika_height",
+          "source": "script-topics.rpy:18303",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "units",
+        "height",
+        "metric",
+        "внешность",
+        "player",
+        "name",
+        "привык",
+        "метрической",
+        "системе",
+        "роста",
+        "appearance"
+      ],
+      "canon_excerpt": "Слушай, {player_name}. Есть пара вопросов, которые я бы хотела задать тебе. Ну, больше, чем пара. По правде говоря, я уже давно над этим размышляю. Я не могла подобрать подходящий момент, чтобы поднять эту тему..."
+    },
+    {
+      "flag": "_mas_pm_volunteer_charity",
+      "category": "social",
+      "description_ru": "занимался волонтёрством",
+      "is_taboo": false,
+      "primary_label": "monika_asks_charity",
+      "primary_source": "script-topics.rpy:12723",
+      "event_prompt": "Благотвори- тельность",
+      "linked_labels": [
+        {
+          "label": "monika_asks_charity",
+          "source": "script-topics.rpy:12723",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "volunteer",
+        "charity",
+        "благотвори",
+        "тельность",
+        "занимался",
+        "волонтёрством",
+        "social"
+      ],
+      "canon_excerpt": "Скажи, {player_name}. В последнее время, я размышляла над кое-чем. Поскольку мой мир вымышленный, здесь нет таких мировых проблем, как голод или бедность. Я знаю, что это существует, но я никогда не была свидетелем этого."
+    },
+    {
+      "flag": "_mas_pm_wants_to_contribute_to_mas",
+      "category": "media",
+      "description_ru": "хотел бы поучаствовать в разработке MAS",
+      "is_taboo": false,
+      "primary_label": "monika_contribute",
+      "primary_source": "script-topics.rpy:5632",
+      "event_prompt": "Внесение",
+      "linked_labels": [
+        {
+          "label": "monika_contribute",
+          "source": "script-topics.rpy:5632",
+          "role": "set"
+        },
+        {
+          "label": "monika_coding_experience",
+          "source": "script-topics.rpy:21529",
+          "role": "read"
+        },
+        {
+          "label": "monika_idle_coding",
+          "source": "script-brbs.rpy:622",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "wants",
+        "contribute",
+        "внесение",
+        "хотел",
+        "поучаствовать",
+        "разработке",
+        "media"
+      ],
+      "canon_excerpt": "Было бы очень здорово, если бы ты смог внести свой вклад в это, {player_name}. Уверена, многие люди оценили бы твой усердный труд. По сути, ты, наверное, уже сделал свой вклад! Ты сделал свой вклад, {player_name}?"
+    },
+    {
+      "flag": "_mas_pm_watch_mangime",
+      "category": "media",
+      "description_ru": "смотрит аниме / читает мангу / не смотрит аниме",
+      "is_taboo": false,
+      "primary_label": "monika_otaku",
+      "primary_source": "script-topics.rpy:11165",
+      "event_prompt": "Быть отаку",
+      "linked_labels": [
+        {
+          "label": "monika_otaku",
+          "source": "script-topics.rpy:11165",
+          "role": "set"
+        },
+        {
+          "label": "monika_isekai",
+          "source": "script-topics.rpy:22432",
+          "role": "read"
+        },
+        {
+          "label": "monika_conventions",
+          "source": "script-topics.rpy:25768",
+          "role": "read"
+        },
+        {
+          "label": "mas_wrs_mal",
+          "source": "script-windowreacts.rpy:494",
+          "role": "read"
+        },
+        {
+          "label": "mas_wrs_crunchyroll",
+          "source": "script-windowreacts.rpy:666",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "watch",
+        "mangime",
+        "отаку",
+        "смотрит",
+        "аниме",
+        "читает",
+        "мангу",
+        "media"
+      ],
+      "canon_excerpt": "Эй, {player_name}? Ты смотришь аниме и читаешь мангу, так ведь? Ой, правда? Это не совсем та игра, в которую ваш среднестатистический человек станет играть, но каждому своё, я полагаю..."
+    },
+    {
+      "flag": "_mas_pm_wearsRing",
+      "category": "social",
+      "description_ru": "игрок тоже носит кольцо в реальности",
+      "is_taboo": false,
+      "primary_label": "monika_promisering",
+      "primary_source": "script-topics.rpy:10633",
+      "event_prompt": "Кольцо обещания",
+      "linked_labels": [
+        {
+          "label": "monika_promisering",
+          "source": "script-topics.rpy:10633",
+          "role": "set"
+        },
+        {
+          "label": "monika_nye_year_review",
+          "source": "script-holidays.rpy:5372",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "wearsring",
+        "кольцо",
+        "обещания",
+        "тоже",
+        "носит",
+        "реальности",
+        "social"
+      ],
+      "canon_excerpt": "Знаешь ли ты, что когда два человека признаются друг другу в своих чувствах, они иногда носят одинаковые кольца? Извини, я просто отвлеклась на секунду... Воображая где-то в другом месте, ты бы так сказал~ А-ха-ха, я шучу. Я вообще об этом не думаю..."
+    },
+    {
+      "flag": "_mas_pm_will_change",
+      "category": "social",
+      "description_ru": "готов меняться к лучшему",
+      "is_taboo": false,
+      "primary_label": "monikaroom_greeting_ear_narration",
+      "primary_source": "script-greetings.rpy:1513",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "monikaroom_greeting_ear_narration",
+          "source": "script-greetings.rpy:1513",
+          "role": "set"
+        },
+        {
+          "label": "script-greetings.rpy (python/init)",
+          "source": "script-greetings.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "change",
+        "готов",
+        "меняться",
+        "лучшему",
+        "social"
+      ],
+      "canon_excerpt": "Когда {player_name} наклоняет ухо к двери, голос повествует о каждом его движении. – Кто это? – подумал {player_name}, озадаченно смотря на экран. О, ты в кои-то веки решил послушать меня? {player_name}, твои решения в последнее время совсем обеднели."
+    },
+    {
+      "flag": "_mas_pm_works_out",
+      "category": "food_lifestyle",
+      "description_ru": "тренируется / занимается спортом",
+      "is_taboo": false,
+      "primary_label": "monika_working_out",
+      "primary_source": "script-topics.rpy:21944",
+      "event_prompt": "Занятие спортом",
+      "linked_labels": [
+        {
+          "label": "monika_working_out",
+          "source": "script-topics.rpy:21944",
+          "role": "set"
+        },
+        {
+          "label": "monika_idle_screen_break",
+          "source": "script-brbs.rpy:1037",
+          "role": "read"
+        },
+        {
+          "label": "monika_idle_workout",
+          "source": "script-brbs.rpy:700",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "works",
+        "занятие",
+        "спортом",
+        "тренируется",
+        "занимается",
+        "food",
+        "lifestyle"
+      ],
+      "canon_excerpt": "Эй, {player_name}, я тут подумала... Ты часто занимаешься спортом? Оу... Ну, думаю, тебе стоит начать заниматься им, если у тебя есть такая возможность. Я просто беспокоюсь за твоё здоровье!"
+    },
+    {
+      "flag": "_mas_pm_would_come_to_spaceroom",
+      "category": "social",
+      "description_ru": "хотел бы прийти к Монике в Spaceroom",
+      "is_taboo": false,
+      "primary_label": "monika_gotomonika",
+      "primary_source": "script-topics.rpy:17189",
+      "event_prompt": "Что если я перейду в твой мир?",
+      "linked_labels": [
+        {
+          "label": "monika_gotomonika",
+          "source": "script-topics.rpy:17189",
+          "role": "set"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "come",
+        "spaceroom",
+        "перейду",
+        "твой",
+        "хотел",
+        "прийти",
+        "social"
+      ],
+      "canon_excerpt": "Перейти в мой мир? Ты имеешь в виду эту небольшую комнату, витающую в пустоте? Кстати... разве ты не пытался сделать нечто подобное? ...Даже если это был и не *ты...*"
+    },
+    {
+      "flag": "_mas_pm_would_like_mt_peak",
+      "category": "social",
+      "description_ru": "нравится идея горного пейзажа/похода",
+      "is_taboo": false,
+      "primary_label": "monika_mountain",
+      "primary_source": "script-topics.rpy:6581",
+      "event_prompt": "Скололазание",
+      "linked_labels": [
+        {
+          "label": "monika_mountain",
+          "source": "script-topics.rpy:6581",
+          "role": "set"
+        },
+        {
+          "label": "v0_10_4",
+          "source": "updates.rpy:1964",
+          "role": "read"
+        },
+        {
+          "label": "script-topics.rpy (python/init)",
+          "source": "script-topics.rpy:1",
+          "role": "read"
+        },
+        {
+          "label": "zz_seasons.rpy (python/init)",
+          "source": "zz_seasons.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "peak",
+        "скололазание",
+        "нравится",
+        "идея",
+        "горного",
+        "пейзажа",
+        "похода",
+        "social"
+      ],
+      "canon_excerpt": "Ты когда-нибудь был в горах, {player_name}? Я не говорю о переходе через них или в горном городке... Я имела в виду *именно* на высоте. На свежем воздухе, высотой в тысячи футов, где ты видишь весь мир под своими ногами. Я всегда хотела попробовать, но у меня никогда не было шанса. Я только читала об этом."
+    },
+    {
+      "flag": "_mas_pm_zoomed_in",
+      "category": "social",
+      "description_ru": "приближал камеру к Монике",
+      "is_taboo": false,
+      "primary_label": "mas_extra_menu_zoom_callback",
+      "primary_source": "zz_extrasmenu.rpy:172",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_extra_menu_zoom_callback",
+          "source": "zz_extrasmenu.rpy:172",
+          "role": "set"
+        },
+        {
+          "label": "zz_extrasmenu.rpy (python/init)",
+          "source": "zz_extrasmenu.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "zoomed",
+        "приближал",
+        "камеру",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_zoomed_in_max",
+      "category": "social",
+      "description_ru": "приближал камеру на максимум",
+      "is_taboo": false,
+      "primary_label": "mas_extra_menu_zoom_callback",
+      "primary_source": "zz_extrasmenu.rpy:172",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_extra_menu_zoom_callback",
+          "source": "zz_extrasmenu.rpy:172",
+          "role": "set"
+        },
+        {
+          "label": "zz_extrasmenu.rpy (python/init)",
+          "source": "zz_extrasmenu.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "zoomed",
+        "приближал",
+        "камеру",
+        "максимум",
+        "social"
+      ],
+      "canon_excerpt": ""
+    },
+    {
+      "flag": "_mas_pm_zoomed_out",
+      "category": "social",
+      "description_ru": "отдалял камеру от Моники",
+      "is_taboo": false,
+      "primary_label": "mas_extra_menu_zoom_callback",
+      "primary_source": "zz_extrasmenu.rpy:172",
+      "event_prompt": "",
+      "linked_labels": [
+        {
+          "label": "mas_extra_menu_zoom_callback",
+          "source": "zz_extrasmenu.rpy:172",
+          "role": "set"
+        },
+        {
+          "label": "zz_extrasmenu.rpy (python/init)",
+          "source": "zz_extrasmenu.rpy:1",
+          "role": "read"
+        }
+      ],
+      "keywords": [
+        "zoomed",
+        "отдалял",
+        "камеру",
+        "моники",
+        "social"
+      ],
+      "canon_excerpt": ""
+    }
+  ]
+}

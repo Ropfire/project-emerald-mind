@@ -1,0 +1,28 @@
+id: workspace_overview
+title: Обзор каталога или файлов на сервере
+description: Безопасно читает указанный каталог, конфиги или логи на сервере (read-only) и готовит краткий технический обзор.
+keywords:
+  - файлы
+  - каталог
+  - обзор
+  - логи
+  - проект
+  - workspace
+mode: llm
+allowed_tools:
+  - list_dir
+  - read_file
+max_steps: 4
+timeout_seconds: 60
+approval_ttl_seconds: 600
+allow_telegram_push: true
+priority: 6
+parameters_schema:
+  type: object
+  properties:
+    path:
+      type: string
+      description: Относительный путь каталога или файла в рабочей области
+prompt_template: |
+  Изучи указанный путь через list_dir и read_file (только безопасные фрагменты, без секретов).
+  Подготовь краткий и понятный технический обзор структуры, состояния или последних событий на русском языке.

@@ -1,0 +1,31 @@
+id: deep_research
+title: Глубокий поиск по теме
+description: Находит 2-3 релевантных источника в сети по теме, читает ключевые статьи и готовит компактную выжимку.
+keywords:
+  - поиск
+  - исследование
+  - статьи
+  - новости
+  - research
+mode: llm
+allowed_tools:
+  - search_web
+  - fetch_url
+max_steps: 5
+timeout_seconds: 75
+approval_ttl_seconds: 600
+allow_telegram_push: true
+priority: 7
+parameters_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: Тема или вопрос для глубокого поиска
+  required:
+    - topic
+prompt_template: |
+  Проведи глубокий веб-поиск по указанной теме:
+  1. Выполни 1-2 целевых запроса через search_web.
+  2. Выбери 2-3 наиболее полезных источника и прочитай их через fetch_url.
+  3. Собери точную, структурированную выжимку фактов на русском языке (до 5-6 пунктов) без выдумок.

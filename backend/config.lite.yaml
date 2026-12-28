@@ -1,0 +1,210 @@
+# Project Emerald Mind - Lite Profile Configuration (Windows DDLC + MAS only)
+# Designed for low-end hardware (e.g. Intel Celeron 2957U, SSE4.2 only, 4 GB RAM, no GPU).
+# Do NOT commit filled `config.yaml` or `.env` files.
+
+language: "ru"
+profile: "lite"
+setup_completed: false
+
+server:
+  host: "127.0.0.1"
+  port: 23333
+  debug: false
+
+player:
+  name: ""
+  city: ""
+  timezone: "auto"
+
+persona_style:
+  preset: "canonical"  # canonical | warm | playful | concise
+  reply_length: "medium"  # short | medium | detailed
+  emoji_level: "light"  # none | light | rich
+  custom_instructions: ""
+
+hotkeys:
+  open_chat: "Ctrl+Shift+M"
+  quick_hide: "Ctrl+Shift+H"
+  voice_ptt: ""
+
+llm:
+  default_provider: "openrouter"
+
+  openrouter:
+    api_key: ""  # Set OPENROUTER_API_KEY in .env
+    base_url: "https://openrouter.ai/api/v1"
+    primary_model: "nvidia/nemotron-3.5-lightning:free"
+    vision_model: "qwen/qwen3.8-flash"
+    reasoning_model: "deepseek/deepseek-v4-flash"
+    free_fallback_model: "nvidia/nemotron-3.5-lightning:free"
+    timeout_seconds: 60
+
+  cliproxy:
+    base_url: "http://127.0.0.1:8317/v1"
+    api_key: ""  # Set CLIPROXY_API_KEY in .env
+    primary_model: "deepseek-v4.1-flash"
+    vision_model: "deepseek-v4.1-flash-1214"
+    vision_fallback_model: "glm-5.3-flash"
+    reasoning_model: "deepseek-v4-pro"
+    fallback_model: "deepseek-v4.1-flash"
+    timeout_seconds: 60
+
+  kinetic:
+    base_url: "https://api.kineticrouter.com/v1"
+    api_key: ""  # Set KINETIC_API_KEY in .env
+    primary_model: "deepseek-v4.1-flash-1017"
+    fallback_model: "deepseek-v4.1-flash"
+    reasoning_model: "deepseek-v4-pro"
+    timeout_seconds: 60
+
+  openai_compatible:
+    base_url: ""
+    api_key: ""  # Set OPENAI_COMPAT_API_KEY in .env
+    primary_model: ""
+    timeout_seconds: 60
+
+  lmstudio:
+    base_url: "http://127.0.0.1:1234/v1"
+    api_key: "lm-studio"
+    local_model: ""
+    timeout_seconds: 90
+
+memory:
+  sqlite_db_path: "backend/data/memory.db"
+  diary_export_dir: "memory_diary"
+  vector_backend: "sqlite_fts5"
+  core_memory_max_tokens: 500
+
+voice:
+  fish_audio_url: ""
+  fallback_tts_url: ""
+  reference_id: "default"
+  silent_mode: true
+  max_cache_entries: 16
+  stt_url: null
+  stt_model: "whisper-1"
+  stt_pc_url: ""
+  stt_server_url: ""
+  stt_connect_timeout: 2.5
+  stt_timeout_seconds: 20.0
+  stt_providers_file: "backend/data/stt_providers.json"
+  wake_word_default: "monika"
+  voiceprint_threshold: 0.65
+  state_file: "backend/data/voice_state.json"
+  timeout_seconds: 45
+
+perception:
+  enabled: false
+  source_mode: client
+  stale_seconds: 540
+  heartbeat_seconds: 60
+  keep_days: 3
+  allow_computer_use: false
+  allow_screenshots: false
+  vision_save_frames: false
+  privacy_mode_default: false
+
+intimacy:
+  allow_18_plus: false
+
+autonomy:
+  idle_enabled: false
+  idle_interval_seconds: 3600
+  min_idle_seconds: 3600
+  telegram_enabled: false
+  telegram_poll_timeout: 25
+  reminder_check_interval_seconds: 120
+
+smarthome:
+  enabled: false
+  ha_url: ""
+  ha_token: ""
+  allow_cameras: false
+  ws_enabled: false
+  proactive_events_enabled: false
+
+security:
+  profile: "SAFE"
+  audit_log_path: "backend/data/audit.log"
+  action_log_path: "backend/data/actions.log"
+  allowed_workspaces:
+    - "workspace"
+    - "memory_diary"
+
+observability:
+  traces_enabled: true
+  retention_days: 3
+  max_traces: 100
+  max_payload_chars: 2048
+
+recipes:
+  enabled: false
+  catalog_dir: "backend/recipes/catalog"
+  max_concurrent_runs: 1
+  default_approval_ttl_seconds: 600
+  notice_ttl_seconds: 21600
+
+diagnostics:
+  allow_remote_bundle: false
+  github_repo: "Ropfire/project-emerald-mind"
+  max_bundle_mb: 5
+  rate_limit_seconds: 10.0
+
+hygiene:
+  enabled: true
+  tainted_policy: "balanced"
+  prompt_budget_tokens: 10000
+  max_extra_retries_per_turn: 1
+  background_daily_token_cap: 200000
+  background_burst_limit_10m: 10
+  leak_alert_threshold: 0.30
+  leak_samples_path: "backend/data/leak_samples.jsonl"
+  leak_samples_max: 20
+
+watchdog:
+  enabled: true
+  probe_interval_seconds: 2.0
+  micro_freeze_ms: 1500.0
+  warning_ms: 4000.0
+  critical_ms: 15000.0
+  deadlock_ms: 45000.0
+  grace_period_seconds: 15.0
+  on_deadlock: "health_503"
+  health_probe_enabled: true
+  health_probe_port: 23338
+
+notices:
+  monika_mentions_critical_tech: true
+  lease_seconds: 60
+  max_attempts: 5
+  cleanup_days: 7
+
+sandbox:
+  enabled: false
+
+graphiti:
+  enabled: false
+
+embedding:
+  enabled: false
+  provider: "disabled"
+  fts5_ppr_fallback: true
+  cloud_fallback: false
+  multimodal_images_enabled: false
+
+background_quotas:
+  enabled: true
+  daily_total_tokens: 200000
+  on_exhausted: "skipped"
+  protected_buckets:
+    - "night_dream"
+  min_night_dream_reserve_tokens: 20000
+  reset_hour_local: 4
+  state_file: "backend/data/bg_quotas_state.json"
+
+updates:
+  enabled: false
+  mode: "manual"  # manual | notify | off
+  github_repo: "Ropfire/project-emerald-mind"
+  channel: "prerelease"  # stable | prerelease
+  check_interval_hours: 24

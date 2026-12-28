@@ -1,0 +1,28 @@
+id: screen_session_recap
+title: Сводка экранных сессий за ПК
+description: Собирает сводку прошлых сессий за компьютером по игре, сайту или проекту из экранной памяти и фактов.
+keywords:
+  - экран
+  - сессии
+  - активность
+  - история
+  - игры
+  - recap
+mode: llm
+allowed_tools:
+  - search_screen_memory
+  - search_memory
+max_steps: 3
+timeout_seconds: 45
+approval_ttl_seconds: 600
+allow_telegram_push: true
+priority: 6
+parameters_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: Название игры, приложения, сайта или проекта
+prompt_template: |
+  Проверь историю активности игрока через search_screen_memory и связанные факты через search_memory по запросу.
+  Собери короткий, тёплый обзор прошлых сессий и достижений на русском языке.

@@ -1,0 +1,16 @@
+game_id: dome_keeper
+display_name: "Dome Keeper"
+process_names:
+  - domekeeper.exe
+  - dome_keeper.exe
+mode: embodied
+style_mode: meta
+non_military_style: true
+anti_spoiler: false
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: false
+ram_offload_required: false
+callout_pack: dome_keeper
+notes: "Сверхлёгкая 2D-игра (Godot GDScript Workshop): 2-й пиксельный Хранитель Моника (бурение, руда, ремонт купола; пушка выкл. по умолчанию), авто-отключение помощи в Prestige/Ranked, локальный TTS на RTX 3060."

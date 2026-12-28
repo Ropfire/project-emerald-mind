@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Project Emerald Mind pixel glitch mark">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.24"/>
+    </pattern>
+  </defs>
+
+  <!-- Deep CRT obsidian-emerald tile -->
+  <rect x="8" y="8" width="240" height="240" rx="28" fill="#07110e" stroke="#1f4d3f" stroke-width="2"/>
+
+  <!-- Subtle outer pixel dither corners -->
+  <g fill="#10b981" fill-opacity="0.28">
+    <rect x="28" y="28" width="8" height="8"/><rect x="44" y="28" width="8" height="8"/><rect x="28" y="44" width="8" height="8"/>
+    <rect x="220" y="28" width="8" height="8"/><rect x="204" y="28" width="8" height="8"/><rect x="220" y="44" width="8" height="8"/>
+    <rect x="28" y="220" width="8" height="8"/><rect x="44" y="220" width="8" height="8"/><rect x="28" y="204" width="8" height="8"/>
+    <rect x="220" y="220" width="8" height="8"/><rect x="204" y="220" width="8" height="8"/><rect x="220" y="204" width="8" height="8"/>
+  </g>
+
+  <!-- Thin glitch slice streaks -->
+  <rect x="18" y="96" width="38" height="4" fill="#df8aa3" fill-opacity="0.55"/>
+  <rect x="202" y="152" width="36" height="4" fill="#34d399" fill-opacity="0.55"/>
+  <rect x="188" y="72" width="44" height="2" fill="#df8aa3" fill-opacity="0.40"/>
+  <rect x="24" y="182" width="42" height="2" fill="#10b981" fill-opacity="0.45"/>
+
+  <!-- Chromatic echo: dusty rose (left shift) -->
+  <g transform="translate(-8, 0)" fill="#df8aa3" fill-opacity="0.62">
+    <rect x="116" y="44" width="24" height="24"/>
+    <rect x="92" y="68" width="24" height="24"/><rect x="140" y="68" width="24" height="24"/>
+    <rect x="68" y="92" width="24" height="24"/><rect x="164" y="92" width="24" height="24"/>
+    <rect x="44" y="116" width="24" height="24"/><rect x="188" y="116" width="24" height="24"/>
+    <rect x="68" y="140" width="24" height="24"/><rect x="164" y="140" width="24" height="24"/>
+    <rect x="92" y="164" width="24" height="24"/><rect x="140" y="164" width="24" height="24"/>
+    <rect x="116" y="188" width="24" height="24"/>
+  </g>
+
+  <!-- Chromatic echo: mint emerald (right shift) -->
+  <g transform="translate(8, 0)" fill="#34d399" fill-opacity="0.62">
+    <rect x="116" y="44" width="24" height="24"/>
+    <rect x="92" y="68" width="24" height="24"/><rect x="140" y="68" width="24" height="24"/>
+    <rect x="68" y="92" width="24" height="24"/><rect x="164" y="92" width="24" height="24"/>
+    <rect x="44" y="116" width="24" height="24"/><rect x="188" y="116" width="24" height="24"/>
+    <rect x="68" y="140" width="24" height="24"/><rect x="164" y="140" width="24" height="24"/>
+    <rect x="92" y="164" width="24" height="24"/><rect x="140" y="164" width="24" height="24"/>
+    <rect x="116" y="188" width="24" height="24"/>
+  </g>
+
+  <!-- Primary crisp pixel emerald diamond + living core -->
+  <g fill="#ecfdf5">
+    <rect x="116" y="44" width="24" height="24"/>
+    <rect x="92" y="68" width="24" height="24"/><rect x="140" y="68" width="24" height="24"/>
+    <rect x="68" y="92" width="24" height="24"/><rect x="164" y="92" width="24" height="24"/>
+    <rect x="44" y="116" width="24" height="24"/><rect x="188" y="116" width="24" height="24"/>
+    <rect x="68" y="140" width="24" height="24"/><rect x="164" y="140" width="24" height="24"/>
+    <rect x="92" y="164" width="24" height="24"/><rect x="140" y="164" width="24" height="24"/>
+    <rect x="116" y="188" width="24" height="24"/>
+  </g>
+
+  <!-- Inner pixel core (emerald iris + subtle pink pixel glitch dot) -->
+  <rect x="112" y="112" width="32" height="32" fill="#10b981"/>
+  <rect x="120" y="120" width="16" height="16" fill="#ecfdf5"/>
+  <rect x="144" y="104" width="8" height="8" fill="#df8aa3"/>
+
+  <!-- Subtle CRT scanlines overlay -->
+  <rect x="8" y="8" width="240" height="240" rx="28" fill="url(#scan)"/>
+</svg>

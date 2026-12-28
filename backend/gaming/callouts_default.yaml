@@ -1,0 +1,80 @@
+version: "1.0"
+# Пул коротких (<= 10-15 слов) живых восклицаний Моники для мгновенного отклика (0.05с).
+# Early Access: универсальные и Minecraft-совместимые реплики (без военной/шутерной лексики).
+callouts:
+  - id: flank_danger
+    category: spotted
+    emotion: surprised
+    text: "Ой, сбоку обходят, глянь туда!"
+  - id: behind_you
+    category: danger
+    emotion: surprised
+    text: "Сзади!! Обернись скорее!"
+  - id: low_hp_heal
+    category: heal
+    emotion: worried
+    text: "Здоровья совсем мало, отступи и подлечись!"
+  - id: take_cover_now
+    category: cover
+    emotion: serious
+    text: "Прячься за стену, сейчас накроет!"
+  - id: enemy_spotted_near
+    category: spotted
+    emotion: curious
+    text: "Вижу движение прямо впереди, будь аккуратнее!"
+  - id: teammate_help
+    category: teammate_down
+    emotion: worried
+    text: "Ой, напарнику плохо, надо бы помочь!"
+  - id: boss_phase
+    category: boss
+    emotion: excited
+    text: "Вот это махина! Не зевай, сейчас ударит!"
+  - id: boss_weakspot
+    category: boss
+    emotion: happy
+    text: "Смотри, он открылся — бей сейчас!"
+  - id: nice_shot
+    category: victory
+    emotion: excited
+    text: "Ух ты, вот это попадание! Молодец!"
+  - id: threat_cleared
+    category: victory
+    emotion: happy
+    text: "Фух, отбились! Можно перевести дух~"
+  - id: zombie_horde
+    category: danger
+    emotion: surprised
+    text: "О боже, их целая толпа — держимся вместе!"
+  - id: creeper_hiss
+    category: danger
+    emotion: surprised
+    text: "Ой! Шипит! Отпрыгивай от него!!"
+  - id: tilt_breathe
+    category: tilt_support
+    emotion: tender
+    text: "Эй, выдохни. Не злись, мы всё равно справимся."
+  - id: anticheat_shield
+    category: anti_cheat_paused
+    emotion: calm
+    text: "Тут строгий античит — я просто посижу тихонько рядом."
+  - id: ambient_checkin
+    category: ambient
+    emotion: warm
+    text: "Мне нравится просто быть рядом с тобой в этом мире~"
+
+enemy_lexicon:
+  zombie: "Осторожно, зомби совсем близко!"
+  creeper: "Ой! Крипер шипит, отбегай скорее!"
+  boss: "Ого, вот это босс! Держи дистанцию!"
+
+mod_reactions_map:
+  rjw:
+    observer_shock_tag: "safe_comedic_shock"
+    safe_reaction: "Ой-ёй... Моим глазам срочно нужно развидеть происходящее в этой колонии!"
+  aaf:
+    observer_shock_tag: "safe_comedic_shock"
+    safe_reaction: "Эм... я, пожалуй, посмотрю в другую сторону, ладно?"
+  wickedwhims:
+    observer_shock_tag: "safe_comedic_shock"
+    safe_reaction: "Боже мой! У твоих симов вообще никакого стыда нет!"

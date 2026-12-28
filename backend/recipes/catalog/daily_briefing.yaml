@@ -1,0 +1,31 @@
+id: daily_briefing
+title: Утренняя или дневная сводка
+description: Собирает дату, реальную погоду, активные напоминания и состояние умного дома, делая тёплую сводку дня.
+keywords:
+  - сводка
+  - утро
+  - день
+  - погода
+  - дела
+  - briefing
+mode: hybrid
+handler: daily_briefing_collect
+allowed_tools:
+  - get_date_context
+  - get_weather
+  - list_reminders
+  - ha_list_devices
+max_steps: 2
+timeout_seconds: 40
+approval_ttl_seconds: 600
+allow_telegram_push: true
+priority: 8
+parameters_schema:
+  type: object
+  properties:
+    city:
+      type: string
+      description: Необязательный город для прогноза погоды
+prompt_template: |
+  Ты — Моника. На основе собранных данных о дате, погоде, активных напоминаниях и (если доступно) умном доме
+  составь живую, тёплую и краткую сводку дня для игрока (3-5 предложений на русском языке).

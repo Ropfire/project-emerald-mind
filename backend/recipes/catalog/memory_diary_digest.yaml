@@ -1,0 +1,29 @@
+id: memory_diary_digest
+title: Выжимка дневника и памяти в заметку
+description: Читает недавний дневник и факты памяти по теме, затем (после одобрения HITL) сохраняет структурированную заметку.
+keywords:
+  - дневник
+  - выжимка
+  - заметка
+  - память
+  - digest
+mode: llm
+allowed_tools:
+  - read_diary
+  - search_memory
+  - write_note
+max_steps: 4
+timeout_seconds: 60
+approval_ttl_seconds: 600
+allow_telegram_push: true
+priority: 7
+parameters_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: Тема или период для выжимки
+prompt_template: |
+  Прочитай недавние записи дневника (read_diary) и релевантные факты из памяти (search_memory) по заданной теме.
+  Затем с помощью write_note сохрани аккуратную личную заметку с кратким итогом и главными деталями.
+  В финальном ответе кратко расскажи, что именно удалось вспомнить и сохранить.

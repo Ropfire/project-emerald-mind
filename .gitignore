@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+backend/.env
+backend/config.yaml
+api_token.txt
+submod_prefs.json
+
+# Local runtime data & memory
+backend/data/
+memory_diary/
+bugreports/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Python / Ren'Py / Node caches
+__pycache__/
+*.pyc
+*.pyo
+*.rpyc
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+dist/

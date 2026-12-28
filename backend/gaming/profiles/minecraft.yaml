@@ -1,0 +1,17 @@
+game_id: minecraft
+display_name: "Minecraft (Java Edition)"
+process_names:
+  - javaw.exe
+  - minecraft.exe
+  - minecraftlauncher.exe
+mode: embodied
+style_mode: meta
+non_military_style: true
+anti_spoiler: false
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: false
+ram_offload_required: false
+callout_pack: minecraft
+notes: "Mineflayer-напарница (Java 1.20–1.21, LAN / 127.0.0.1 offline-mode / Fabric & Forge), защита выключена по умолчанию."

@@ -1,0 +1,15 @@
+game_id: cyberpunk2077
+display_name: "Cyberpunk 2077 (Capri / CET)"
+process_names:
+  - cyberpunk2077.exe
+mode: embodied
+style_mode: meta
+non_military_style: true
+anti_spoiler: true
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: true
+ram_offload_required: false
+callout_pack: cyberpunk2077
+notes: "Изумрудная энграмма Моники в кибердеке через Capri/CET (/v1/game/cyberpunk2077); строгая выгрузка TTS/STT на 127.0.0.1 для сохранения VRAM RTX 3060."

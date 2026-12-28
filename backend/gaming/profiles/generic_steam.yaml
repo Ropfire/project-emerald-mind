@@ -1,0 +1,14 @@
+game_id: generic_steam
+display_name: "Steam / Desktop Game"
+process_names: []
+mode: observer
+style_mode: meta
+non_military_style: true
+anti_spoiler: true
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: false
+ram_offload_required: false
+callout_pack: default
+notes: "Универсальный профиль Умного Наблюдателя с мягким анти-спойлером."

@@ -1,0 +1,16 @@
+game_id: ets2_ats
+display_name: "Euro Truck Simulator 2 / American Truck Simulator"
+process_names:
+  - eurotrucks2.exe
+  - amtrucks.exe
+mode: embodied
+style_mode: meta
+non_military_style: true
+anti_spoiler: false
+completed_by_player: false
+company_mode_default: false
+allow_18_plus_mod_shield: true
+vram_offload_required: false
+ram_offload_required: false
+callout_pack: ets2_ats
+notes: "Официальный SCS Telemetry SDK (0% риска бана в сингле, Convoy и TruckersMP) + .scs пассажирка; поддержка ProMods, RusMap, модовых фур, Convoy и VR-режима."

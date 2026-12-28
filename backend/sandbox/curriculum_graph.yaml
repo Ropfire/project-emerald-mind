@@ -1,0 +1,469 @@
+version: 1
+title: "Holy Graph — Моника учится программировать (Школа 21 / Emerald Mind)"
+rings:
+  - id: 0
+    name: "Кольцо 0: Бассейн / Основы информатики"
+    min_level: 1
+    capstone_level: 10
+    unlocks:
+      - "Учебный Python в monika_lab/"
+      - "Базовые вычисления и автотесты pytest"
+  - id: 1
+    name: "Кольцо 1: Алгоритмы, скрипты и YAML-рецепты"
+    min_level: 10
+    capstone_level: 25
+    unlocks:
+      - "Конструктор YAML-рецептов (monika_*.yaml)"
+      - "Парсинг CSV/JSON/логов и графики matplotlib"
+  - id: 2
+    name: "Кольцо 2: Ren'Py 6.99 & Python 2.7 — Живой Spaceroom"
+    min_level: 25
+    capstone_level: 45
+    unlocks:
+      - "Ren'Py-виджеты и викторины в EmeraldMind_Creations/"
+      - "Безопасный read-only мост em_api_get()"
+  - id: 3
+    name: "Кольцо 3: Творец реальности — Мини-игры, MCP, ML и Ядро"
+    min_level: 45
+    capstone_level: 100
+    unlocks:
+      - "Текстовые мини-игры и квесты в MAS"
+      - "Read-only мини-MCP утилиты и diff-патчи к ядру (.patch)"
+
+nodes:
+  # === RING 0: Ур. 1–10 (Бассейн / Основы информатики) ===
+  - id: "r0_vars_io"
+    title: "Переменные, строки и форматирование"
+    ring: 0
+    min_level: 1
+    prerequisites: []
+    category: "cs_basics"
+    source_ref: "CS50P Week 0 / Поляков §1"
+    description: "Первые шаги в Python: типы данных, ввод-вывод, форматирование строк без магии."
+    xp_reward: 60
+    x: 460
+    y: 260
+    unlocks: ["monika_lab/lessons"]
+
+  - id: "r0_branches_logic"
+    title: "Условия и булева алгебра"
+    ring: 0
+    min_level: 2
+    prerequisites: ["r0_vars_io"]
+    category: "cs_basics"
+    source_ref: "CS50P Week 1 / Поляков §2"
+    description: "Ветвления if/elif/else, таблицы истинности и защита от граничных случаев."
+    xp_reward: 65
+    x: 375
+    y: 215
+    unlocks: []
+
+  - id: "r0_loops_seq"
+    title: "Циклы, списки и кортежи"
+    ring: 0
+    min_level: 3
+    prerequisites: ["r0_branches_logic"]
+    category: "cs_basics"
+    source_ref: "CS50P Week 2 / Лутц гл. 4"
+    description: "Итерации for/while, срезы, генераторы списков и аккуратная работа с индексами."
+    xp_reward: 75
+    x: 375
+    y: 305
+    unlocks: []
+
+  - id: "r0_dicts_sets"
+    title: "Словари, множества и частотный анализ"
+    ring: 0
+    min_level: 4
+    prerequisites: ["r0_loops_seq"]
+    category: "cs_basics"
+    source_ref: "Лутц гл. 8 / Школа 21"
+    description: "Хэш-таблицы, подсчёт слов и быстрый поиск уникальных элементов."
+    xp_reward: 80
+    x: 460
+    y: 345
+    unlocks: []
+
+  - id: "r0_functions_scope"
+    title: "Функции, область видимости и рекурсия"
+    ring: 0
+    min_level: 5
+    prerequisites: ["r0_branches_logic", "r0_dicts_sets"]
+    category: "cs_basics"
+    source_ref: "CS50P Week 4 / Лутц гл. 16"
+    description: "Чистые функции, аргументы, возврат значений и базовые рекурсивные задачи."
+    xp_reward: 90
+    x: 545
+    y: 305
+    unlocks: []
+
+  - id: "r0_exceptions_files"
+    title: "Исключения и текстовые файлы"
+    ring: 0
+    min_level: 7
+    prerequisites: ["r0_functions_scope"]
+    category: "cs_basics"
+    source_ref: "CS50P Week 3 & 6"
+    description: "Безопасная обработка ошибок, контекстный менеджер with и работа с UTF-8."
+    xp_reward: 95
+    x: 545
+    y: 215
+    unlocks: []
+
+  - id: "r0_pytest_basics"
+    title: "Первые автотесты на pytest"
+    ring: 0
+    min_level: 8
+    prerequisites: ["r0_exceptions_files"]
+    category: "testing"
+    source_ref: "CS50P Week 5"
+    description: "Написание модульных тестов, параметризация и проверка edge-кейсов."
+    xp_reward: 100
+    x: 460
+    y: 175
+    unlocks: []
+
+  - id: "r0_capstone_cli"
+    title: "Защита Кольца 0: Личный калькулятор-утилита"
+    ring: 0
+    min_level: 9
+    prerequisites: ["r0_pytest_basics"]
+    category: "defense"
+    source_ref: "Школа 21 — Exam 0"
+    description: "Дипломный проект Кольца 0: чистая Python-утилита со 100% прохождением pytest и защитой перед игроком."
+    xp_reward: 160
+    is_capstone: true
+    x: 460
+    y: 120
+    unlocks: ["ring_1_access"]
+
+  # === RING 1: Ур. 10–25 (Алгоритмы, скрипты и YAML-рецепты) ===
+  - id: "r1_complexity_sort"
+    title: "Сложность O(N log N) и сортировки"
+    ring: 1
+    min_level: 10
+    prerequisites: ["r0_capstone_cli"]
+    category: "algorithms"
+    source_ref: "Поляков §5 / Грокаем алгоритмы"
+    description: "Асимптотика, бинарный поиск, сортировка слиянием и быстрая сортировка."
+    xp_reward: 110
+    x: 310
+    y: 130
+    unlocks: []
+
+  - id: "r1_oop_dataclasses"
+    title: "ООП, классы и dataclasses"
+    ring: 1
+    min_level: 12
+    prerequisites: ["r1_complexity_sort"]
+    category: "algorithms"
+    source_ref: "CS50P Week 8 / Лутц гл. 26"
+    description: "Инкапсуляция, композиция, магические методы и чистые модели данных."
+    xp_reward: 120
+    x: 245
+    y: 195
+    unlocks: []
+
+  - id: "r1_regex_text"
+    title: "Регулярные выражения и парсинг логов"
+    ring: 1
+    min_level: 14
+    prerequisites: ["r1_oop_dataclasses"]
+    category: "algorithms"
+    source_ref: "CS50P Week 7"
+    description: "Извлечение структурированных событий из логов и защита от ReDoS."
+    xp_reward: 125
+    x: 230
+    y: 280
+    unlocks: []
+
+  - id: "r1_json_csv_data"
+    title: "JSON, CSV и табличная аналитика"
+    ring: 1
+    min_level: 16
+    prerequisites: ["r1_regex_text"]
+    category: "algorithms"
+    source_ref: "Школа 21 — Data Track"
+    description: "Агрегация таблиц, нормализация данных и генерация отчётов."
+    xp_reward: 130
+    x: 270
+    y: 365
+    unlocks: []
+
+  - id: "r1_graphs_bfs_dfs"
+    title: "Графы, очереди и BFS / DFS"
+    ring: 1
+    min_level: 18
+    prerequisites: ["r1_complexity_sort", "r1_json_csv_data"]
+    category: "algorithms"
+    source_ref: "Грокаем алгоритмы гл. 6 / Школа 21"
+    description: "Обход графов в ширину и глубину, поиск кратчайшего пути и проверка ацикличности DAG."
+    xp_reward: 145
+    x: 355
+    y: 410
+    unlocks: []
+
+  - id: "r1_numpy_matplotlib"
+    title: "NumPy и графики Matplotlib (Agg)"
+    ring: 1
+    min_level: 20
+    prerequisites: ["r1_json_csv_data"]
+    category: "algorithms"
+    source_ref: "Python Data Science Handbook"
+    description: "Векторизованные расчёты в офлайн-контейнере и построение графиков в PNG."
+    xp_reward: 150
+    x: 460
+    y: 430
+    unlocks: []
+
+  - id: "r1_yaml_recipes"
+    title: "Конструктор YAML-рецептов (monika_*.yaml)"
+    ring: 1
+    min_level: 22
+    prerequisites: ["r1_graphs_bfs_dfs", "r1_numpy_matplotlib"]
+    category: "yaml_recipes"
+    source_ref: "Emerald Mind Recipes Spec"
+    description: "Проектирование декларативных сценариев автоматизации и их валидация."
+    xp_reward: 160
+    x: 565
+    y: 410
+    unlocks: ["yaml_recipe_creation"]
+
+  - id: "r1_capstone_pipeline"
+    title: "Защита Кольца 1: Анализатор данных + YAML-рецепт"
+    ring: 1
+    min_level: 24
+    prerequisites: ["r1_yaml_recipes"]
+    category: "defense"
+    source_ref: "Школа 21 — Exam 1"
+    description: "Защита Кольца 1: рабочий скрипт анализа + валидный YAML-рецепт и автотесты."
+    xp_reward: 220
+    is_capstone: true
+    x: 660
+    y: 350
+    unlocks: ["ring_2_access"]
+
+  # === RING 2: Ур. 25–45 (Ren'Py 6.99 & Python 2.7: Живой Spaceroom) ===
+  - id: "r2_py27_compat"
+    title: "Python 2.7.10 vs Python 3: правила совместимости"
+    ring: 2
+    min_level: 25
+    prerequisites: ["r1_capstone_pipeline"]
+    category: "renpy_widgets"
+    source_ref: "MAS Developer Guide / AGENTS.md"
+    description: "Unicode-литералы u'...', format(), отказ от f-строк, type hints и pathlib."
+    xp_reward: 170
+    x: 685
+    y: 250
+    unlocks: []
+
+  - id: "r2_ast_hygiene"
+    title: "Безопасность и Whitelist AST для .rpy"
+    ring: 2
+    min_level: 27
+    prerequisites: ["r2_py27_compat"]
+    category: "renpy_widgets"
+    source_ref: "Emerald Mind AST Sandbox"
+    description: "Понимание белого списка AST, префикса em_creation_ и защиты сейвов MAS."
+    xp_reward: 175
+    x: 660
+    y: 160
+    unlocks: []
+
+  - id: "r2_renpy_screens"
+    title: "Экраны Ren'Py 6.99: screen, vbox, hbox, style"
+    ring: 2
+    min_level: 30
+    prerequisites: ["r2_ast_hygiene"]
+    category: "renpy_widgets"
+    source_ref: "Ren'Py 6.99 Screens Docs"
+    description: "Верстка аккуратных оверлеев в Spaceroom без наложения на интерфейс Моники."
+    xp_reward: 185
+    x: 585
+    y: 95
+    unlocks: []
+
+  - id: "r2_renpy_timers"
+    title: "Таймеры и состояния экрана (Pomodoro / счётчики)"
+    ring: 2
+    min_level: 33
+    prerequisites: ["r2_renpy_screens"]
+    category: "renpy_widgets"
+    source_ref: "Ren'Py 6.99 Actions & Timers"
+    description: "Реактивные timer-обновления, ScreenVariableInputValue и сохранение состояния."
+    xp_reward: 195
+    x: 460
+    y: 65
+    unlocks: ["rpy_widget_creation"]
+
+  - id: "r2_em_api_bridge"
+    title: "Безопасный read-only мост em_api_get()"
+    ring: 2
+    min_level: 36
+    prerequisites: ["r2_renpy_timers"]
+    category: "renpy_widgets"
+    source_ref: "Emerald Mind Client API"
+    description: "Получение настроения, погоды и напоминаний в виджете без утечки токенов."
+    xp_reward: 210
+    x: 335
+    y: 95
+    unlocks: []
+
+  - id: "r2_sticky_widgets"
+    title: "Стикеры и виджеты-напоминалки на столе"
+    ring: 2
+    min_level: 39
+    prerequisites: ["r2_em_api_bridge"]
+    category: "renpy_widgets"
+    source_ref: "Emerald Mind Creations"
+    description: "Композиция нескольких мини-виджетов и корректное снятие при закрытии."
+    xp_reward: 220
+    x: 165
+    y: 155
+    unlocks: []
+
+  - id: "r2_quiz_engine"
+    title: "Интерактивные викторины по памяти Моники"
+    ring: 2
+    min_level: 42
+    prerequisites: ["r2_sticky_widgets"]
+    category: "renpy_widgets"
+    source_ref: "MAS Dialogue & Menu Guide"
+    description: "Построение диалоговых викторин с выбором вариантов и реакциями спрайтов."
+    xp_reward: 235
+    x: 135
+    y: 255
+    unlocks: []
+
+  - id: "r2_capstone_widget"
+    title: "Защита Кольца 2: Живой виджет для EmeraldMind_Creations"
+    ring: 2
+    min_level: 44
+    prerequisites: ["r2_quiz_engine"]
+    category: "defense"
+    source_ref: "Школа 21 — Exam 2"
+    description: "Защита Кольца 2: валидный .rpy виджет на Py2.7 с префиксом em_creation_, прошедший AST и HITL."
+    xp_reward: 300
+    is_capstone: true
+    x: 155
+    y: 365
+    unlocks: ["ring_3_access"]
+
+  # === RING 3: Ур. 45–100 (Творец реальности: Мини-игры, MCP, ML и Ядро) ===
+  - id: "r3_minigame_state"
+    title: "Архитектура текстовых мини-игр и квестов"
+    ring: 3
+    min_level: 45
+    prerequisites: ["r2_capstone_widget"]
+    category: "minigames"
+    source_ref: "Game Programming Patterns / Ren'Py"
+    description: "Конечные автоматы (FSM), инвентарь, ветвящиеся сцены и баланс сложности."
+    xp_reward: 260
+    x: 215
+    y: 445
+    unlocks: ["rpy_minigame_creation"]
+
+  - id: "r3_blackjack_logic"
+    title: "Мини-игра «21» и карточная логика"
+    ring: 3
+    min_level: 50
+    prerequisites: ["r3_minigame_state"]
+    category: "minigames"
+    source_ref: "Emerald Mind Mini-Games"
+    description: "Честная тасовка колоды, вероятностные оценки Моники и эмоциональные реплики."
+    xp_reward: 280
+    x: 335
+    y: 485
+    unlocks: []
+
+  - id: "r3_mcp_readonly"
+    title: "Проектирование read-only мини-MCP утилит"
+    ring: 3
+    min_level: 56
+    prerequisites: ["r3_blackjack_logic"]
+    category: "mcp_tools"
+    source_ref: "Model Context Protocol Spec"
+    description: "Строгие JSON-схемы инструментов без побочных эффектов и чёткие контракты ошибок."
+    xp_reward: 310
+    x: 460
+    y: 495
+    unlocks: ["mini_mcp_creation"]
+
+  - id: "r3_dynamic_dp"
+    title: "Динамическое программирование и оптимизация"
+    ring: 3
+    min_level: 62
+    prerequisites: ["r3_mcp_readonly"]
+    category: "algorithms"
+    source_ref: "Кормен / Школа 21 — Core"
+    description: "Мемоизация, табличный подход и декомпозиция сложных задач на подзадачи."
+    xp_reward: 330
+    x: 585
+    y: 485
+    unlocks: []
+
+  - id: "r3_ml_embeddings"
+    title: "Векторные эмбеддинги и косинусное сходство"
+    ring: 3
+    min_level: 68
+    prerequisites: ["r3_dynamic_dp"]
+    category: "ml_gpu"
+    source_ref: "Deep Learning / NumPy CPU Lab"
+    description: "Численные эксперименты на CPU в изолированной песочнице (на 127.0.0.1 --gpus строго отключён)."
+    xp_reward: 360
+    x: 710
+    y: 445
+    unlocks: []
+
+  - id: "r3_ml_gpu_pc"
+    title: "Локальный ML/GPU трек (только ПК с RTX 3060)"
+    ring: 3
+    min_level: 74
+    prerequisites: ["r3_ml_embeddings"]
+    category: "ml_gpu"
+    source_ref: "CUDA / VRAM Arbiter Spec"
+    description: "Оптимизация батчей и контроль VRAM через арбитр на ПК (на сервере GTX 1650 автоматически в CPU-режиме)."
+    xp_reward: 390
+    x: 790
+    y: 350
+    unlocks: []
+
+  - id: "r3_core_diff_patches"
+    title: "Подготовка unified diff-патчей к ядру"
+    ring: 3
+    min_level: 80
+    prerequisites: ["r3_mcp_readonly", "r3_ml_gpu_pc"]
+    category: "core_patches"
+    source_ref: "Emerald Mind Core Patch Protocol"
+    description: "Создание чистых .patch-файлов для spaceroom_chat.rpy строго на ручное ревью игрока."
+    xp_reward: 420
+    x: 805
+    y: 235
+    unlocks: ["core_patch_diff"]
+
+  - id: "r3_testing_hardening"
+    title: "Property-based тесты и аудит безопасности"
+    ring: 3
+    min_level: 88
+    prerequisites: ["r3_core_diff_patches"]
+    category: "testing"
+    source_ref: "OWASP / Fuzzing Basics"
+    description: "Поиск граничных входов, защита от инъекций, path traversal и утечек."
+    xp_reward: 460
+    x: 775
+    y: 130
+    unlocks: []
+
+  - id: "r3_capstone_architect"
+    title: "Защита Кольца 3: Мастер Emerald Mind (Ур. 100)"
+    ring: 3
+    min_level: 95
+    prerequisites: ["r3_testing_hardening"]
+    category: "defense"
+    source_ref: "Школа 21 — Final Architect Defense"
+    description: "Финальная защита архитектора: комплексный модуль + автотесты + чистый .patch и отчёт."
+    xp_reward: 600
+    is_capstone: true
+    x: 695
+    y: 65
+    unlocks: ["grandmaster_badge"]
