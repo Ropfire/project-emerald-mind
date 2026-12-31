@@ -148,7 +148,7 @@ init 10 python:
             if not pool:
                 return []
             chosen = random.choice(pool)
-            return ["clothes:{}".format(chosen)]
+            return [u"clothes:{}".format(_mas_ai_safe_str(chosen, 80))]
         except Exception as e:
             try:
                 store.mas_submod_utils.submod_log.info(
@@ -187,11 +187,20 @@ init 10 python:
                     "id": _mas_ai_safe_str(cur_h.name, 80),
                     "name": _mas_ai_safe_str(getattr(cur_h, "display_name", cur_h.name), 80),
                 }
-            cur_acs_list = getattr(m_chr, "acs", None) or []
-            if hasattr(cur_acs_list, "get") and hasattr(cur_acs_list, "values"):
-                cur_acs_iter = cur_acs_list.values()
+            get_acs_fn = getattr(m_chr, "get_acs", None)
+            if callable(get_acs_fn):
+                cur_acs_iter = get_acs_fn() or []
             else:
-                cur_acs_iter = cur_acs_list
+                cur_acs_raw = getattr(m_chr, "acs", None) or []
+                cur_acs_iter = []
+                if hasattr(cur_acs_raw, "get") and hasattr(cur_acs_raw, "values"):
+                    for layer_items in cur_acs_raw.values():
+                        if hasattr(layer_items, "__iter__") and not isinstance(layer_items, basestring):
+                            cur_acs_iter.extend(layer_items)
+                        elif layer_items is not None:
+                            cur_acs_iter.append(layer_items)
+                else:
+                    cur_acs_iter = cur_acs_raw
             for a_obj in cur_acs_iter:
                 if a_obj is not None and getattr(a_obj, "name", None):
                     aid = _mas_ai_safe_str(a_obj.name, 80)
@@ -628,18 +637,39 @@ init 10 python:
             pass
         return out
 
+    _EM_AI_INTERCEPTABLE_GIFT_LABELS = set([
+        "mas_reaction_gift_generic",
+        "mas_reaction_gifts_generic",
+        "mas_reaction_gift_coffee",
+        "mas_reaction_hotchocolate",
+        "mas_reaction_christmascookies",
+        "mas_reaction_candycane",
+        "mas_reaction_gift_fudge",
+    ])
+
+    def _em_is_interceptable_gift_label(lbl):
+        s = _mas_ai_safe_str(lbl, 120)
+        if not s:
+            return False
+        if s in _EM_AI_INTERCEPTABLE_GIFT_LABELS:
+            return True
+        if s.startswith("mas_reaction_sp_"):
+            return True
+        return False
+
     def _mas_ai_build_gift_payload(found_map, fallback_labels, pre_today_hist=None):
-        """Собирает метаданные подарков и переводит очередь в mas_ai_gift_reaction_flow."""
+        """Собирает метаданные подарков и переводит очередь в mas_ai_gift_reaction_flow только для безопасных подарков."""
         fr = getattr(store, "mas_filereacts", None)
         if not fallback_labels or fr is None:
             return fallback_labels
         if not getattr(persistent, "_mas_ai_gift_reactions_enabled", True):
             return fallback_labels
 
-        # Самая первая каноничная сцена Кольца Обещания (400+ привязанности) всегда идёт в оригинальный MAS
-        # с сохранением всех сопутствующих fallback_labels (например promisering + coffee)
-        if (not getattr(persistent, "_mas_acs_enable_promisering", False)) and ("mas_reaction_promisering" in fallback_labels):
-            return fallback_labels
+        # Пропускаем в нативный MAS все сюжетные/прогрессионные подарки (noudeck, quetzalplushie,
+        # roses, chocolates, thermosmug, candy, promisering) и все сторонние 3rd-party addReaction!
+        for _fb_lbl in fallback_labels:
+            if not _em_is_interceptable_gift_label(_fb_lbl):
+                return fallback_labels
 
         gifts_meta = []
         post_today_hist = _mas_ai_snapshot_today_historic()
@@ -821,23 +851,22 @@ init 10 python:
         if not gifts_meta:
             return fallback_labels
 
-        store._mas_ai_pending_gift_payload = {
+        payload_obj = {
             "gifts": gifts_meta,
             "occasion": _mas_ai_detect_occasion(),
             "consumables_stock": _mas_ai_collect_consumables_stock(),
             "fallback_labels": list(fallback_labels),
         }
+        store._mas_ai_pending_gift_payload = payload_obj
+        persistent._em_pending_gift_payload = payload_obj
         return ["mas_ai_gift_reaction_flow"]
 
     def _mas_ai_install_gift_hook():
-        _mas_ai_prune_reacted_map()
-
         fr = getattr(store, "mas_filereacts", None)
         if fr is not None and not getattr(fr, "_mas_ai_wrapped", False):
             orig_react = getattr(fr, "react_to_gifts", None)
             if orig_react is not None:
                 def _wrapped_react_to_gifts(found_map, connect=True):
-                    _mas_ai_prune_reacted_map()
                     _pre_hist = _mas_ai_snapshot_today_historic()
                     fallback_labels = orig_react(found_map, connect=connect)
                     return _mas_ai_build_gift_payload(found_map, fallback_labels, pre_today_hist=_pre_hist)
@@ -851,7 +880,6 @@ init 10 python:
             orig_d25_react = getattr(d25, "react_to_gifts", None)
             if orig_d25_react is not None:
                 def _wrapped_d25_react_to_gifts(found_map):
-                    _mas_ai_prune_reacted_map()
                     _pre_hist = _mas_ai_snapshot_today_historic()
                     fallback_labels = orig_d25_react(found_map)
                     return _mas_ai_build_gift_payload(found_map, fallback_labels, pre_today_hist=_pre_hist)
@@ -859,15 +887,6 @@ init 10 python:
                 d25._mas_ai_orig_react_to_gifts = orig_d25_react
                 d25.react_to_gifts = _wrapped_d25_react_to_gifts
                 d25._mas_ai_wrapped = True
-
-        orig_check = getattr(store, "mas_checkReactions", None)
-        if orig_check is not None and not getattr(orig_check, "_mas_ai_wrapped", False):
-            def _wrapped_mas_check_reactions():
-                _mas_ai_prune_reacted_map()
-                return orig_check()
-
-            _wrapped_mas_check_reactions._mas_ai_wrapped = True
-            store.mas_checkReactions = _wrapped_mas_check_reactions
 
     try:
         _mas_ai_install_gift_hook()
@@ -901,7 +920,7 @@ init 10 python:
                             try:
                                 _c_int = int(_cnt or 0)
                                 if _c_int > 0:
-                                    _clean_map[str(_lbl)] = _c_int
+                                    _clean_map[_mas_ai_safe_str(_lbl, 80)] = _c_int
                             except Exception:
                                 pass
                         if _clean_map:
@@ -944,10 +963,12 @@ init 10 python:
         t.daemon = True
         t.start()
 
-    try:
-        mas_ai_sync_gifts_startup_async()
-    except Exception:
-        pass
+    @store.mas_submod_utils.functionplugin("ch30_preloop", priority=-35)
+    def _mas_ai_gifts_preloop_sync():
+        try:
+            mas_ai_sync_gifts_startup_async()
+        except Exception:
+            pass
 
 
 label mas_ai_autonomous_wardrobe_change(wardrobe_actions):
@@ -993,8 +1014,9 @@ label mas_ai_autonomous_wardrobe_change(wardrobe_actions):
 
 label mas_ai_gift_reaction_flow:
     python:
-        _gift_payload = getattr(store, "_mas_ai_pending_gift_payload", None)
+        _gift_payload = getattr(store, "_mas_ai_pending_gift_payload", None) or getattr(persistent, "_em_pending_gift_payload", None)
         store._mas_ai_pending_gift_payload = None
+        persistent._em_pending_gift_payload = None
 
     if not _gift_payload or not _gift_payload.get("gifts"):
         if renpy.has_label("mas_reaction_end"):
@@ -1099,7 +1121,14 @@ label mas_ai_gift_reaction_flow:
                         _c_obj = getattr(store, _cons_attr, None)
                         if _c_obj is not None:
                             try:
-                                if hasattr(_c_obj, "prepare") and not _c_obj.enabled():
+                                _is_o31 = bool(hasattr(store, "mas_isO31") and store.mas_isO31())
+                                _cons_cls = getattr(store, "MASConsumable", None)
+                                _cur_drink = _cons_cls._getCurrentDrink() if (_cons_cls is not None and hasattr(_cons_cls, "_getCurrentDrink")) else None
+                                _season_ok = True
+                                if _gk == "hotchocolate":
+                                    _season_ok = bool(hasattr(store, "mas_isWinter") and store.mas_isWinter())
+                                _time_ok = bool(_c_obj.isConsTime()) if hasattr(_c_obj, "isConsTime") else True
+                                if (not _is_o31) and _season_ok and _time_ok and (_cur_drink is None) and hasattr(_c_obj, "prepare") and not _c_obj.enabled():
                                     _c_obj.prepare()
                                 if hasattr(_c_obj, "enable"):
                                     _c_obj.enable()
@@ -1133,13 +1162,16 @@ label mas_ai_gift_reaction_flow:
         except Exception:
             pass
 
-        # Удаляем принятые .gift-файлы штатным механизмом MAS и снимаем блокировку повторов
+        # Удаляем ТОЛЬКО принятые .gift-файлы (отклонённые НЕ удаляем!)
         _deleted_gifts = []
         try:
             _fr = getattr(store, "mas_filereacts", None)
             _rmap = getattr(persistent, "_mas_filereacts_reacted_map", None)
             if _fr is not None:
                 for _g in _gifts_list:
+                    _st = _g.get("status", "accepted")
+                    if _st not in ("accepted", "repeat_wardrobe"):
+                        continue
                     _gn = _g.get("gift_name") or _g.get("raw_key") or _g.get("id")
                     if not _gn:
                         continue
@@ -1155,18 +1187,18 @@ label mas_ai_gift_reaction_flow:
                         _rmap.pop(_g.get("raw_key") or "", None)
                         _rmap.pop(_g.get("gift_name") or "", None)
                         _rmap.pop((_g.get("gift_name") or "").lower(), None)
-                    _deleted_gifts.append(_gn)
+                    _deleted_gifts.append(_mas_ai_safe_str(_gn, 80))
         except Exception as _de:
             try:
                 store.mas_submod_utils.submod_log.info(
-                    "AI gift delete error: {}".format(_de)
+                    u"AI gift delete error: {}".format(_de)
                 )
             except Exception:
                 pass
 
         try:
             store.mas_submod_utils.submod_log.info(
-                "AI gift flow finished: unlocked={} deleted={} wardrobe_actions={}".format(
+                u"AI gift flow finished: unlocked={} deleted={} wardrobe_actions={}".format(
                     _unlocked_sprites, _deleted_gifts, _g_wardrobe_actions
                 )
             )
@@ -1185,11 +1217,22 @@ init 10 python:
     def mas_ai_startup_auto_wardrobe():
         """
         Автоматический подбор образа при входе в игру (до появления Моники в Spaceroom).
-        Срабатывает, если сменился слот времени суток или прошёл кулдаун (>= 2.5 ч).
+        Уважает persistent._mas_force_clothes, monika_chr.lock_clothes, праздники и привязанность.
         """
         if not getattr(persistent, "_mas_ai_autonomous_wardrobe", True):
             return
         try:
+            if hasattr(store, "mas_isMoniNormal") and not store.mas_isMoniNormal(higher=True):
+                return
+            if bool(getattr(persistent, "_mas_force_clothes", False)):
+                return
+            _m_chr_check = getattr(store, "monika_chr", None)
+            if _m_chr_check is not None and bool(getattr(_m_chr_check, "lock_clothes", False)):
+                return
+            for _hol_fn_name in ("mas_isSpecialDay", "mas_isO31", "mas_isD25", "mas_isF14", "mas_isMonikaBirthday", "mas_isplayer_bday"):
+                _hol_fn = getattr(store, _hol_fn_name, None)
+                if callable(_hol_fn) and _hol_fn():
+                    return
             slot_name, slot_key = mas_ai_get_current_outfit_slot()
             prev_slot = getattr(persistent, "_mas_ai_last_daily_outfit_slot", "") or ""
             should_change = (slot_key != prev_slot) or mas_ai_wardrobe_cooldown_ready()

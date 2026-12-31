@@ -117,24 +117,24 @@ init 1010 python:
                 except Exception:
                     return False
 
-        if gre_type is not None and str(gre_type) in _EM_SKIP_GREETING_TYPES:
+        if gre_type is not None:
+            return False
+
+        if bool(getattr(getattr(store, "mas_globals", None), "returned_home_this_sesh", False)):
             return False
 
         try:
-            if float(store.mas_curr_affection) < 0.0:
+            if hasattr(store, "mas_isMoniNormal") and not store.mas_isMoniNormal(higher=True):
                 return False
         except Exception:
-            pass
+            return False
 
         evh = getattr(store, "evhand", None)
         gre_db = getattr(evh, "greeting_database", None) if evh is not None else None
         if not hasattr(gre_db, "get") or "emerald_ai_greeting" not in gre_db:
             return False
 
-        # Умный микс с оригинальным MAS:
-        # 1) При долгом отсутствии (>= 24ч) или особом поводе (gre_type) перехватываем всегда.
-        # 2) При частых перезапусках (< 20 мин) или недавнем AI-приветствии (< 2 ч) отдаём слово родному MAS.
-        # 3) Иначе перехватываем 100% на первом новом слоте суток, либо в ~50% случаев, чтобы не вытеснять канон MAS.
+        # Умный микс с оригинальным MAS (только для обычных приветствий без спец-поводов gre_type):
         away_sec = None
         try:
             sess = getattr(persistent, "sessions", None) or {}
@@ -151,14 +151,12 @@ init 1010 python:
         cur_day_slot = "{0}_{1}".format(_em_g_dt.datetime.now().strftime("%Y-%m-%d"), cur_slot)
         last_day_slot = str(getattr(persistent, "_em_last_ai_greeting_slot", "") or "")
 
-        strong_reason = bool(gre_type is not None or (away_sec is not None and away_sec >= 86400.0))
-        if not strong_reason:
-            if away_sec is not None and away_sec < 1200.0:
-                return False
-            if last_ai_ts > 0.0 and (now_ts - last_ai_ts) < 7200.0:
-                return False
-            if cur_day_slot == last_day_slot and _em_g_rnd.random() >= 0.5:
-                return False
+        if away_sec is not None and away_sec < 1200.0:
+            return False
+        if last_ai_ts > 0.0 and (now_ts - last_ai_ts) < 7200.0:
+            return False
+        if cur_day_slot == last_day_slot and _em_g_rnd.random() >= 0.5:
+            return False
 
         return True
 
@@ -288,17 +286,17 @@ init 1010 python:
         orig_fn = gre_ns._em_orig_selectGreeting
 
         def _em_select_greeting_hook(gre_type=None, check_time=None):
+            """Non-blocking greeting selector: never runs 3.5s sync HTTP during ch30_autoload."""
             if _em_in_select_greeting[0]:
                 return orig_fn(gre_type=gre_type, check_time=check_time)
             _em_in_select_greeting[0] = True
             try:
                 if _em_g_should_intercept(gre_type=gre_type):
-                    data = em_fetch_startup_greeting(gre_type=gre_type, timeout=3.5)
-                    if data is not None:
-                        ev = store.evhand.greeting_database.get("emerald_ai_greeting")
-                        if ev is not None:
-                            store._em_pending_ai_greeting = data
-                            return ev
+                    ev = store.evhand.greeting_database.get("emerald_ai_greeting")
+                    if ev is not None:
+                        store._em_pending_ai_greeting = None
+                        store._em_pending_gre_type = gre_type
+                        return ev
             except Exception:
                 store._em_pending_ai_greeting = None
             finally:
@@ -383,11 +381,13 @@ init 1010 python:
             except Exception:
                 opts = []
             finally:
-                store._mas_ai_quick_replies = opts
-                store._mas_ai_qr_dirty = True
-                store._mas_ai_qr_busy = False
                 try:
-                    renpy.restart_interaction()
+                    import em_runtime as _em_qr_rt
+                    _em_qr_rt.enqueue_main("set_store", {
+                        "_mas_ai_quick_replies": opts,
+                        "_mas_ai_qr_dirty": True,
+                        "_mas_ai_qr_busy": False,
+                    })
                 except Exception:
                     pass
 
@@ -402,13 +402,18 @@ init 1010 python:
 label emerald_ai_greeting:
     python:
         _em_gre_data = getattr(store, "_em_pending_ai_greeting", None)
+        _em_saved_gre_type = getattr(store, "_em_pending_gre_type", None)
         store._em_pending_ai_greeting = None
+        store._em_pending_gre_type = None
         if not hasattr(_em_gre_data, "get"):
-            _em_gre_data = em_fetch_startup_greeting(timeout=3.5)
+            if hasattr(store, "mas_ai_call_with_thinking"):
+                _em_gre_data = mas_ai_call_with_thinking(em_fetch_startup_greeting, _em_saved_gre_type, 2.5, _show_delay=0.35)
+            else:
+                _em_gre_data = em_fetch_startup_greeting(gre_type=_em_saved_gre_type, timeout=2.5)
 
     if not hasattr(_em_gre_data, "get") or not _em_gre_data.get("text"):
         python:
-            _em_fb_ev = em_call_orig_select_greeting()
+            _em_fb_ev = em_call_orig_select_greeting(gre_type=_em_saved_gre_type)
             _em_fb_lbl = getattr(_em_fb_ev, "eventlabel", None) if _em_fb_ev is not None else None
         if _em_fb_lbl and _em_fb_lbl != "emerald_ai_greeting" and renpy.has_label(_em_fb_lbl):
             $ renpy.jump(_em_fb_lbl)

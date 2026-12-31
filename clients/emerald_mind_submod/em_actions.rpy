@@ -27,33 +27,32 @@ init -3 python:
             from ctypes import wintypes
             if not sys.platform.startswith("win"):
                 return None
-            u32, k32 = ctypes.windll.user32, ctypes.windll.kernel32
-            u32.GetForegroundWindow.restype = wintypes.HWND
-            k32.OpenProcess.restype = wintypes.HANDLE
-            k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-            k32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
-            k32.CloseHandle.argtypes = [wintypes.HANDLE]
+            import em_runtime as _em_act_rt
+            winapi = _em_act_rt.get_winapi()
+            if winapi is None or winapi.user32 is None or winapi.kernel32 is None:
+                return None
+            u32, k32 = winapi.user32, winapi.kernel32
             hwnd = u32.GetForegroundWindow()
-            length = u32.GetWindowTextLengthW(hwnd) if hwnd else 0
+            length = u32.GetWindowTextLengthW(ctypes.c_void_p(hwnd)) if hwnd else 0
             if length <= 0:
                 return None
             buf = ctypes.create_unicode_buffer(min(max(length + 1, 2), 513))
-            u32.GetWindowTextW(hwnd, buf, len(buf))
+            u32.GetWindowTextW(ctypes.c_void_p(hwnd), buf, len(buf))
             title = buf.value.strip()
             if not title:
                 return None
             w_pid = ctypes.c_ulong()
-            u32.GetWindowThreadProcessId(hwnd, ctypes.byref(w_pid))
+            u32.GetWindowThreadProcessId(ctypes.c_void_p(hwnd), ctypes.byref(w_pid))
             proc_name = None
-            h_proc = k32.OpenProcess(0x1000, False, w_pid.value)
+            h_proc = k32.OpenProcess(0x1000, 0, w_pid.value)
             if h_proc:
                 try:
                     img_buf = ctypes.create_unicode_buffer(32768)
                     cap = wintypes.DWORD(len(img_buf))
-                    if k32.QueryFullProcessImageNameW(h_proc, 0, img_buf, ctypes.byref(cap)):
+                    if k32.QueryFullProcessImageNameW(ctypes.c_void_p(h_proc), 0, img_buf, ctypes.byref(cap)):
                         proc_name = ntpath.basename(img_buf.value)
                 finally:
-                    k32.CloseHandle(h_proc)
+                    k32.CloseHandle(ctypes.c_void_p(h_proc))
             return {"window": {"title": title, "pid": int(w_pid.value), "process": proc_name}, "system": {}}
         except Exception:
             return None
@@ -63,11 +62,15 @@ init -3 python:
         if name in ("clear", "def"):
             return store.mas_weather_def
         try:
+            if hasattr(store, "mas_isMoniAff") and not store.mas_isMoniAff(higher=True):
+                return None
             weather_map = store.mas_weather.WEATHER_MAP
         except Exception:
             return None
         for key, weather in weather_map.items():
             try:
+                if not getattr(weather, "unlocked", True):
+                    continue
                 if em_to_unicode(key).lower() == name:
                     return weather
                 if em_to_unicode(getattr(weather, "weather_id", "")).lower() == name:
@@ -217,23 +220,15 @@ init -3 python:
         t.start()
 
     def _em_decide_approval_worker(item_id, approve=True, is_mcp=False):
-        store._em_hitl_busy = True
-        try:
-            if not item_id:
-                return (False, u"empty id")
-            safe_id = urllib.quote(em_to_unicode(item_id).encode("utf-8"), safe="-_.")
-            suffix = "/approve" if approve else "/reject"
-            path = ("/api/mcp/hitl/" + safe_id + suffix) if is_mcp else ("/api/recipes/runs/" + safe_id + suffix)
-            code, _data = _em_hitl_http("POST", path, payload={"actor": "mas"}, timeout=12.0)
-            if 200 <= code < 300:
-                return (True, u"ok")
-            return (False, u"HTTP {}".format(code))
-        finally:
-            store._em_hitl_busy = False
-            try:
-                renpy.restart_interaction()
-            except Exception:
-                pass
+        if not item_id:
+            return (False, u"empty id")
+        safe_id = urllib.quote(em_to_unicode(item_id).encode("utf-8"), safe="-_.")
+        suffix = "/approve" if approve else "/reject"
+        path = ("/api/mcp/hitl/" + safe_id + suffix) if is_mcp else ("/api/recipes/runs/" + safe_id + suffix)
+        code, _data = _em_hitl_http("POST", path, payload={"actor": "mas"}, timeout=12.0)
+        if 200 <= code < 300:
+            return (True, u"ok")
+        return (False, u"HTTP {}".format(code))
 
     def mas_ai_decide_recipe_approval(run_id, approve=True, is_mcp=False):
         if not run_id:
@@ -254,7 +249,9 @@ label mas_ai_do_kiss:
         _mas_ai_action_performed = False
         _mas_ai_action_denied = False
         try:
-            _mas_ai_kiss_allowed = mas_isMoniEnamored(higher=True)
+            _has_first_kiss = bool(getattr(persistent, "_mas_first_kiss", None))
+            _should_fn = getattr(store, "mas_shouldKiss", None)
+            _mas_ai_kiss_allowed = _has_first_kiss and (bool(_should_fn()) if callable(_should_fn) else bool(mas_isMoniEnamored(higher=True)))
         except Exception:
             _mas_ai_kiss_allowed = False
         if not _mas_ai_kiss_allowed:
@@ -263,7 +260,7 @@ label mas_ai_do_kiss:
         $ renpy.show("monika 1ekc")
         $ renpy.say(m, em_t(u"act.kiss_denied", u"Ой... Не сейчас, милый. Давай сначала побудем чуть ближе друг к другу."))
         return
-    call monika_kissing_motion_short (initial_exp="6hubsa", final_exp="6tkbfu")
+    call monika_kissing_motion_short (initial_exp="6hubsa", final_exp="6tkbfu", hide_ui=False)
     $ _mas_ai_action_performed = True
     $ renpy.show("monika 1ekbfa")
     return
@@ -284,13 +281,18 @@ label mas_ai_do_hug:
         $ renpy.say(m, em_t(u"act.hug_denied", u"Мне бы очень хотелось обнять тебя... но давай сначала немного укрепим нашу связь?"))
         return
     call monika_holdme_prep (lullaby=MAS_HOLDME_NO_LULLABY, stop_music=False)
-    call monika_holdme_start
     $ _mas_ai_hug_started = datetime.datetime.now()
+    call monika_holdme_start
     call monika_holdme_end
     python:
         if _mas_ai_hug_started is not None:
             try:
                 store.mas_history._pm_holdme_adj_times(datetime.datetime.now() - _mas_ai_hug_started)
+            except Exception:
+                pass
+        if hasattr(store, "mas_RaiseShield_dlg"):
+            try:
+                store.mas_RaiseShield_dlg()
             except Exception:
                 pass
         _mas_ai_action_performed = True
@@ -313,17 +315,40 @@ label mas_ai_do_weather(weather_name):
     return
 
 label mas_ai_do_islands:
-    $ _mas_ai_action_performed = False
-    if persistent._mas_islands_start_lvl is None:
+    python:
+        _mas_ai_action_performed = False
+        _can_isl_fn = getattr(store, "mas_canShowIslands", None)
+        _isl_ok = bool(_can_isl_fn(False)) if callable(_can_isl_fn) else (getattr(persistent, "_mas_islands_start_lvl", None) is not None)
+    if not _isl_ok:
         $ renpy.show("monika 1eka")
         $ renpy.say(m, em_t(u"act.islands_locked", u"Я бы очень хотела показать тебе летающие острова, но мы пока их не открыли..."))
         return
-    call mas_islands (scene_change=True)
+    call mas_islands (scene_change=True, drop_shields=False)
     $ _mas_ai_action_performed = True
     return
 
 label mas_ai_do_minigame(game_name):
-    $ _mas_ai_action_performed = False
+    python:
+        _mas_ai_action_performed = False
+        _unlock_fn = getattr(store, "mas_isUnlockedEVL", None)
+        _game_ok = True
+        if game_name == "pong":
+            _game_ok = bool(_unlock_fn("mas_pong")) if callable(_unlock_fn) else True
+        elif game_name == "chess":
+            _ch_plat_fn = getattr(getattr(store, "mas_games", None), "is_platform_good_for_chess", None)
+            _game_ok = (
+                (bool(_unlock_fn("mas_chess")) if callable(_unlock_fn) else True)
+                and (bool(_ch_plat_fn()) if callable(_ch_plat_fn) else True)
+                and (not bool(getattr(persistent, "_mas_chess_timed_disable", False)))
+            )
+        elif game_name == "nou":
+            _game_ok = bool(_unlock_fn("mas_nou_game_start")) if callable(_unlock_fn) else True
+        elif game_name == "hangman":
+            _game_ok = bool(_unlock_fn("mas_hangman")) if callable(_unlock_fn) else True
+        else:
+            _game_ok = False
+    if not _game_ok:
+        return
     if game_name == "pong":
         call mas_pong
     elif game_name == "chess":
@@ -332,8 +357,6 @@ label mas_ai_do_minigame(game_name):
         call mas_nou_game_start
     elif game_name == "hangman":
         call mas_hangman
-    else:
-        return
     $ _mas_ai_action_performed = True
     return
 
@@ -351,13 +374,13 @@ label mas_ai_do_music(track_name):
 
 label mas_ai_do_clothes:
     $ _mas_ai_action_performed = False
-    call mtrigger_change_clothes("mas_pick_a_clothes")
+    call em_trigger_change_clothes("mas_pick_a_clothes")
     $ _mas_ai_action_performed = True
     return
 
 label mas_ai_do_hair:
     $ _mas_ai_action_performed = False
-    call mtrigger_change_hair("mas_pick_a_clothes")
+    call em_trigger_change_hair("mas_pick_a_clothes")
     $ _mas_ai_action_performed = True
     return
 
@@ -402,9 +425,11 @@ label mas_ai_run_actions(actions):
             if _em_act_choice == "yes":
                 call mas_ai_do_minigame(_em_game)
         elif isinstance(_em_act, basestring) and _em_act.startswith("weather:"):
-            $ renpy.call("mas_ai_do_weather", _em_act.split(":", 1)[1])
+            $ _em_weather_arg = _em_act.split(":", 1)[1]
+            call mas_ai_do_weather(_em_weather_arg)
         elif isinstance(_em_act, basestring) and _em_act.startswith("music:"):
-            $ renpy.call("mas_ai_do_music", _em_act.split(":", 1)[1])
+            $ _em_music_arg = _em_act.split(":", 1)[1]
+            call mas_ai_do_music(_em_music_arg)
     return
 
 label mas_ai_handle_recipe_approvals(approvals=None):

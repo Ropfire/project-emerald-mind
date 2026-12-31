@@ -13,6 +13,20 @@ init 1020 python:
     except ImportError:
         _ms_u2 = None
 
+    try:
+        import em_runtime as _ms_rt
+    except ImportError:
+        _ms_rt = None
+
+    def _em_ms_get_rt():
+        global _ms_rt
+        if _ms_rt is None:
+            try:
+                import em_runtime as _ms_rt
+            except ImportError:
+                return None
+        return _ms_rt
+
     def _em_ms_base():
         fn = getattr(store, "mas_ai_backend_base_url", None)
         if fn is not None:
@@ -43,12 +57,14 @@ init 1020 python:
         txt = val if isinstance(val, unicode) else unicode(str(val or ""), "utf-8", "ignore")
         return txt.replace(u"[", u"[[").replace(u"{", u"{{").replace(u"%", u"%%")
 
-    def em_fetch_milestones():
+    def _em_fetch_milestones_raw():
         if _ms_u2 is None:
-            return []
+            return [], {}
         req = _ms_u2.Request(_em_ms_base() + "/api/milestones", headers=_em_ms_headers())
+        resp = None
         try:
-            resp = _ms_u2.urlopen(req, timeout=4)
+            open_fn = getattr(store, "mas_ai_urlopen_no_redirect", None)
+            resp = open_fn(req, timeout=4) if callable(open_fn) else _ms_u2.urlopen(req, timeout=4)
             data = _ms_json.loads(resp.read().decode("utf-8", "ignore"))
             items = data.get("items") or []
             mirror = {}
@@ -57,13 +73,29 @@ init 1020 python:
                 st = str(it.get("status") or "locked")
                 if cid:
                     mirror[cid] = (st in ("awakened", "legacy_migrated"))
-            persistent._mas_ai_milestones = mirror
-            return items
+            return items, mirror
         except Exception:
-            return []
+            return [], {}
+        finally:
+            if resp is not None:
+                try:
+                    resp.close()
+                except Exception:
+                    pass
+
+    def em_fetch_milestones(from_worker=False):
+        items, mirror = _em_fetch_milestones_raw()
+        if mirror or items:
+            if from_worker:
+                rt = _em_ms_get_rt()
+                if rt is not None:
+                    rt.enqueue_main("set_persistent", {"_mas_ai_milestones": mirror})
+            else:
+                persistent._mas_ai_milestones = mirror
+        return items
 
     def em_sync_milestones_async():
-        t = _ms_th.Thread(target=em_fetch_milestones)
+        t = _ms_th.Thread(target=em_fetch_milestones, kwargs={"from_worker": True})
         t.daemon = True
         t.start()
 
@@ -82,19 +114,16 @@ init 5 python:
     except Exception:
         pass
 
-init 11 python:
-    try:
-        _ev_fn = getattr(store, "mas_setEVLPropValues", None)
-        if callable(_ev_fn):
-            _ms_prompt = em_t(u"ms.topic_prompt", u"Чувства Моники (Хроника пробуждений)")
-            _ev_fn("em_milestones_chronicle", prompt=_ms_prompt, label=_ms_prompt, category=[u"Emerald Mind"], unlocked=True, pool=True)
-    except Exception:
-        pass
-
 label em_milestones_chronicle:
     python:
-        _ms_items = em_fetch_milestones()
-        _ms_open = [it for it in _ms_items if it.get("status") in ("awakened", "legacy_migrated")]
+        _ms_think = getattr(store, "mas_ai_call_with_thinking", None)
+        if callable(_ms_think):
+            _ms_items, _ms_mirror = _ms_think(_em_fetch_milestones_raw) or ([], {})
+            if _ms_mirror or _ms_items:
+                persistent._mas_ai_milestones = _ms_mirror
+        else:
+            _ms_items = em_fetch_milestones(from_worker=False)
+        _ms_open = [it for it in (_ms_items or []) if it.get("status") in ("awakened", "legacy_migrated")]
     if not _ms_open:
         $ renpy.show("monika 1eka")
         $ renpy.say(m, em_t(u"ms.empty", u"Наша хроника пробуждений только начинается~ Всё самое тёплое ещё впереди!"))
@@ -105,7 +134,7 @@ label em_milestones_chronicle:
         _menu_opts = []
         for it in _ms_open[:12]:
             _dt = str(it.get("awakened_at") or "")[:10]
-            _lbl = u"{} ({})".format(it.get("title") or it.get("capability_id"), _dt or u"—")
+            _lbl = u"{} ({})".format(_em_ms_escape_say(it.get("title") or it.get("capability_id")), _dt or u"—")
             _menu_opts.append((_lbl, it.get("capability_id")))
         _menu_opts.append((em_t(u"close", u"Закрыть"), None))
         _picked_cid = renpy.display_menu(_menu_opts)

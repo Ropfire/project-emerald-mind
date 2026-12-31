@@ -9,40 +9,31 @@ server:
   debug: false
 
 llm:
-  # Primary Provider: 'openrouter' | 'cliproxy' | 'kinetic' | 'lmstudio'
+  # Primary Provider: 'openrouter' | 'openai_compatible' | 'lmstudio' (works with Ollama too)
   default_provider: "openrouter"
 
   openrouter:
     api_key: ""  # Set OPENROUTER_API_KEY in .env
     base_url: "https://openrouter.ai/api/v1"
+    # Note: ':free' OpenRouter slugs can hit rate limits or rotate.
+    # Use 'deepseek/deepseek-chat' or click Fetch Models in Dashboard -> Settings -> LLM Profiles.
     primary_model: "deepseek/deepseek-v4-flash"
     vision_model: "qwen/qwen3.8-flash"
-    reasoning_model: "google/gemini-3.7-flash"
+    reasoning_model: "deepseek/deepseek-chat"
     free_fallback_model: "nvidia/nemotron-3.5-lightning:free"
     timeout_seconds: 60
 
-  cliproxy:
-    base_url: "http://127.0.0.1:8317/v1"
-    api_key: ""  # Set CLIPROXY_API_KEY in .env
-    primary_model: "deepseek-v4.1-flash"
-    vision_model: "deepseek-v4.1-flash-1214"
-    vision_fallback_model: "glm-5.3-flash"
-    reasoning_model: "deepseek-v4-pro"
-    fallback_model: "deepseek-v4.1-flash"
-    timeout_seconds: 60
-
-  kinetic:
-    base_url: "https://api.kineticrouter.com/v1"
-    api_key: ""  # Set KINETIC_API_KEY in .env
-    primary_model: "deepseek-v4.1-flash-1017"
-    fallback_model: "deepseek-v4.1-flash"
-    reasoning_model: "deepseek-v4-pro"
+  openai_compatible:
+    base_url: ""
+    api_key: ""  # Set OPENAI_COMPAT_API_KEY in .env
+    primary_model: ""
     timeout_seconds: 60
 
   lmstudio:
+    # Local OpenAI-compatible runtime: LM Studio (http://127.0.0.1:1234/v1) or Ollama (http://127.0.0.1:11434/v1)
     base_url: "http://127.0.0.1:1234/v1"
     api_key: "lm-studio"
-    local_model: "Qwen/Qwen3.8-27B"
+    local_model: ""
     timeout_seconds: 90
 
 memory:
@@ -96,8 +87,8 @@ perception:
     thinking:
       type: "disabled"
     bg_screen:
-      provider: "cliproxy"
-      model: "deepseek-v4.1-flash-1214"
+      provider: "openrouter"
+      model: "qwen/qwen3.8-flash"
       fallback_provider: ""
       fallback_model: ""
       max_dim: 1024
@@ -109,10 +100,10 @@ perception:
       silent_on_error: true
       max_fallback_retries: 0
     user_photo:
-      provider: "cliproxy"
-      model: "deepseek-v4.1-flash-1214"
-      fallback_provider: "cliproxy"
-      fallback_model: "glm-5.3-flash"
+      provider: "openrouter"
+      model: "qwen/qwen3.8-flash"
+      fallback_provider: ""
+      fallback_model: ""
       max_dim: 1600
       timeout_seconds: 25.0
       thinking:
@@ -173,7 +164,7 @@ recipes:
 
 diagnostics:
   allow_remote_bundle: true
-  github_repo: "your-org/project-emerald-mind"
+  github_repo: "Ropfire/project-emerald-mind"
   max_bundle_mb: 5
   rate_limit_seconds: 10.0
 
@@ -222,8 +213,8 @@ graphiti:
   max_batch_episodes: 20
   query_timeout_ms: 200
   query_limit: 8
-  llm_provider: "cliproxy"
-  llm_model: "deepseek-v4.1-flash"
+  llm_provider: "openrouter"
+  llm_model: "deepseek/deepseek-chat"
   thinking_disabled: true
   exclude_vault_private: true
   exclude_temporary_chat: true

@@ -14,20 +14,56 @@ init -5 python:
     import time
     import zlib
 
+    try:
+        import requests
+    except ImportError:
+        requests = None
+
+    try:
+        import urllib2
+    except ImportError:
+        urllib2 = None
+
+    try:
+        import em_runtime as _em_vin_rt
+    except ImportError:
+        _em_vin_rt = None
+
     _mas_ai_voice_recording = False
     _mas_ai_voice_transcribing = False
     _mas_ai_voice_status = u""
     _mas_ai_wave_bars = [5, 7, 9, 11, 9, 7, 5, 7, 9, 11, 9, 7, 5]
-    _mas_ai_voice_stop_evt = None
-    _mas_ai_voice_thread = None
-    _mas_ai_voice_wav_box = [None]
-    _mas_ai_voice_result_box = [None]
-    _mas_ai_voice_done_evt = None
-
-    _mas_ai_inbox_queue = []
-    _mas_ai_inbox_lock = threading.Lock()
     _mas_ai_inbox_thread_started = False
     _mas_ai_last_wake_word_sent = None
+
+    def _em_vin_get_rt():
+        global _em_vin_rt
+        if _em_vin_rt is None:
+            try:
+                import em_runtime as _em_vin_rt
+            except ImportError:
+                return None
+        return _em_vin_rt
+
+    def _em_vin_inbox_queue():
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return []
+        q = rt.get_handle("voice_inbox_queue", None)
+        if q is None:
+            q = []
+            rt.set_handle("voice_inbox_queue", q)
+        return q
+
+    def _em_vin_expanded_tex_cache():
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return {}
+        c = rt.get_handle("voice_expanded_tex_cache", None)
+        if c is None:
+            c = {}
+            rt.set_handle("voice_expanded_tex_cache", c)
+        return c
 
     if not hasattr(persistent, "_mas_ai_voice_auto_send"):
         persistent._mas_ai_voice_auto_send = False
@@ -156,121 +192,129 @@ init -5 python:
         return wav_hdr + pcm_all
 
     def _mas_ai_wavein_worker(stop_evt, wav_box):
-        """Low-level WinMM waveInOpen double-buffered PCM recorder (no MCI err=322)."""
-        global _mas_ai_voice_status, _mas_ai_voice_recording
-        winmm = ctypes.windll.winmm
-        winmm.waveInOpen.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
-        winmm.waveInPrepareHeader.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
-        winmm.waveInUnprepareHeader.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
-        winmm.waveInAddBuffer.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
-        winmm.waveInStart.argtypes = [ctypes.c_void_p]
-        winmm.waveInStop.argtypes = [ctypes.c_void_p]
-        winmm.waveInReset.argtypes = [ctypes.c_void_p]
-        winmm.waveInClose.argtypes = [ctypes.c_void_p]
-
-        hwi = ctypes.c_void_p()
-        sample_rate = 16000
-        rc = -1
-        for rate in (16000, 44100, 48000):
-            wfx = _WAVEFORMATEX(1, 1, rate, rate * 2, 2, 16, 0)
-            rc = winmm.waveInOpen(ctypes.byref(hwi), 0xFFFFFFFF, ctypes.byref(wfx), 0, 0, 0)
-            if rc == 0:
-                sample_rate = rate
-                break
-
-        if rc != 0:
-            _mas_ai_voice_recording = False
-            _mas_ai_voice_status = em_t(u"vin.err_wavein", u"Не удалось открыть микрофон (waveIn err={rc})").format(rc=rc)
-            _mas_ai_voice_log("waveInOpen failed rc={0}".format(rc), is_error=True)
+        """Low-level WinMM waveInOpen double-buffered PCM recorder using isolated em_runtime.WinApiBridge."""
+        rt = _em_vin_get_rt()
+        winapi = rt.get_winapi() if rt is not None else None
+        winmm = winapi.winmm if winapi is not None else None
+        if winmm is None:
+            if rt is not None:
+                rt.enqueue_main("voice_status", {"recording": False, "status": u"WinMM недоступен"})
             return
 
-        _mas_ai_voice_log("waveInOpen OK sample_rate={0}".format(sample_rate))
-        buf_bytes = int(sample_rate * 0.04) * 2  # 40ms PCM16 mono
-        raw_bufs = [ctypes.create_string_buffer(buf_bytes) for _ in range(4)]
-        hdrs = []
-        chunks = []
-        try:
-            for b in raw_bufs:
-                h = _WAVEHDR()
-                h.lpData = ctypes.addressof(b)
-                h.dwBufferLength = buf_bytes
-                if winmm.waveInPrepareHeader(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR)) != 0:
-                    raise RuntimeError("waveInPrepareHeader failed")
-                if winmm.waveInAddBuffer(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR)) != 0:
-                    raise RuntimeError("waveInAddBuffer failed")
-                hdrs.append(h)
+        rec_lock = rt.get_lock("voice_rec")
+        with rec_lock:
+            hwi = ctypes.c_void_p()
+            sample_rate = 16000
+            rc = -1
+            for rate in (16000, 44100, 48000):
+                wfx = _WAVEFORMATEX(1, 1, rate, rate * 2, 2, 16, 0)
+                rc = winmm.waveInOpen(ctypes.byref(hwi), 0xFFFFFFFF, ctypes.byref(wfx), None, None, 0)
+                if rc == 0:
+                    sample_rate = rate
+                    break
 
-            rc_start = winmm.waveInStart(hwi)
-            if rc_start != 0:
-                raise RuntimeError("waveInStart err={0}".format(rc_start))
+            if rc != 0:
+                rt.enqueue_main("voice_status", {
+                    "recording": False,
+                    "status": em_t(u"vin.err_wavein", u"Не удалось открыть микрофон (waveIn err={rc})").format(rc=rc),
+                })
+                _mas_ai_voice_log("waveInOpen failed rc={0}".format(rc), is_error=True)
+                return
 
-            while not stop_evt.is_set():
-                got_any = False
-                for idx, h in enumerate(hdrs):
-                    if h.dwFlags & 0x00000001:  # WHDR_DONE
-                        got_any = True
-                        n = int(h.dwBytesRecorded)
-                        if n > 0:
-                            pcm_part = raw_bufs[idx].raw[:n]
-                            chunks.append(pcm_part)
-                            _mas_ai_update_wave_from_pcm(pcm_part)
-                        h.dwFlags &= ~0x00000001
-                        h.dwBytesRecorded = 0
-                        winmm.waveInAddBuffer(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR))
-                if not got_any:
-                    time.sleep(0.01)
-
+            _mas_ai_voice_log("waveInOpen OK sample_rate={0}".format(sample_rate))
+            buf_bytes = int(sample_rate * 0.04) * 2
+            raw_bufs = [ctypes.create_string_buffer(buf_bytes) for _ in range(4)]
+            hdrs = []
+            chunks = []
             try:
-                winmm.waveInStop(hwi)
-            except Exception:
-                pass
-            try:
-                winmm.waveInReset(hwi)
-            except Exception:
-                pass
-            for idx, h in enumerate(hdrs):
-                if (h.dwFlags & 0x00000001) and int(h.dwBytesRecorded) > 0:
-                    chunks.append(raw_bufs[idx].raw[: int(h.dwBytesRecorded)])
+                for b in raw_bufs:
+                    h = _WAVEHDR()
+                    h.lpData = ctypes.addressof(b)
+                    h.dwBufferLength = buf_bytes
+                    if winmm.waveInPrepareHeader(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR)) != 0:
+                        raise RuntimeError("waveInPrepareHeader failed")
+                    if winmm.waveInAddBuffer(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR)) != 0:
+                        raise RuntimeError("waveInAddBuffer failed")
+                    hdrs.append(h)
 
-            # Pack WAV BEFORE waveInUnprepareHeader / waveInClose so close latency never stalls STT
-            wav_box[0] = _mas_ai_build_wav_from_chunks(chunks, sample_rate)
-            _mas_ai_voice_log("Recorded chunks={0}, wav_bytes={1}".format(len(chunks), len(wav_box[0]) if wav_box[0] else 0))
-        except Exception as exc:
-            _mas_ai_voice_status = em_t(u"vin.err_record", u"Ошибка записи: {err}").format(err=exc)
-            _mas_ai_voice_log("waveIn capture error: {0}".format(exc), is_error=True)
-            if not wav_box[0] and chunks:
-                wav_box[0] = _mas_ai_build_wav_from_chunks(chunks, sample_rate)
-        finally:
-            for h in hdrs:
+                rc_start = winmm.waveInStart(hwi)
+                if rc_start != 0:
+                    raise RuntimeError("waveInStart err={0}".format(rc_start))
+
+                while not stop_evt.is_set():
+                    got_any = False
+                    for idx, h in enumerate(hdrs):
+                        if h.dwFlags & 0x00000001:
+                            got_any = True
+                            n = int(h.dwBytesRecorded)
+                            if n > 0:
+                                pcm_part = raw_bufs[idx].raw[:n]
+                                chunks.append(pcm_part)
+                                _mas_ai_update_wave_from_pcm(pcm_part)
+                            h.dwFlags &= ~0x00000001
+                            h.dwBytesRecorded = 0
+                            winmm.waveInAddBuffer(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR))
+                    if not got_any:
+                        time.sleep(0.01)
+
                 try:
-                    winmm.waveInUnprepareHeader(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR))
+                    winmm.waveInStop(hwi)
                 except Exception:
                     pass
-            try:
-                winmm.waveInClose(hwi)
-            except Exception:
-                pass
+                try:
+                    winmm.waveInReset(hwi)
+                except Exception:
+                    pass
+                for idx, h in enumerate(hdrs):
+                    if (h.dwFlags & 0x00000001) and int(h.dwBytesRecorded) > 0:
+                        chunks.append(raw_bufs[idx].raw[: int(h.dwBytesRecorded)])
+
+                wav_box[0] = _mas_ai_build_wav_from_chunks(chunks, sample_rate)
+                _mas_ai_voice_log("Recorded chunks={0}, wav_bytes={1}".format(len(chunks), len(wav_box[0]) if wav_box[0] else 0))
+            except Exception as exc:
+                rt.enqueue_main("voice_status", {
+                    "recording": False,
+                    "status": em_t(u"vin.err_record", u"Ошибка записи: {err}").format(err=exc),
+                })
+                _mas_ai_voice_log("waveIn capture error: {0}".format(exc), is_error=True)
+                if not wav_box[0] and chunks:
+                    wav_box[0] = _mas_ai_build_wav_from_chunks(chunks, sample_rate)
+            finally:
+                for h in hdrs:
+                    try:
+                        winmm.waveInUnprepareHeader(hwi, ctypes.byref(h), ctypes.sizeof(_WAVEHDR))
+                    except Exception:
+                        pass
+                try:
+                    winmm.waveInClose(hwi)
+                except Exception:
+                    pass
 
     def mas_ai_voice_start_recording():
         global _mas_ai_voice_recording, _mas_ai_voice_transcribing, _mas_ai_voice_status
-        global _mas_ai_voice_stop_evt, _mas_ai_voice_thread, _mas_ai_voice_wav_box
         if not mas_ai_voice_is_supported():
             _mas_ai_voice_status = em_t(u"vin.err_win_only", u"Запись поддерживается только в Windows")
             return False
         if _mas_ai_voice_recording or _mas_ai_voice_transcribing:
             return True
 
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return False
         mas_ai_stop_tts()
-        _mas_ai_voice_wav_box = [None]
-        _mas_ai_voice_stop_evt = threading.Event()
+        wav_box = [None]
+        stop_evt = threading.Event()
+        rt.set_handle("voice_wav_box", wav_box)
+        rt.set_handle("voice_stop_evt", stop_evt)
         _mas_ai_voice_recording = True
-        _mas_ai_voice_status = em_t(u"vin.recording", u"🎙️ Запись... говори и нажми «⏹ Стоп и отправить»")
-        _mas_ai_voice_thread = threading.Thread(
+        _mas_ai_voice_status = em_t(u"vin.recording", u"Запись... говори и нажми «Стоп»")
+        t = threading.Thread(
             target=_mas_ai_wavein_worker,
-            args=(_mas_ai_voice_stop_evt, _mas_ai_voice_wav_box),
+            args=(stop_evt, wav_box),
         )
-        _mas_ai_voice_thread.daemon = True
-        _mas_ai_voice_thread.start()
+        t.daemon = True
+        rt.set_handle("voice_thread", t)
+        t.start()
         return True
 
     _mas_ai_voice_last_error = u""
@@ -357,61 +401,76 @@ init -5 python:
     def mas_ai_voice_stop_and_return():
         """Signal recorder stop and start non-blocking STT transcription while pulsing wave UI."""
         global _mas_ai_voice_recording, _mas_ai_voice_transcribing, _mas_ai_voice_status
-        global _mas_ai_voice_result_box, _mas_ai_voice_done_evt
         if not _mas_ai_voice_recording:
-            return
+            return None
+        rt = _em_vin_get_rt()
         _mas_ai_voice_recording = False
         _mas_ai_voice_transcribing = True
-        _mas_ai_voice_status = em_t(u"vin.transcribing", u"⏳ Распознаю речь...")
-        if _mas_ai_voice_stop_evt is not None:
-            _mas_ai_voice_stop_evt.set()
+        _mas_ai_voice_status = em_t(u"vin.transcribing", u"Распознаю речь...")
+        stop_evt = rt.get_handle("voice_stop_evt") if rt is not None else None
+        if stop_evt is not None:
+            stop_evt.set()
 
-        _mas_ai_voice_result_box = [u""]
-        _mas_ai_voice_done_evt = threading.Event()
+        result_box = [u""]
+        done_evt = threading.Event()
+        rec_thread = rt.get_handle("voice_thread") if rt is not None else None
+        wav_box = rt.get_handle("voice_wav_box") if rt is not None else [None]
+        if rt is not None:
+            rt.set_handle("voice_result_box", result_box)
+            rt.set_handle("voice_done_evt", done_evt)
         t = threading.Thread(
             target=_mas_ai_finish_stop_worker,
-            args=(_mas_ai_voice_thread, _mas_ai_voice_wav_box, _mas_ai_voice_result_box, _mas_ai_voice_done_evt),
+            args=(rec_thread, wav_box, result_box, done_evt),
         )
         t.daemon = True
         t.start()
         renpy.restart_interaction()
+        return None
 
     def mas_ai_voice_cancel_if_recording():
         global _mas_ai_voice_recording, _mas_ai_voice_transcribing, _mas_ai_voice_status
         _mas_ai_voice_recording = False
         _mas_ai_voice_transcribing = False
-        if _mas_ai_voice_stop_evt is not None:
-            _mas_ai_voice_stop_evt.set()
+        rt = _em_vin_get_rt()
+        stop_evt = rt.get_handle("voice_stop_evt") if rt is not None else None
+        if stop_evt is not None:
+            stop_evt.set()
         _mas_ai_voice_status = u""
+        return None
 
     def mas_ai_voice_tick():
-        """Called every ~80ms by screen timer to move finished transcript into editable input box or send directly in Call mode."""
-        global _mas_ai_voice_transcribing, _mas_ai_voice_status
+        """Called by screen timer (_update_screens=False). Always returns None."""
+        global _mas_ai_voice_recording, _mas_ai_voice_transcribing, _mas_ai_voice_status
+        if hasattr(store, "mas_ai_drain_main_queue"):
+            store.mas_ai_drain_main_queue()
         if hasattr(store, "mas_ai_poll_file_drop_queue"):
-            mas_ai_poll_file_drop_queue()
+            mas_ai_poll_file_drop_queue(False)
         if getattr(store, "_mas_ai_qr_dirty", False):
             store._mas_ai_qr_dirty = False
             try:
                 renpy.restart_interaction()
             except Exception:
                 pass
+        rt = _em_vin_get_rt()
         if _mas_ai_voice_transcribing:
-            if _mas_ai_voice_done_evt is not None and _mas_ai_voice_done_evt.is_set():
+            done_evt = rt.get_handle("voice_done_evt") if rt is not None else None
+            result_box = rt.get_handle("voice_result_box") if rt is not None else [u""]
+            if done_evt is not None and done_evt.is_set():
                 _mas_ai_voice_transcribing = False
-                recognized = (_mas_ai_voice_result_box[0] or u"").strip()
+                recognized = (result_box[0] or u"").strip()
                 if recognized:
                     if bool(getattr(persistent, "_mas_ai_voice_auto_send", False)):
                         store._mas_ai_voice_draft = u""
                         _mas_ai_voice_status = u""
                         renpy.end_interaction(recognized)
-                        return
+                        return None
                     store._mas_ai_voice_draft = recognized
-                    _mas_ai_voice_status = em_t(u"vin.edit_hint", u"✏️ Отредактируйте текст и нажмите Enter")
+                    _mas_ai_voice_status = em_t(u"vin.edit_hint", u"Отредактируйте текст и нажмите Enter")
                     renpy.end_interaction("__MAS_AI_VOICE_DRAFT__")
-                    return
+                    return None
                 _mas_ai_voice_status = _mas_ai_voice_last_error or em_t(u"vin.err_recognize", u"Не удалось распознать речь (проверьте микрофон или STT)")
                 renpy.restart_interaction()
-                return
+                return None
         elif (not _mas_ai_voice_recording) and hasattr(store, "mas_ai_has_draft_inbox_item") and mas_ai_has_draft_inbox_item():
             draft_entry = mas_ai_pop_draft_inbox_item()
             if draft_entry and hasattr(draft_entry, "get"):
@@ -421,11 +480,12 @@ init -5 python:
                         store._mas_ai_voice_draft = u""
                         _mas_ai_voice_status = u""
                         renpy.end_interaction(draft_txt)
-                        return
+                        return None
                     store._mas_ai_voice_draft = draft_txt
-                    _mas_ai_voice_status = em_t(u"vin.mic_hint", u"✏️ Текст из микрофона — отредактируйте и нажмите Enter")
+                    _mas_ai_voice_status = em_t(u"vin.mic_hint", u"Текст из микрофона — отредактируйте и нажмите Enter")
                     renpy.end_interaction("__MAS_AI_VOICE_DRAFT__")
-                    return
+                    return None
+        return None
 
     def mas_ai_toggle_voice_call_mode():
         """Переключает режим звонка в клиенте: авто-старт записи на ходе игрока и прямая отправка."""
@@ -460,7 +520,6 @@ init -5 python:
         store._mas_ai_morph_t0 = 0.0
     if not hasattr(store, "_mas_ai_input_yadj"):
         store._mas_ai_input_yadj = ui.adjustment()
-    _mas_ai_expanded_tex_cache = {}
 
     def _mas_ai_png_rgba_rows(data):
         """Decodes an 8-bit non-interlaced RGB/RGBA PNG into (w, h, list_of_rgba_rows)."""
@@ -582,7 +641,8 @@ init -5 python:
     def _mas_ai_get_expanded_textbox(is_dark):
         """Returns cached authentic 816x428 MAS textbox displayable built from local gui/textbox[_d].png."""
         key = bool(is_dark)
-        cached = _mas_ai_expanded_tex_cache.get(key)
+        cache = _em_vin_expanded_tex_cache()
+        cached = cache.get(key)
         if cached is not None:
             return cached
         rel_path = "gui/textbox_d.png" if key else "gui/textbox.png"
@@ -596,12 +656,12 @@ init -5 python:
             out_bytes = _mas_ai_extend_textbox_png(src_bytes, extra_periods=6)
             if out_bytes:
                 disp = _MasAiMemoryPngImage(out_bytes, cache_name)
-                _mas_ai_expanded_tex_cache[key] = disp
+                cache[key] = disp
                 return disp
         except Exception:
             pass
         fallback = Solid("#381224e6" if key else "#ffb4d6e8")
-        _mas_ai_expanded_tex_cache[key] = fallback
+        cache[key] = fallback
         return fallback
 
     _MAS_AI_MORPH_DURATION = 0.24
@@ -634,6 +694,9 @@ init -5 python:
             self.compact_tex = renpy.easy.displayable(compact_tex)
             self.exp_tex = renpy.easy.displayable(exp_tex) if exp_tex is not None else self.compact_tex
 
+        def visit(self):
+            return [self.child, self.compact_tex, self.exp_tex]
+
         def render(self, width, height, st, at):
             t0 = float(getattr(store, "_mas_ai_morph_t0", 0.0) or 0.0)
             from_h = int(getattr(store, "_mas_ai_morph_from_h", self.target_h) or self.target_h)
@@ -641,15 +704,13 @@ init -5 python:
             cur_h, animating = _mas_ai_morph_current_height(
                 self.target_h, from_h, to_h, t0, time.time(), _MAS_AI_MORPH_DURATION
             )
-            if t0 > 0.0 and not animating and to_h == self.target_h:
-                store._mas_ai_morph_t0 = 0.0
 
             cr = renpy.display.render.render(self.child, width, self.target_h, st, at)
-            cw = int(cr.width or 816)
-            ch = int(cr.height or self.target_h)
+            cw = int(cr.width) if cr.width > 0 else 816
+            ch = int(cr.height) if cr.height > 0 else self.target_h
             self.offsets = [(0, 0)]
 
-            if not animating:
+            if not animating or cr.width <= 0 or cr.height <= 0:
                 bg_disp = self.exp_tex if self.target_h > 146 else self.compact_tex
                 bg_r = renpy.display.render.render(bg_disp, cw, self.target_h, st, at)
                 rv = renpy.display.render.Render(cw, ch)
@@ -661,8 +722,8 @@ init -5 python:
             rv = renpy.display.render.Render(cw, cur_h)
 
             bg_r = renpy.display.render.render(self.exp_tex, cw, 428, st, at)
-            bw = int(bg_r.width or cw)
-            bh = int(bg_r.height or 428)
+            bw = int(bg_r.width) if bg_r.width > 0 else cw
+            bh = int(bg_r.height) if bg_r.height > 0 else 428
             bot_bg_h = min(40, max(1, cur_h // 2), bh)
             top_bg_h = cur_h - bot_bg_h
             if top_bg_h > 0 and top_bg_h <= bh:
@@ -672,10 +733,10 @@ init -5 python:
 
             btn_h = min(42, ch, cur_h)
             top_fg_h = min(max(0, ch - btn_h), max(0, cur_h - btn_h))
-            if top_fg_h > 0:
-                rv.blit(cr.subsurface((0, 0, cw, top_fg_h)), (0, 0))
-            if btn_h > 0:
-                rv.blit(cr.subsurface((0, ch - btn_h, cw, btn_h)), (0, cur_h - btn_h))
+            if top_fg_h > 0 and top_fg_h <= cr.height:
+                rv.blit(cr.subsurface((0, 0, int(cr.width), top_fg_h)), (0, 0))
+            if btn_h > 0 and btn_h <= cr.height:
+                rv.blit(cr.subsurface((0, int(cr.height) - btn_h, int(cr.width), btn_h)), (0, cur_h - btn_h))
             return rv
 
     class _MasAiMorphFactory(object):
@@ -687,10 +748,14 @@ init -5 python:
             self.exp_tex = exp_tex
 
         def __eq__(self, other):
-            return False
+            return (
+                isinstance(other, _MasAiMorphFactory)
+                and self.target_h == other.target_h
+                and self.is_dark == other.is_dark
+            )
 
         def __ne__(self, other):
-            return True
+            return not self.__eq__(other)
 
         def __call__(self, child):
             return _MasAiMorphBox(child, self.target_h, self.compact_tex, self.exp_tex)
@@ -897,6 +962,11 @@ init -5 python:
                 mas_ai_voice_start_recording()
         while True:
             kw = dict(screen_kwargs) if screen_kwargs else {}
+            kw["em_default"] = cur_default
+            kw["em_length"] = length
+            kw["em_allow"] = allow
+            kw["em_exclude"] = exclude
+            kw["em_pixel_width"] = pixel_width
             store._mas_ai_live_input_text = cur_default
             store._mas_ai_input_autoscroll_pending = True
             inner_with_none = False if with_none is None else with_none
@@ -1022,6 +1092,13 @@ init -5 python:
     def _mas_ai_inbox_poll_loop():
         while True:
             try:
+                voice_on = bool(
+                    getattr(persistent, "_em_voice_enabled", False)
+                    or getattr(persistent, "_mas_ai_voice_auto_send", False)
+                )
+                if not voice_on:
+                    time.sleep(5.0)
+                    continue
                 base_url = mas_ai_backend_base_url()
                 url = base_url.rstrip("/") + "/api/voice/mas-inbox"
                 headers = {"User-Agent": "MAS-MonikaAI/1.0"}
@@ -1045,13 +1122,16 @@ init -5 python:
                     finally:
                         h.close()
                 if items:
-                    with _mas_ai_inbox_lock:
-                        for entry in items:
-                            if hasattr(entry, "get") and (entry.get("reply") or (entry.get("draft_only") and entry.get("user_text"))):
-                                _mas_ai_inbox_queue.append(entry)
+                    rt = _em_vin_get_rt()
+                    if rt is not None:
+                        with rt.get_lock("voice_inbox"):
+                            q = _em_vin_inbox_queue()
+                            for entry in items:
+                                if hasattr(entry, "get") and (entry.get("reply") or (entry.get("draft_only") and entry.get("user_text"))):
+                                    q.append(entry)
             except Exception:
                 pass
-            time.sleep(1.0)
+            time.sleep(1.5)
 
     def mas_ai_start_inbox_poller():
         global _mas_ai_inbox_thread_started
@@ -1063,28 +1143,81 @@ init -5 python:
         t.start()
 
     def mas_ai_has_inbox_item():
-        with _mas_ai_inbox_lock:
-            return len(_mas_ai_inbox_queue) > 0
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return False
+        with rt.get_lock("voice_inbox"):
+            return len(_em_vin_inbox_queue()) > 0
 
     def mas_ai_pop_inbox_item():
-        with _mas_ai_inbox_lock:
-            if not _mas_ai_inbox_queue:
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return None
+        with rt.get_lock("voice_inbox"):
+            q = _em_vin_inbox_queue()
+            if not q:
                 return None
-            return _mas_ai_inbox_queue.pop(0)
+            return q.pop(0)
 
     def mas_ai_has_draft_inbox_item():
-        with _mas_ai_inbox_lock:
-            for item in _mas_ai_inbox_queue:
+        rt = _em_vin_get_rt()
+        if rt is None:
+            return False
+        with rt.get_lock("voice_inbox"):
+            for item in _em_vin_inbox_queue():
                 if hasattr(item, "get") and (item.get("draft_only") or not item.get("reply")) and item.get("user_text"):
                     return True
             return False
 
     def mas_ai_pop_draft_inbox_item():
-        with _mas_ai_inbox_lock:
-            for idx, item in enumerate(_mas_ai_inbox_queue):
-                if hasattr(item, "get") and (item.get("draft_only") or not item.get("reply")) and item.get("user_text"):
-                    return _mas_ai_inbox_queue.pop(idx)
+        rt = _em_vin_get_rt()
+        if rt is None:
             return None
+        with rt.get_lock("voice_inbox"):
+            q = _em_vin_inbox_queue()
+            for idx, item in enumerate(q):
+                if hasattr(item, "get") and (item.get("draft_only") or not item.get("reply")) and item.get("user_text"):
+                    return q.pop(idx)
+            return None
+
+    def _em_vin_clear_active_input():
+        rt = _em_vin_get_rt()
+        if rt is not None:
+            rt.pop_handle("active_reply_input", None)
+
+    def _em_vin_get_or_create_input(em_default, em_length, em_allow, em_exclude, em_pixel_width, txt_col):
+        rt = _em_vin_get_rt()
+        is_editable = True
+        try:
+            is_editable = not renpy.in_fixed_rollback()
+        except Exception:
+            is_editable = True
+        w = rt.get_handle("active_reply_input", None) if rt is not None else None
+        if w is None:
+            w = store.EmReplyInput(
+                default=em_default,
+                length=em_length,
+                allow=em_allow,
+                exclude=em_exclude,
+                pixel_width=em_pixel_width,
+                editable=is_editable,
+                style="mas_ai_reply_input",
+                color=txt_col,
+            )
+            if rt is not None:
+                rt.set_handle("active_reply_input", w)
+        else:
+            try:
+                prev_editable = getattr(w, "editable", None)
+                prev_color = getattr(w.style, "color", None) if getattr(w, "style", None) is not None else None
+                w.editable = is_editable
+                if getattr(w, "style", None) is not None:
+                    w.style.color = txt_col
+                if (prev_editable != is_editable or prev_color != txt_col) and callable(getattr(w, "update_text", None)):
+                    w.update_text(getattr(w, "content", u""), is_editable)
+            except Exception:
+                pass
+        return w
 
 init 999 python:
     mas_ai_start_inbox_poller()
@@ -1142,7 +1275,8 @@ transform -1 mas_ai_reply_win_instant:
         easein_cubic 0.16 alpha 0.0 yoffset 36
 
 
-screen mas_ai_voice_input(prompt, use_return_button=False, return_button_prompt=None, return_button_value="nevermind"):
+screen mas_ai_voice_input(prompt, use_return_button=False, return_button_prompt=None, return_button_value="nevermind", em_default=u"", em_length=2000, em_allow=None, em_exclude="{}", em_pixel_width=None):
+    on "hide" action Function(store._em_vin_clear_active_input)
     python:
         _expanded = bool(getattr(store, "_mas_ai_input_expanded", False))
         _raw_quote = getattr(store, "_mas_ai_last_monika_quote", u"") or u""
@@ -1171,9 +1305,9 @@ screen mas_ai_voice_input(prompt, use_return_button=False, return_button_prompt=
         _win_tr = getattr(store, "mas_ai_reply_win_instant" if getattr(store, "_mas_ai_use_instant_win", False) else "mas_ai_reply_win_anim", None)
         _morph_tr = store._mas_ai_make_morph_tr(_box_h, _is_dark, _bg_tex, _th.get("expanded_bg"))
 
-    timer 0.15 repeat True action Function(store.mas_ai_voice_tick)
+    timer 0.15 repeat True action Function(store.mas_ai_voice_tick, _update_screens=False)
     if hasattr(store, "mas_ai_poll_file_drop_queue"):
-        timer 0.35 repeat True action Function(store.mas_ai_poll_file_drop_queue, False)
+        timer 0.35 repeat True action Function(store.mas_ai_poll_file_drop_queue, False, _update_screens=False)
     key "K_ESCAPE" action Function(store.mas_ai_input_action_esc)
 
     vbox at _win_tr:
@@ -1277,19 +1411,11 @@ screen mas_ai_voice_input(prompt, use_return_button=False, return_button_prompt=
                     ysize _vp_h
                     spacing 4
 
-                    viewport id "mas_ai_input_viewport":
-                        xsize 754
-                        ysize _vp_h
-                        child_size (744, None)
-                        yadjustment store._mas_ai_input_yadj
-                        mousewheel True
-                        draggable True
+                    $ _em_input_widget = store._em_vin_get_or_create_input(em_default, em_length, em_allow, em_exclude, em_pixel_width, _txt_col)
+                    $ _em_vp_widget = store.EmAutoScrollViewport(child=_em_input_widget, xsize=754, ysize=_vp_h, child_size=(744, None), yadjustment=store._mas_ai_input_yadj, mousewheel=True, draggable=True)
+                    add _em_vp_widget
 
-                        input id "input":
-                            style "mas_ai_reply_input"
-                            color _txt_col
-
-                    vbar value YScrollValue("mas_ai_input_viewport"):
+                    vbar adjustment store._mas_ai_input_yadj:
                         ysize _vp_h
                         style _vbar_style
 

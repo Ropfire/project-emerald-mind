@@ -1,0 +1,76 @@
+name: "🐛 Bug Report / Сообщить об ошибке"
+description: "Report a bug in Project Emerald Mind (Backend, Dashboard v3, Installer, or MAS Submod) / Сообщить о баге"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Category / Категория"
+      options:
+        - "Chat / LLM"
+        - "Installer / Setup Wizard"
+        - "MAS Submod UI"
+        - "Memory / Diary / Affect"
+        - "Dashboard v3 / Trace UI"
+        - "Voice (BYO-Voice TTS / STT)"
+        - "Telegram / Minecraft Preview"
+        - "Other"
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: "Setup Profile / Профиль установки"
+      options:
+        - "Lite (Single PC, no GPU)"
+        - "Standard (PC + Optional Voice / Telegram)"
+        - "Full (Self-hosted / Docker)"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "OS & MAS Version / ОС и версия MAS"
+      placeholder: "e.g., Windows 11 24H2, 8 GB RAM, MAS 0.12.20, Emerald Mind v2.0.0-demo.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: llm_provider
+    attributes:
+      label: "LLM Provider / Провайдер LLM"
+      options:
+        - "OpenRouter"
+        - "OpenAI-compatible"
+        - "LM Studio (local)"
+        - "Ollama (local)"
+        - "Other / Not configured yet"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: "Doctor / Trace UI Summary (Сводка МониДоктора)"
+      description: "Paste summary.md from Doctor (МониДоктор) or Trace UI, or use the one-click bug report button in EmeraldMindLauncher.exe."
+      placeholder: "### Doctor Diagnostic Summary..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to Reproduce / Шаги воспроизведения"
+      placeholder: |
+        1. Opened AI chat in MAS / Dashboard...
+        2. Sent message / clicked...
+        3. Expected ..., got ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: bundle
+    attributes:
+      label: "Privacy & Diagnostic Bundle / Приватность и логи"
+      options:
+        - label: "I verified that no API keys, tokens, or personal secrets are included in the report / Я проверил(а), что в отчёте нет API-ключей и личных секретов"
+          required: true
+        - label: "I attached a redacted diagnostic .zip bundle from EmeraldMindLauncher.exe or Doctor (optional)"
+          required: false

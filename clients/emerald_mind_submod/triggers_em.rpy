@@ -5,7 +5,8 @@
 label em_trigger_change_clothes(outfit_name=None):
     if outfit_name == "mas_pick_a_clothes" or not outfit_name:
         if renpy.has_label("monika_clothes_select"):
-            call monika_clothes_select
+            if (not hasattr(store, "mas_isUnlockedEVL")) or store.mas_isUnlockedEVL("monika_clothes_select"):
+                call monika_clothes_select
         return
 
     python:
@@ -28,7 +29,8 @@ label em_trigger_change_clothes(outfit_name=None):
 label em_trigger_change_hair(outfit_name=None):
     if outfit_name == "mas_pick_a_clothes" or not outfit_name:
         if renpy.has_label("monika_hair_select"):
-            call monika_hair_select
+            if (not hasattr(store, "mas_isUnlockedEVL")) or store.mas_isUnlockedEVL("monika_hair_select"):
+                call monika_hair_select
         return
 
     python:
@@ -48,17 +50,7 @@ label em_trigger_change_hair(outfit_name=None):
     return
 
 
-label mtrigger_change_clothes(outfit_name=None):
-    call em_trigger_change_clothes(outfit_name=outfit_name)
-    return
-
-
-label mtrigger_change_hair(outfit_name=None):
-    call em_trigger_change_hair(outfit_name=outfit_name)
-    return
-
-
-label mtrigger_change_acs(outfit_name=None):
+label em_trigger_change_acs(outfit_name=None):
     if not outfit_name or outfit_name == "mas_pick_a_clothes":
         return
 
@@ -79,14 +71,21 @@ label mtrigger_change_acs(outfit_name=None):
     return
 
 
-label mtrigger_unwear_acs(outfit_obj=None):
-    if outfit_obj is None:
+label em_trigger_unwear_acs(outfit_obj=None):
+    python:
+        _em_rm_obj = outfit_obj
+        if isinstance(_em_rm_obj, basestring):
+            _em_rm_obj = store.mas_sprites.get_sprite(
+                store.mas_sprites.SP_ACS,
+                _em_rm_obj
+            )
+    if _em_rm_obj is None:
         return
 
     call mas_transition_to_emptydesk
     python:
         renpy.pause(0.8, hard=True)
-        store.monika_chr.remove_acs(outfit_obj)
+        store.monika_chr.remove_acs(_em_rm_obj)
         renpy.pause(1.2, hard=True)
     call mas_transition_from_emptydesk("monika 1eua")
     return

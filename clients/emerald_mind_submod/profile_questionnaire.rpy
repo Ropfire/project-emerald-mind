@@ -17,13 +17,45 @@ init 1010 python:
         _prof_req = None
 
     try:
+        import urllib as _prof_urllib
+    except ImportError:
+        _prof_urllib = None
+
+    try:
         import urllib2 as _prof_u2
     except ImportError:
         _prof_u2 = None
 
+    try:
+        import em_runtime as _prof_rt
+    except ImportError:
+        _prof_rt = None
+
     _em_last_save_sha256 = None
     _em_last_save_sync_ts = 0.0
-    _em_save_sync_lock = _prof_th.Lock()
+
+    def _em_prof_get_sync_lock():
+        global _prof_rt
+        if _prof_rt is None:
+            try:
+                import em_runtime as _prof_rt
+            except ImportError:
+                return None
+        return _prof_rt.get_lock("prof_save_sync")
+
+    def _em_prof_to_u(raw_val):
+        if raw_val is None:
+            return u""
+        return raw_val if isinstance(raw_val, unicode) else unicode(str(raw_val), "utf-8", "ignore")
+
+    def _em_prof_http_nonblocking(method, path, payload=None, timeout=4.0):
+        fn = getattr(store, "mas_ai_call_with_thinking", None)
+        if callable(fn):
+            try:
+                return fn(lambda: _em_prof_http(method, path, payload=payload, timeout=timeout))
+            except Exception:
+                pass
+        return _em_prof_http(method, path, payload=payload, timeout=timeout)
 
     def _em_prof_is_mapping(val):
         return val is not None and hasattr(val, "get") and hasattr(val, "items")
@@ -467,7 +499,10 @@ init 1010 python:
         def _worker():
             global _em_last_save_sha256
             try:
-                with _em_save_sync_lock:
+                _lk = _em_prof_get_sync_lock()
+                if _lk is not None:
+                    _lk.acquire()
+                try:
                     sha = snapshot.get("snapshot_sha256")
                     if not force and sha and sha == _em_last_save_sha256:
                         return
@@ -491,6 +526,9 @@ init 1010 python:
                         )
                     else:
                         _em_prof_log("sync_save unexpected response: %r" % (res,))
+                finally:
+                    if _lk is not None:
+                        _lk.release()
             except Exception as exc:
                 _em_prof_log("sync_save worker failed: %r" % (exc,))
 
@@ -504,11 +542,7 @@ init 1010 python:
         txt = raw_val if isinstance(raw_val, unicode) else unicode(str(raw_val), "utf-8", "ignore")
         return txt.replace(u"[", u"[[").replace(u"{", u"{{").replace(u"%", u"%%")
 
-    @store.mas_submod_utils.functionplugin("ch30_preloop", priority=-30)
-    def _em_on_save_sync_preloop():
-        mas_em_sync_deep_save_async(force=True)
-
-init 1011 python:
+init 5 python:
     addEvent(
         Event(
             persistent.event_database,
@@ -520,10 +554,8 @@ init 1011 python:
         ),
         restartBlacklist=True,
     )
-    _ev_prof = mas_getEV("monika_ai_profile_questionnaire")
-    if _ev_prof is not None:
-        _ev_prof.unlocked = True
-        _ev_prof.pool = True
+
+init 1011 python:
 
     def _em_prof_clean_options(raw_opts):
         cleaned = []
@@ -623,7 +655,7 @@ screen em_profile_choice_screen(title_text, options_list, is_multi=False, select
 
         vbox:
             spacing 10
-            text _em_prof_escape_say(title_text) size 20 color "#FFE6F2" xalign 0.5 text_align 0.5 substitute False
+            text _em_prof_to_u(title_text) size 20 color "#FFE6F2" xalign 0.5 text_align 0.5 substitute False
             if is_multi:
                 text em_t(u"prof.multi_hint", u"Можно выбрать несколько вариантов (отметь нужные и нажми «Сохранить выбор»)") size 14 color "#C8B6C4" xalign 0.5 substitute False
 
@@ -653,7 +685,7 @@ screen em_profile_choice_screen(title_text, options_list, is_multi=False, select
                                         add "gui/button/check_selected_foreground.png" yalign 0.5
                                     else:
                                         add "gui/button/check_foreground.png" yalign 0.5
-                                    text _em_prof_escape_say(opt_txt) size 19 color ("#FFFFFF" if (opt_txt in _sel) else "#E6D5E0") yalign 0.5 xmaximum 620 substitute False
+                                    text _em_prof_to_u(opt_txt) size 19 color ("#FFFFFF" if (opt_txt in _sel) else "#E6D5E0") yalign 0.5 xmaximum 620 substitute False
                         else:
                             button:
                                 xfill True
@@ -661,7 +693,7 @@ screen em_profile_choice_screen(title_text, options_list, is_multi=False, select
                                 hover_background Solid("#FFFFFF18")
                                 padding (8, 5)
                                 action Return(("SINGLE", opt_txt))
-                                text _em_prof_escape_say(opt_txt) size 19 color "#E6D5E0" xmaximum 660 substitute False
+                                text _em_prof_to_u(opt_txt) size 19 color "#E6D5E0" xmaximum 660 substitute False
 
             vbox:
                 spacing 6
@@ -724,12 +756,18 @@ label monika_ai_profile_questionnaire:
         _q_safe = u""
         _fq = u""
         _sec_menu = []
+        if hasattr(store, "mas_ai_set_dialogue_active"):
+            store.mas_ai_set_dialogue_active(True, source="profile_questionnaire")
         mas_em_sync_deep_save_async(force=True)
-        prof_data = _em_prof_http("GET", "/api/profile?lang=ru", timeout=4.0)
+        _prof_lang_raw = str(em_get_language() or "ru")
+        _prof_lang = _prof_urllib.quote(_prof_lang_raw, safe="") if _prof_urllib is not None else _prof_lang_raw
+        prof_data = _em_prof_http_nonblocking("GET", "/api/profile?lang=" + _prof_lang, timeout=4.0)
 
     if not prof_data or not prof_data.get("sections"):
         $ renpy.show("monika 1ekc")
         $ renpy.say(m, em_t(u"prof.server_offline", u"Похоже, наш сервер памяти сейчас не отвечает... Попробуем открыть анкету чуть позже, ладно?"))
+        if hasattr(store, "mas_ai_set_dialogue_active"):
+            $ store.mas_ai_set_dialogue_active(False)
         return
 
     $ sec_list = prof_data.get("sections") or []
@@ -740,6 +778,8 @@ label monika_ai_profile_questionnaire:
     if sec_idx is None or sec_idx < 0:
         $ renpy.show("monika 1eua")
         $ renpy.say(m, em_t(u"prof.cancelled", u"Хорошо, вернёмся к этому в любой момент!"))
+        if hasattr(store, "mas_ai_set_dialogue_active"):
+            $ store.mas_ai_set_dialogue_active(False)
         return
 
     while sec_idx < len(sec_list):
@@ -803,7 +843,7 @@ label monika_ai_profile_questionnaire:
                         $ _custom_txt = _em_prof_text_input(em_t(u"prof.input_add", u"Добавь свой вариант:"), length=400)
                         if _custom_txt:
                             if len(_custom_txt) > 32:
-                                $ _sum_res = _em_prof_http("POST", "/api/profile/summarize-option", payload={"slot_key": cur_slot.get("slot_key") or "", "question": cur_slot.get("question") or "", "raw_text": _custom_txt}, timeout=6.0)
+                                $ _sum_res = _em_prof_http_nonblocking("POST", "/api/profile/summarize-option", payload={"slot_key": cur_slot.get("slot_key") or "", "question": cur_slot.get("question") or "", "raw_text": _custom_txt}, timeout=6.0)
                                 if hasattr(_sum_res, "get") and _sum_res.get("short_label"):
                                     $ _custom_txt = unicode(_sum_res.get("short_label"))
                             if _custom_txt not in _clean_opts:
@@ -822,7 +862,7 @@ label monika_ai_profile_questionnaire:
 
                     if cur_slot.get("allow_deep_followup") and len(ans_val) >= 40:
                         $ fu_hist = []
-                        $ fu_res = _em_prof_http("POST", "/api/profile/followup", payload={"section_id": cur_sec["section_id"], "slot_key": cur_slot["slot_key"], "answer": ans_val, "followup_history": fu_hist, "lang": str(em_get_language())}, timeout=6.0)
+                        $ fu_res = _em_prof_http_nonblocking("POST", "/api/profile/followup", payload={"section_id": cur_sec["section_id"], "slot_key": cur_slot["slot_key"], "answer": ans_val, "followup_history": fu_hist, "lang": str(em_get_language())}, timeout=6.0)
                         while fu_res and not fu_res.get("done") and fu_res.get("question"):
                             $ _fq = fu_res.get("question")
                             $ renpy.say(m, _em_prof_escape_say(_fq))
@@ -836,14 +876,15 @@ label monika_ai_profile_questionnaire:
                                     $ fu_res = {"done": True}
                                 else:
                                     $ fu_hist.append({"q": _fq, "a": fu_ans})
-                                    $ fu_res = _em_prof_http("POST", "/api/profile/followup", payload={"section_id": cur_sec["section_id"], "slot_key": cur_slot["slot_key"], "answer": fu_ans, "followup_history": fu_hist, "lang": str(em_get_language())}, timeout=6.0)
+                                    $ fu_res = _em_prof_http_nonblocking("POST", "/api/profile/followup", payload={"section_id": cur_sec["section_id"], "slot_key": cur_slot["slot_key"], "answer": fu_ans, "followup_history": fu_hist, "lang": str(em_get_language())}, timeout=6.0)
                             else:
                                 $ fu_res = {"done": True}
 
             $ sl_idx += 1
 
         if sec_answers:
-            $ _save_res = _em_prof_http("POST", "/api/profile/section/" + cur_sec["section_id"], payload={"answers": sec_answers, "source": "questionnaire"}, timeout=5.0)
+            $ _sec_id_q = _prof_urllib.quote(str(cur_sec["section_id"]), safe="") if _prof_urllib is not None else str(cur_sec["section_id"])
+            $ _save_res = _em_prof_http_nonblocking("POST", "/api/profile/section/" + _sec_id_q, payload={"answers": sec_answers, "source": "questionnaire"}, timeout=5.0)
             if _save_res and _save_res.get("reaction"):
                 $ renpy.say(m, _em_prof_escape_say(_save_res.get("reaction")))
 
@@ -857,8 +898,12 @@ label monika_ai_profile_questionnaire:
             if _next_sec_choice == "no":
                 $ renpy.show("monika 1eua")
                 $ renpy.say(m, em_t(u"prof.next_sec_bye", u"Спасибо за тёплый разговор! Остальное обсудим, когда захочешь."))
+                if hasattr(store, "mas_ai_set_dialogue_active"):
+                    $ store.mas_ai_set_dialogue_active(False)
                 return
 
     $ renpy.show("monika 1ekbfa")
     $ renpy.say(m, em_t(u"prof.all_done", u"Спасибо, что рассказал о себе столько важного. Я всё бережно сохранила!"))
+    if hasattr(store, "mas_ai_set_dialogue_active"):
+        $ store.mas_ai_set_dialogue_active(False)
     return

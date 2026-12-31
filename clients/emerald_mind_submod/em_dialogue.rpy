@@ -6,10 +6,21 @@ init -4 python:
     import json
     import os
     import re
-    import threading
     import time
 
-    _em_action_log_lock = threading.Lock()
+    try:
+        import em_runtime as _em_dlg_rt
+    except ImportError:
+        _em_dlg_rt = None
+
+    def _em_dlg_get_rt():
+        global _em_dlg_rt
+        if _em_dlg_rt is None:
+            try:
+                import em_runtime as _em_dlg_rt
+            except ImportError:
+                return None
+        return _em_dlg_rt
 
     def mas_ai_log_action(action, details=None, status="ok"):
         record = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "category": "client", "action": action, "status": status, "details": details if hasattr(details, "get") else {}}
@@ -24,7 +35,12 @@ init -4 python:
                 log_dir = os.path.join(basedir, "log")
                 if not os.path.isdir(log_dir):
                     os.makedirs(log_dir)
-                with _em_action_log_lock:
+                rt = _em_dlg_get_rt()
+                if rt is not None:
+                    with rt.get_lock("action_log"):
+                        with open(os.path.join(log_dir, "monika_client_actions.log"), "ab") as fh:
+                            fh.write(raw_line + "\n")
+                else:
                     with open(os.path.join(log_dir, "monika_client_actions.log"), "ab") as fh:
                         fh.write(raw_line + "\n")
         except Exception:
@@ -108,6 +124,24 @@ init -4 python:
         return chunks or [u_txt]
 
     def mas_ai_flatten_dialogue_boxes(segments, fallback_text=None, fallback_exp="1eua"):
+        if _em_lib is not None and hasattr(_em_lib, "em_split_and_prepare_boxes"):
+            boxes = _em_lib.em_split_and_prepare_boxes(
+                segments,
+                fallback_text=fallback_text,
+                fallback_exp=fallback_exp,
+                max_len=180,
+            )
+            if boxes:
+                try:
+                    store.mas_submod_utils.submod_log.info(
+                        "AI flatten ok: {} boxes -> {}".format(
+                            len(boxes),
+                            [(em_to_unicode(b.get("expression")).encode("ascii", "ignore"), bool(b.get("keep_expression"))) for b in boxes],
+                        )
+                    )
+                except Exception:
+                    pass
+            return boxes
         boxes = []
         if segments and hasattr(segments, "__iter__") and not isinstance(segments, basestring):
             for seg in segments:
@@ -119,26 +153,24 @@ init -4 python:
                 tts_silent = bool(seg.get("tts_silent", False))
                 txt = seg.get("text", u"")
                 if txt:
-                    for idx, ch in enumerate(mas_ai_split_message_chunks(mas_ai_prepare_for_renpy(txt), max_len=180)):
-                        if ch:
+                    for idx, ch in enumerate(mas_ai_split_message_chunks(txt, max_len=180)):
+                        safe_ch = mas_ai_prepare_for_renpy(ch)
+                        if safe_ch:
                             boxes.append({
                                 "expression": exp,
-                                "text": ch,
+                                "text": safe_ch,
                                 "keep_expression": keep_exp if idx == 0 else True,
                                 "audio_id": audio_id if idx == 0 else None,
                                 "audio_url": audio_url if idx == 0 else None,
                                 "tts_silent": tts_silent,
                             })
             if boxes:
-                try:
-                    store.mas_submod_utils.submod_log.info("AI flatten ok: {} boxes -> {}".format(len(boxes), [(str(b["expression"]), b["keep_expression"]) for b in boxes]))
-                except Exception:
-                    pass
                 return boxes
         if fallback_text:
-            for idx, ch in enumerate(mas_ai_split_message_chunks(mas_ai_prepare_for_renpy(fallback_text), max_len=180)):
-                if ch:
-                    boxes.append({"expression": fallback_exp, "text": ch, "keep_expression": idx > 0, "audio_id": None, "audio_url": None, "tts_silent": False})
+            for idx, ch in enumerate(mas_ai_split_message_chunks(fallback_text, max_len=180)):
+                safe_ch = mas_ai_prepare_for_renpy(ch)
+                if safe_ch:
+                    boxes.append({"expression": fallback_exp, "text": safe_ch, "keep_expression": idx > 0, "audio_id": None, "audio_url": None, "tts_silent": False})
         return boxes
 
     def _em_style_rp_actions(text):
@@ -155,10 +187,67 @@ init -4 python:
         except Exception:
             return text
 
-    def _em_synthesize_voice_worker(text, emotion, seq_id, slot, audio_id=None, force=False, audio_url=None):
-        store._em_voice_busy = True
+    def mas_ai_drain_main_queue():
+        """Main-thread pump: drains queued audio, store, persistent and UI commands. Always returns None."""
+        rt = _em_dlg_get_rt()
+        if rt is None:
+            return None
+        items = rt.drain_main(max_items=64)
+        if not items:
+            return None
+        need_restart = False
+        for kind, payload in items:
+            try:
+                if kind == "play_voice" and hasattr(payload, "get"):
+                    seq_id = int(payload.get("seq_id") or 0)
+                    force = bool(payload.get("force", False))
+                    if seq_id == mas_ai_voice_seq and (force or bool(getattr(persistent, "_em_voice_enabled", False))):
+                        play_path = payload.get("play_path")
+                        abs_path = payload.get("abs_path")
+                        last_spoken = getattr(store, "_mas_ai_last_spoken", None)
+                        if hasattr(last_spoken, "get"):
+                            last_spoken["local_play_path"] = play_path
+                            last_spoken["local_abs_path"] = abs_path
+                        if play_path:
+                            renpy.music.play(play_path, channel="sound", loop=False)
+                elif kind == "notif_sound" and hasattr(payload, "get"):
+                    spath = payload.get("path")
+                    vol = float(payload.get("volume", 0.8))
+                    if spath:
+                        renpy.sound.set_volume(vol, channel="sound")
+                        renpy.sound.play(spath, channel="sound", loop=False)
+                elif kind == "voice_status" and hasattr(payload, "get"):
+                    if "recording" in payload:
+                        store._mas_ai_voice_recording = bool(payload.get("recording"))
+                    if "status" in payload:
+                        store._mas_ai_voice_status = em_to_unicode(payload.get("status"))
+                    need_restart = True
+                elif kind == "set_store" and hasattr(payload, "get"):
+                    for sk, sv in payload.items():
+                        setattr(store, str(sk), sv)
+                    need_restart = True
+                elif kind == "set_persistent" and hasattr(payload, "get"):
+                    for pk, pv in payload.items():
+                        setattr(persistent, str(pk), pv)
+                elif kind == "notify" and hasattr(payload, "get"):
+                    msg = em_to_unicode(payload.get("text"))
+                    if msg:
+                        renpy.notify(mas_ai_prepare_for_renpy(msg))
+                elif kind == "restart_interaction":
+                    need_restart = True
+            except Exception:
+                pass
+        if need_restart:
+            try:
+                renpy.restart_interaction()
+            except Exception:
+                pass
+        return None
+
+    def _em_synthesize_voice_worker(text, emotion, seq_id, slot, audio_id=None, force=False, audio_url=None, voice_enabled_snap=True):
+        """Background TTS worker: never touches store/persistent or renpy.music directly."""
+        rt = _em_dlg_get_rt()
         try:
-            base_url = em_backend_url()
             clean_text = em_to_unicode(text).strip()
             if not clean_text and not audio_id and not audio_url:
                 return False
@@ -175,7 +264,7 @@ init -4 python:
                 code, data = em_http_request("POST", "/api/voice/synthesize", {"text": clean_text, "emotion": emotion or "smile", "force": bool(force)}, timeout=65.0, raw_bytes=True)
                 if code == 200 and data:
                     audio_bytes = data
-            if seq_id != mas_ai_voice_seq or ((not force) and (not getattr(persistent, "_em_voice_enabled", False))):
+            if (not force) and (not voice_enabled_snap):
                 return False
             if not audio_bytes or len(audio_bytes) < 12 or audio_bytes[:4] != b"RIFF" or audio_bytes[8:12] != b"WAVE":
                 return False
@@ -186,43 +275,48 @@ init -4 python:
             if not abs_path:
                 return False
             play_path = (mas_ai_submod_rel_dir().rstrip("/") + "/tts_cache/" + fname) if getattr(renpy.config, "gamedir", None) else abs_path.replace("\\", "/")
-            if seq_id != mas_ai_voice_seq:
-                return False
-            last_spoken = getattr(store, "_mas_ai_last_spoken", None)
-            if hasattr(last_spoken, "get"):
-                last_spoken["local_play_path"] = play_path
-                last_spoken["local_abs_path"] = abs_path
-            renpy.music.play(play_path, channel="sound", loop=False)
+            if rt is not None:
+                rt.enqueue_main("play_voice", {
+                    "seq_id": int(seq_id),
+                    "play_path": play_path,
+                    "abs_path": abs_path,
+                    "force": bool(force),
+                }, priority=10)
             return True
         except Exception:
             return False
         finally:
-            store._em_voice_busy = False
-            try:
-                renpy.restart_interaction()
-            except Exception:
-                pass
+            if rt is not None:
+                rt.enqueue_main("set_store", {"_em_voice_busy": False})
 
     def mas_ai_try_play_voice(text, emotion="smile", audio_id=None, force=False, audio_url=None):
         global mas_ai_voice_seq, mas_ai_voice_slot
-        if (not force) and (not getattr(persistent, "_em_voice_enabled", False)):
+        voice_on = bool(getattr(persistent, "_em_voice_enabled", False))
+        if (not force) and (not voice_on):
             return False
         if not text and not audio_id and not audio_url:
             return False
         try:
             mas_ai_voice_seq += 1
             mas_ai_voice_slot = (mas_ai_voice_slot + 1) % 20
-            MasAiWorkerThread(_em_synthesize_voice_worker, args=(text or u"", emotion or "smile", mas_ai_voice_seq, mas_ai_voice_slot, audio_id, bool(force), audio_url)).start()
+            store._em_voice_busy = True
+            MasAiWorkerThread(
+                _em_synthesize_voice_worker,
+                args=(text or u"", emotion or "smile", mas_ai_voice_seq, mas_ai_voice_slot, audio_id, bool(force), audio_url, voice_on),
+            ).start()
             return True
         except Exception:
+            store._em_voice_busy = False
             return False
 
     def mas_ai_speak_boxes(boxes):
         last_exp = None
         store._mas_ai_speaking_boxes_active = True
         store._mas_ai_interrupt_speech = False
+        monika_z = getattr(store, "MAS_MONIKA_Z", 10)
         try:
             for box in (boxes or []):
+                mas_ai_drain_main_queue()
                 if getattr(store, "_mas_ai_interrupt_speech", False):
                     break
                 if hasattr(box, "get"):
@@ -236,15 +330,20 @@ init -4 python:
                 if not txt:
                     continue
                 if exp and ((not keep_exp) and exp != last_exp or last_exp is None):
-                    exp_str = str(exp)
+                    exp_str = em_to_unicode(exp).encode("ascii", "ignore").strip() or "1eua"
+                    target_img = "monika " + exp_str
                     try:
-                        renpy.show("monika " + exp_str)
-                        last_exp = exp
-                        store.mas_submod_utils.submod_log.info("AI box sprite shown: monika {} (keep={})".format(exp_str, keep_exp))
+                        if not renpy.has_image(target_img):
+                            store.mas_submod_utils.submod_log.warning("AI box sprite missing: {} -> fallback 1eua".format(target_img))
+                            exp_str = "1eua"
+                            target_img = "monika 1eua"
+                        renpy.show(target_img, zorder=monika_z)
+                        last_exp = exp_str
+                        store.mas_submod_utils.submod_log.info("AI box sprite shown: {} (keep={})".format(target_img, keep_exp))
                     except Exception as show_err:
                         try:
-                            store.mas_submod_utils.submod_log.warning("AI box sprite failed: monika {} -> {}".format(exp_str, show_err))
-                            renpy.show("monika 1eua")
+                            store.mas_submod_utils.submod_log.warning("AI box sprite failed: {} -> {}".format(target_img, show_err))
+                            renpy.show("monika 1eua", zorder=monika_z)
                             last_exp = "1eua"
                         except Exception:
                             pass
@@ -265,20 +364,13 @@ init -4 python:
                     pass
                 if not tts_silent:
                     mas_ai_try_play_voice(spoken_clean, emotion=exp, audio_id=audio_id, audio_url=audio_url)
+                mas_ai_drain_main_queue()
                 renpy.say(m, _em_escape_percent(_em_style_rp_actions(txt)))
+                mas_ai_drain_main_queue()
                 if getattr(store, "_mas_ai_interrupt_speech", False):
                     break
         finally:
             store._mas_ai_speaking_boxes_active = False
-
-    def em_speak_streamed_turn(chat_res):
-        with store._em_stream_lock:
-            queued = list(getattr(store, "_em_stream_box_queue", []) or [])
-            store._em_stream_box_queue = []
-        segs = (chat_res.get("segments") if hasattr(chat_res, "get") else None) or queued
-        boxes = mas_ai_flatten_dialogue_boxes(segs, fallback_text=(chat_res.get("response", u"") if hasattr(chat_res, "get") else u""), fallback_exp=(chat_res.get("expression", "1eua") if hasattr(chat_res, "get") else "1eua"))
-        mas_ai_speak_boxes(boxes)
-        return boxes
 
     def mas_ai_speak_segments(segments, fallback_text=None, fallback_exp="1eua"):
         mas_ai_speak_boxes(mas_ai_flatten_dialogue_boxes(segments, fallback_text=fallback_text, fallback_exp=fallback_exp))
@@ -294,14 +386,13 @@ init -4 python:
 
     def _mas_ai_quick_voice_cb():
         """Force-play TTS for active dialogue line (works in Silent Mode)."""
-        active_text = _em_strip_renpy_tags(getattr(store, "_mas_ai_active_say_text", u""))
-        if not active_text:
-            try:
-                hist = getattr(store, "_history_list", None)
-                if hist:
-                    active_text = _em_strip_renpy_tags(getattr(hist[-1], "what", u""))
-            except Exception:
-                pass
+        active_text = u""
+        try:
+            hist = getattr(store, "_history_list", None)
+            if hist:
+                active_text = _em_strip_renpy_tags(getattr(hist[-1], "what", u""))
+        except Exception:
+            pass
         if not active_text:
             return False
         last_spoken = getattr(store, "_mas_ai_last_spoken", None)
@@ -335,15 +426,12 @@ init -4 python:
         return nxt
 
     def _em_notify_silent_mode_worker(silent_enabled):
-        store._em_voice_busy = True
+        rt = _em_dlg_get_rt()
         try:
             em_http_request("POST", "/api/voice/silent", {"enabled": bool(silent_enabled)}, timeout=5.0)
         finally:
-            store._em_voice_busy = False
-            try:
-                renpy.restart_interaction()
-            except Exception:
-                pass
+            if rt is not None:
+                rt.enqueue_main("set_store", {"_em_voice_busy": False})
 
     def mas_ai_toggle_silent_mode():
         global mas_ai_voice_seq

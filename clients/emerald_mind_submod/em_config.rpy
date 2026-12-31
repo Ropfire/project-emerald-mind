@@ -2,7 +2,7 @@
 # Project Emerald Mind - Submod Config, Persistent Migration & Feature Compat-Shim
 # Strictly Python 2.7.10 / Ren'Py 6.99 compatible (UTF-8 without BOM).
 
-init -990 python:
+python early:
     import os as _em_boot_os
     import sys as _em_boot_sys
 
@@ -19,6 +19,9 @@ init -990 python:
 
     _em_ensure_python_packages()
 
+init -990 python:
+    _em_ensure_python_packages()
+
     store.mas_submod_utils.Submod(
         author="Project Emerald Mind Contributors",
         name="EmeraldMind",
@@ -28,15 +31,11 @@ init -990 python:
         settings_pane="em_setting_pane"
     )
 
-init -989 python:
-    if store.mas_submod_utils.isSubmodInstalled("Submod Updater Plugin"):
-        store.sup_utils.SubmodUpdater(
-            submod="EmeraldMind",
-            user_name="Ropfire",
-            repository_name="project-emerald-mind",
-            update_dir="",
-            attachment_id=0
-        )
+# Note: Submod Updater Plugin (SUP) registration is intentionally disabled for Early Access.
+# GitHub Releases ship the full Windows Lite offline installer + backend archive (~40 MB),
+# not a standalone Ren'Py submod zip — registering attachment_id=0 would cause SUP to extract
+# the Windows bundle into game/Submods/. Install updates via EmeraldMindLauncher.exe or
+# https://github.com/Ropfire/project-emerald-mind/releases instead.
 
 init -6 python:
     import json
@@ -61,6 +60,20 @@ init -6 python:
         import em_client_lib as _em_lib
     except ImportError:
         _em_lib = None
+
+    try:
+        import em_runtime as _em_cfg_rt
+    except ImportError:
+        _em_cfg_rt = None
+
+    def _em_cfg_get_rt():
+        global _em_cfg_rt
+        if _em_cfg_rt is None:
+            try:
+                import em_runtime as _em_cfg_rt
+            except ImportError:
+                return None
+        return _em_cfg_rt
 
     _EM_PERSISTENT_DEFAULTS = (
         ("backend_url", "http://127.0.0.1:23333"), ("api_token", None), ("proactive_enabled", True),
@@ -141,14 +154,6 @@ init -6 python:
             legacy_dict = getattr(persistent, legacy_prefix + "setting_dict", None)
             if hasattr(legacy_dict, "get") and legacy_dict.get("toaster_enable") is not None:
                 em_set_persistent("proactive_enabled", bool(legacy_dict.get("toaster_enable")))
-            for attr_name in dir(persistent):
-                if attr_name.startswith(legacy_prefix):
-                    try:
-                        val = getattr(persistent, attr_name, None)
-                        if val is not None and not hasattr(persistent, "_em_legacy_" + attr_name):
-                            setattr(persistent, "_em_legacy_" + attr_name, val)
-                    except Exception:
-                        pass
             if getattr(persistent, "_em_proactive_interval_min", 600) < 300:
                 em_set_persistent("proactive_interval_min", 600)
             if getattr(persistent, "_em_proactive_interval_max", 1800) < 900:
@@ -181,6 +186,13 @@ init -6 python:
         if not sdir:
             return {}
         pfile = os.path.join(sdir, "submod_prefs.json")
+        rt = _em_cfg_get_rt()
+        if rt is not None:
+            try:
+                data = rt.load_json_cached(pfile)
+                return data if hasattr(data, "get") else {}
+            except Exception:
+                return {}
         if not os.path.isfile(pfile):
             return {}
         try:
@@ -241,9 +253,9 @@ init -6 python:
             or pref_url
             or getattr(persistent, "_em_backend_url", None)
             or getattr(persistent, "_mas_ai_backend_url", None)
-            or "http://127.0.0.1:23333"
+            or u"http://127.0.0.1:23333"
         )
-        return str(url).strip().rstrip("/")
+        return em_to_unicode(url).strip().rstrip(u"/")
 
     def mas_ai_backend_base_url():
         return em_backend_url()
@@ -458,13 +470,14 @@ init -6 python:
             return False
         try:
             import ctypes
+            rt = _em_cfg_get_rt()
+            if rt is None:
+                return False
+            winapi = rt.get_winapi()
+            k32, u32 = winapi.kernel32, winapi.user32
+            if k32 is None or u32 is None:
+                return False
             data = (u_txt + u"\x00").encode("utf-16-le")
-            k32, u32 = ctypes.windll.kernel32, ctypes.windll.user32
-            k32.GlobalAlloc.argtypes, k32.GlobalAlloc.restype = [ctypes.c_uint, ctypes.c_size_t], ctypes.c_void_p
-            k32.GlobalLock.argtypes, k32.GlobalLock.restype = [ctypes.c_void_p], ctypes.c_void_p
-            k32.GlobalUnlock.argtypes, k32.GlobalFree.argtypes = [ctypes.c_void_p], [ctypes.c_void_p]
-            u32.OpenClipboard.argtypes = [ctypes.c_void_p]
-            u32.SetClipboardData.argtypes, u32.SetClipboardData.restype = [ctypes.c_uint, ctypes.c_void_p], ctypes.c_void_p
             if not u32.OpenClipboard(0):
                 return False
             try:
@@ -501,31 +514,30 @@ init -6 python:
             em_set_persistent("failed_draft", u"")
 
 init 999 python:
-    def _em_ensure_default_language():
-        if not getattr(persistent, "_em_first_lang_init", False):
-            try:
-                if getattr(renpy.game.preferences, "language", None) is None and "russian" in renpy.known_languages():
-                    renpy.change_language("russian")
-                persistent._em_first_lang_init = True
-            except Exception:
-                pass
-
-    if _em_ensure_default_language not in config.start_callbacks:
-        config.start_callbacks.append(_em_ensure_default_language)
-    if _em_ensure_default_language not in config.after_load_callbacks:
-        config.after_load_callbacks.append(_em_ensure_default_language)
-
     def _em_hotkey_open_chat():
-        if renpy.get_screen("hkb_overlay") and not getattr(store, "_mas_ai_chat_active", False):
-            try:
+        try:
+            hk_allow = getattr(store, "mas_HKAllowHotkey", None)
+            if callable(hk_allow) and not hk_allow():
+                return
+            if getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
+                return
+            dlg_fn = getattr(store, "mas_ai_is_dialogue_active", None)
+            if callable(dlg_fn) and dlg_fn():
+                return
+            if renpy.get_screen("hkb_overlay") and not getattr(store, "_mas_ai_chat_active", False):
                 if not mas_inEVL("monika_ai_spaceroom_chat"):
                     MASEventList.push("monika_ai_spaceroom_chat")
-            except Exception:
-                pass
+        except Exception:
+            pass
 
     def _em_hotkey_quick_hide():
         try:
-            if getattr(store, "_mas_ai_voice_playing", False):
+            if getattr(store, "_mas_ai_speaking_boxes_active", False):
+                store._mas_ai_interrupt_speech = True
+            stop_fn = getattr(store, "mas_ai_stop_tts", None)
+            if callable(stop_fn):
+                stop_fn()
+            else:
                 renpy.music.stop(channel="sound")
         except Exception:
             pass

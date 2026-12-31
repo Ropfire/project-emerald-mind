@@ -32,22 +32,88 @@ init 12 python:
     except ImportError:
         _mas_ntf_urllib2 = None
 
-    # Register "AI Chat" in native MAS Alerts filter dict once
     try:
-        _filters = getattr(persistent, "_mas_windowreacts_notif_filters", None)
-        if hasattr(_filters, "get") and "AI Chat" not in _filters:
-            _filters["AI Chat"] = True
-    except Exception:
-        pass
+        import em_runtime as _mas_ntf_rt
+    except ImportError:
+        _mas_ntf_rt = None
+
+    def _mas_ntf_get_rt():
+        global _mas_ntf_rt
+        if _mas_ntf_rt is None:
+            try:
+                import em_runtime as _mas_ntf_rt
+            except ImportError:
+                return None
+        return _mas_ntf_rt
 
     store._mas_ai_unread_queue = []
     store._mas_ai_unread_delivery_queued = False
     store._mas_ai_notif_dnd_active = False
     store._mas_ai_notif_dnd_reasons = []
     store._mas_ai_notif_afk = False
-    _mas_ai_notif_seen_ids = set()
-    _mas_ai_notif_queue_lock = _mas_ntf_threading.Lock()
     _mas_ai_notif_poller_started = False
+    _MAS_AI_SEEN_IDS_MAX = 500
+
+    def _mas_ntf_seen_list():
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return []
+        lst = rt.get_handle("notif_seen_ids", None)
+        if lst is None:
+            lst = []
+            rt.set_handle("notif_seen_ids", lst)
+        return lst
+
+    def _mas_ntf_mark_seen(aid):
+        if not aid:
+            return
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return
+        with rt.get_lock("notif_queue"):
+            lst = _mas_ntf_seen_list()
+            if aid not in lst:
+                lst.append(aid)
+                if len(lst) > _MAS_AI_SEEN_IDS_MAX:
+                    del lst[:-_MAS_AI_SEEN_IDS_MAX]
+
+    def _mas_ntf_is_seen(aid):
+        if not aid:
+            return True
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return False
+        with rt.get_lock("notif_queue"):
+            return aid in _mas_ntf_seen_list()
+
+    def _mas_ntf_staging_queue():
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return []
+        q = rt.get_handle("notif_staging_queue", None)
+        if q is None:
+            q = []
+            rt.set_handle("notif_staging_queue", q)
+        return q
+
+    def _mas_ntf_drain_staging_main():
+        """Move worker-polled notifications into store._mas_ai_unread_queue strictly on main thread."""
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return False
+        pulled = []
+        with rt.get_lock("notif_queue"):
+            st = _mas_ntf_staging_queue()
+            if st:
+                pulled = list(st)
+                del st[:]
+        if not pulled:
+            return False
+        for item in pulled:
+            store._mas_ai_unread_queue.append(item)
+        _mas_ai_compact_local_queue_locked()
+        _mas_ai_delay_native_randchat(60)
+        return True
 
     def _mas_ai_find_own_hwnd():
         if not getattr(renpy, "windows", False):
@@ -55,27 +121,30 @@ init 12 python:
         try:
             import ctypes
             from ctypes import wintypes
-            user32 = ctypes.windll.user32
+            rt = _mas_ntf_get_rt()
+            winapi = rt.get_winapi() if rt is not None else None
+            user32 = winapi.user32 if winapi is not None else None
+            if user32 is None:
+                return None
             own_pid = _mas_ntf_os.getpid()
 
-            # Fast check: foreground or active window belonging to our PID
             fg = user32.GetForegroundWindow()
             if fg:
                 pid = wintypes.DWORD(0)
-                user32.GetWindowThreadProcessId(fg, ctypes.byref(pid))
+                user32.GetWindowThreadProcessId(ctypes.c_void_p(fg), ctypes.byref(pid))
                 if int(pid.value) == int(own_pid):
                     return int(fg)
 
             found = []
-            WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
+            WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_long)
 
             def _cb(hwnd, _lp):
                 pid = wintypes.DWORD(0)
                 user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
                 if int(pid.value) == int(own_pid) and user32.IsWindowVisible(hwnd):
                     found.append(int(hwnd))
-                    return False
-                return True
+                    return 0
+                return 1
 
             cb_ref = WNDENUMPROC(_cb)
             user32.EnumWindows(cb_ref, 0)
@@ -84,21 +153,21 @@ init 12 python:
             return None
 
     def mas_ai_is_window_focused():
-        """
-        Reliable window focus check via WinAPI GetForegroundWindow + GetWindowThreadProcessId == os.getpid(),
-        with fallback to renpy.display.interface.keyboard_focused. Never uses mas_isFocused().
-        """
+        """Reliable window focus check via isolated em_runtime.WinApiBridge."""
         if getattr(renpy, "windows", False):
             try:
                 import ctypes
                 from ctypes import wintypes
-                user32 = ctypes.windll.user32
-                hwnd = user32.GetForegroundWindow()
-                if not hwnd:
-                    return False
-                pid = wintypes.DWORD(0)
-                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-                return int(pid.value) == int(_mas_ntf_os.getpid())
+                rt = _mas_ntf_get_rt()
+                winapi = rt.get_winapi() if rt is not None else None
+                user32 = winapi.user32 if winapi is not None else None
+                if user32 is not None:
+                    hwnd = user32.GetForegroundWindow()
+                    if not hwnd:
+                        return False
+                    pid = wintypes.DWORD(0)
+                    user32.GetWindowThreadProcessId(ctypes.c_void_p(hwnd), ctypes.byref(pid))
+                    return int(pid.value) == int(_mas_ntf_os.getpid())
             except Exception:
                 pass
         try:
@@ -120,11 +189,16 @@ init 12 python:
         try:
             import ctypes
             from ctypes import wintypes
+            rt = _mas_ntf_get_rt()
+            winapi = rt.get_winapi() if rt is not None else None
+            user32 = winapi.user32 if winapi is not None else None
+            if user32 is None:
+                return False
 
             class FLASHWINFO(ctypes.Structure):
                 _fields_ = [
                     ("cbSize", wintypes.UINT),
-                    ("hwnd", wintypes.HWND),
+                    ("hwnd", ctypes.c_void_p),
                     ("dwFlags", wintypes.DWORD),
                     ("uCount", wintypes.UINT),
                     ("dwTimeout", wintypes.DWORD),
@@ -135,33 +209,39 @@ init 12 python:
                 return False
             info = FLASHWINFO()
             info.cbSize = ctypes.sizeof(FLASHWINFO)
-            info.hwnd = hwnd
-            info.dwFlags = 0x00000002 | 0x0000000C  # FLASHW_TRAY | FLASHW_TIMERNOFG
+            info.hwnd = ctypes.c_void_p(hwnd)
+            info.dwFlags = 0x00000002 | 0x0000000C
             info.uCount = 0
             info.dwTimeout = 0
-            ctypes.windll.user32.FlashWindowEx(ctypes.byref(info))
+            user32.FlashWindowEx(ctypes.byref(info))
             return True
         except Exception:
             return False
 
-    def mas_ai_play_notif_sound():
-        """Plays native MAS notif.wav or user custom sound with configured volume."""
+    def _mas_ai_resolve_notif_sound_spec():
         if not getattr(persistent, "_mas_ai_notif_sound", True):
-            return False
+            return None, 0.8
         if getattr(store, "_mas_ai_notif_dnd_active", False):
-            return False
+            return None, 0.8
+        vol = float(getattr(persistent, "_mas_ai_notif_volume", 0.8) or 0.8)
+        vol = max(0.0, min(1.0, vol))
+        sound_path = "mod_assets/sounds/effects/notif.wav"
+        if getattr(persistent, "_mas_ai_notif_sound_mode", "mas_default") == "custom":
+            custom = getattr(persistent, "_mas_ai_notif_custom_sound", u"") or u""
+            if custom and renpy.loadable(custom):
+                sound_path = custom
+        return sound_path, vol
+
+    def mas_ai_play_notif_sound():
+        """Plays native MAS notif.wav or custom sound on main thread. ALWAYS returns None."""
         try:
-            vol = float(getattr(persistent, "_mas_ai_notif_volume", 0.8) or 0.8)
-            vol = max(0.0, min(1.0, vol))
-            sound_path = "mod_assets/sounds/effects/notif.wav"
-            if getattr(persistent, "_mas_ai_notif_sound_mode", "mas_default") == "custom":
-                custom = getattr(persistent, "_mas_ai_notif_custom_sound", u"") or u""
-                if custom and renpy.loadable(custom):
-                    sound_path = custom
-            renpy.sound.play(sound_path, relative_volume=vol)
-            return True
+            sound_path, vol = _mas_ai_resolve_notif_sound_spec()
+            if sound_path:
+                renpy.sound.set_volume(vol, channel="sound")
+                renpy.sound.play(sound_path, channel="sound", loop=False)
         except Exception:
-            return False
+            pass
+        return None
 
     def _mas_ai_ntf_http(method, path, payload=None, timeout=4.0):
         try:
@@ -236,21 +316,28 @@ init 12 python:
             .replace(u"'", u"&apos;")
         )
 
+    def _mas_ai_reap_toast_procs():
+        rt = _mas_ntf_get_rt()
+        if rt is None:
+            return
+        procs = rt.get_handle("toast_procs", None)
+        if not procs:
+            return
+        alive = []
+        for p in procs:
+            try:
+                if p.poll() is None:
+                    alive.append(p)
+            except Exception:
+                pass
+        rt.set_handle("toast_procs", alive)
+
     def _mas_ai_fire_local_windows_toast(title, body_text):
         """Fallback native Windows 10/11 Toast when backend /api/notifications is unreachable."""
         if not getattr(renpy, "windows", False):
             return False
         try:
-            try:
-                import _winreg as _ntf_reg
-                k = _ntf_reg.CreateKey(_ntf_reg.HKEY_CURRENT_USER, r"Software\Classes\AppUserModelId\ProjectEmeraldMind.MAS")
-                try:
-                    _ntf_reg.SetValueEx(k, "DisplayName", 0, _ntf_reg.REG_SZ, "Monika After Story")
-                finally:
-                    _ntf_reg.CloseKey(k)
-            except Exception:
-                pass
-
+            _mas_ai_reap_toast_procs()
             safe_t = _mas_ai_xml_escape(title or em_t(u"ntf.monika_title", u"Моника"))
             safe_b = _mas_ai_xml_escape(body_text or em_t(u"ntf.default_body", u"У меня для тебя есть сообщение~"))
             xml_doc = (
@@ -272,10 +359,25 @@ init 12 python:
                 "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('ProjectEmeraldMind.MAS');"
                 "$notifier.Show($toast);"
             ) % (len(hex_str), hex_str)
-            _mas_ntf_subprocess.Popen(
-                ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps_script],
-                creationflags=0x08000000,
-            )
+            devnull_f = open(_mas_ntf_os.devnull, "wb")
+            try:
+                proc = _mas_ntf_subprocess.Popen(
+                    ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps_script],
+                    stdout=devnull_f,
+                    stderr=devnull_f,
+                    close_fds=True,
+                    creationflags=0x08000000,
+                )
+                rt = _mas_ntf_get_rt()
+                if rt is not None:
+                    procs = rt.get_handle("toast_procs", None) or []
+                    procs.append(proc)
+                    rt.set_handle("toast_procs", procs[-4:])
+            finally:
+                try:
+                    devnull_f.close()
+                except Exception:
+                    pass
             return True
         except Exception:
             return False
@@ -291,34 +393,37 @@ init 12 python:
             "raw_text": raw_text or u"",
             "created_at": _mas_ntf_time.time(),
         }
-        with _mas_ai_notif_queue_lock:
-            store._mas_ai_unread_queue.append(item)
-            _mas_ai_compact_local_queue_locked()
+        store._mas_ai_unread_queue.append(item)
+        _mas_ai_compact_local_queue_locked()
         _mas_ai_delay_native_randchat(60)
 
         if alert_id is None and raw_text:
+            title_snap = em_t(u"ntf.monika_title", u"Моника")
+            default_body_snap = em_t(u"ntf.default_body", u"У меня для тебя есть сообщение~")
+            toast_ok = bool(getattr(persistent, "_mas_ai_notif_toast", True))
+            priv_snap = str(getattr(persistent, "_mas_ai_notif_privacy", "smart") or "smart")
+
             def _enqueue_worker():
                 _flush_fn = getattr(store, "mas_ai_flush_dialogue_state_sync", None)
                 if _flush_fn is not None:
                     _flush_fn(1.5)
                 res = _mas_ai_ntf_http("POST", "/api/notifications/enqueue", {
                     "event_type": event_type,
-                    "title": em_t(u"ntf.monika_title", u"Моника"),
+                    "title": title_snap,
                     "text": raw_text[:1500],
                     "is_private_or_18plus": bool(is_private),
                 })
                 if hasattr(res, "get") and res.get("alert_id"):
                     item["alert_id"] = res["alert_id"]
-                    _mas_ai_notif_seen_ids.add(res["alert_id"])
+                    _mas_ntf_mark_seen(res["alert_id"])
                 elif (
-                    getattr(persistent, "_mas_ai_notif_toast", True)
+                    toast_ok
                     and (not getattr(store, "_mas_ai_notif_dnd_active", False))
                     and (not getattr(store, "_mas_ai_notif_afk", False))
                     and (not mas_ai_is_window_focused())
                 ):
-                    priv = str(getattr(persistent, "_mas_ai_notif_privacy", "smart") or "smart")
-                    toast_msg = em_t(u"ntf.default_body", u"У меня для тебя есть сообщение~") if (bool(is_private) or priv == "intrigue") else raw_text
-                    _mas_ai_fire_local_windows_toast(em_t(u"ntf.monika_title", u"Моника"), toast_msg)
+                    toast_msg = default_body_snap if (bool(is_private) or priv_snap == "intrigue") else raw_text
+                    _mas_ai_fire_local_windows_toast(title_snap, toast_msg)
             t = _mas_ntf_threading.Thread(target=_enqueue_worker)
             t.daemon = True
             t.start()
@@ -350,10 +455,13 @@ init 12 python:
 
     def mas_ai_set_manual_dnd_async(minutes):
         def _worker():
+            rt = _mas_ntf_get_rt()
             res = _mas_ai_ntf_http("POST", "/api/notifications/settings", {"dnd_manual_minutes": float(minutes)})
-            if hasattr(res, "get"):
-                store._mas_ai_notif_dnd_active = bool(res.get("dnd_active", False))
-                store._mas_ai_notif_dnd_reasons = list(res.get("active_dnd_reasons") or [])
+            if hasattr(res, "get") and rt is not None:
+                rt.enqueue_main("set_store", {
+                    "_mas_ai_notif_dnd_active": bool(res.get("dnd_active", False)),
+                    "_mas_ai_notif_dnd_reasons": list(res.get("active_dnd_reasons") or []),
+                })
         t = _mas_ntf_threading.Thread(target=_worker)
         t.daemon = True
         t.start()
@@ -367,19 +475,25 @@ init 12 python:
                     _mas_ntf_time.sleep(2.5)
                     continue
                 data = _mas_ai_ntf_http("GET", "/api/notifications/pending", timeout=4.0)
-                if hasattr(data, "get"):
-                    store._mas_ai_notif_dnd_active = bool(data.get("dnd_active", False))
-                    store._mas_ai_notif_dnd_reasons = list(data.get("dnd_reasons") or [])
-                    store._mas_ai_notif_afk = bool(data.get("afk", False))
+                rt = _mas_ntf_get_rt()
+                if hasattr(data, "get") and rt is not None:
+                    dnd_active = bool(data.get("dnd_active", False))
+                    dnd_reasons = list(data.get("dnd_reasons") or [])
+                    afk_flag = bool(data.get("afk", False))
+                    rt.enqueue_main("set_store", {
+                        "_mas_ai_notif_dnd_active": dnd_active,
+                        "_mas_ai_notif_dnd_reasons": dnd_reasons,
+                        "_mas_ai_notif_afk": afk_flag,
+                    })
                     items = data.get("items") or []
                     new_arrived = False
                     for entry in items:
                         if not hasattr(entry, "get"):
                             continue
                         aid = entry.get("id")
-                        if not aid or aid in _mas_ai_notif_seen_ids:
+                        if not aid or _mas_ntf_is_seen(aid):
                             continue
-                        _mas_ai_notif_seen_ids.add(aid)
+                        _mas_ntf_mark_seen(aid)
                         fp = entry.get("full_payload") or {}
                         reply_txt = fp.get("response") or entry.get("preview_text") or u""
                         if not reply_txt:
@@ -388,8 +502,8 @@ init 12 python:
                         exp = fp.get("expression") or "1eua"
                         flat_fn = getattr(store, "mas_ai_flatten_dialogue_boxes", None)
                         boxes = flat_fn(segs, fallback_text=reply_txt, fallback_exp=exp) if flat_fn else [{"expression": exp, "text": reply_txt, "keep_expression": False, "audio_id": None}]
-                        with _mas_ai_notif_queue_lock:
-                            store._mas_ai_unread_queue.append({
+                        with rt.get_lock("notif_queue"):
+                            _mas_ntf_staging_queue().append({
                                 "alert_id": aid,
                                 "event_type": entry.get("event_type") or "proactive",
                                 "boxes": boxes,
@@ -398,14 +512,13 @@ init 12 python:
                                 "raw_text": reply_txt,
                                 "created_at": float(entry.get("created_at") or _mas_ntf_time.time()),
                             })
-                            _mas_ai_compact_local_queue_locked()
                         new_arrived = True
 
-                    if new_arrived:
-                        _mas_ai_delay_native_randchat(60)
-                    if new_arrived and (not mas_ai_is_window_focused()) and (not store._mas_ai_notif_afk) and (not store._mas_ai_notif_dnd_active):
+                    if new_arrived and (not mas_ai_is_window_focused()) and (not afk_flag) and (not dnd_active):
                         mas_ai_flash_taskbar()
-                        mas_ai_play_notif_sound()
+                        spath, vol = _mas_ai_resolve_notif_sound_spec()
+                        if spath:
+                            rt.enqueue_main("notif_sound", {"path": spath, "volume": vol}, priority=5)
             except Exception:
                 pass
             _mas_ntf_time.sleep(8.0)
@@ -440,8 +553,7 @@ init 12 python:
             return
 
         def _guarded_waited_long_enough():
-            with _mas_ai_notif_queue_lock:
-                has_unread = len(store._mas_ai_unread_queue) > 0
+            has_unread = len(store._mas_ai_unread_queue) > 0
             _dlg_active_fn = getattr(store, "mas_ai_is_dialogue_active", None)
             _dlg_active = bool(_dlg_active_fn()) if _dlg_active_fn is not None else False
             if (
@@ -450,7 +562,6 @@ init 12 python:
                 or getattr(store, "_mas_ai_unread_delivery_queued", False)
                 or mas_inEVL("mas_ai_unread_delivery")
                 or mas_inEVL("monika_ai_proactive_event")
-                or (not mas_ai_is_window_focused())
             ):
                 _mas_ai_delay_native_randchat(45)
                 return False
@@ -463,8 +574,9 @@ init 12 python:
     def mas_ai_request_unread_delivery():
         if not getattr(store.hkb_button, "talk_enabled", False):
             return
-        with _mas_ai_notif_queue_lock:
-            has_items = len(store._mas_ai_unread_queue) > 0
+        if bool(getattr(getattr(store, "mas_globals", None), "in_idle_mode", False)):
+            return
+        has_items = len(store._mas_ai_unread_queue) > 0
         if not has_items:
             store._mas_ai_unread_delivery_queued = False
             return
@@ -477,29 +589,31 @@ init 12 python:
         MASEventList.push("mas_ai_unread_delivery", skipeval=True)
 
     def mas_ai_tick_unread_delivery():
+        """Overlay timer callback: drains staged notifications & main queue; NEVER calls renpy.jump; returns None."""
+        if hasattr(store, "mas_ai_drain_main_queue"):
+            store.mas_ai_drain_main_queue()
+        _mas_ntf_drain_staging_main()
         _dlg_active_fn = getattr(store, "mas_ai_is_dialogue_active", None)
         if _dlg_active_fn is not None and _dlg_active_fn():
-            return
-        with _mas_ai_notif_queue_lock:
-            if not store._mas_ai_unread_queue:
-                return
+            return None
+        if not store._mas_ai_unread_queue:
+            return None
         _mas_ai_delay_native_randchat(60)
         if not getattr(store.hkb_button, "talk_enabled", False):
-            return
+            return None
         if renpy.get_screen("mas_input_screen") or renpy.get_screen("em_input_screen") or renpy.get_screen("mas_ai_voice_input") or renpy.get_screen("input"):
-            return
+            return None
         if mas_ai_is_window_focused():
             mas_ai_request_unread_delivery()
-            renpy.jump("ch30_loop")
+        return None
 
     @store.mas_submod_utils.functionplugin("ch30_loop", priority=-200)
     def mas_ai_unread_ch30_priority_hook():
+        _mas_ntf_drain_staging_main()
         _dlg_active_fn = getattr(store, "mas_ai_is_dialogue_active", None)
         if _dlg_active_fn is not None and _dlg_active_fn():
             return
-        with _mas_ai_notif_queue_lock:
-            has_unread = len(store._mas_ai_unread_queue) > 0
-        if not has_unread:
+        if not store._mas_ai_unread_queue:
             return
         _mas_ai_delay_native_randchat(60)
         if mas_ai_is_window_focused() and getattr(store.hkb_button, "talk_enabled", False):
@@ -516,8 +630,8 @@ init 12 python:
 # все уведомления показываются снаружи: Windows Toast / мигание / звук / Telegram).
 screen mas_ai_unread_badge():
     zorder 51
-    if renpy.get_screen("hkb_overlay") and store._mas_ai_unread_queue:
-        timer 0.5 repeat True action Function(mas_ai_tick_unread_delivery)
+    if renpy.get_screen("hkb_overlay"):
+        timer 0.5 repeat True action Function(mas_ai_tick_unread_delivery, _update_screens=False)
 
 
 screen mas_ai_notifications_settings():
@@ -591,11 +705,10 @@ label mas_ai_unread_delivery:
     if hasattr(store, "mas_ai_set_dialogue_active"):
         $ store.mas_ai_set_dialogue_active(True, source="proactive")
     python:
-        _ntf_items = []
-        with _mas_ai_notif_queue_lock:
-            _mas_ai_compact_local_queue_locked()
-            _ntf_items = list(store._mas_ai_unread_queue)
-            store._mas_ai_unread_queue = []
+        _mas_ntf_drain_staging_main()
+        _mas_ai_compact_local_queue_locked()
+        _ntf_items = list(store._mas_ai_unread_queue)
+        store._mas_ai_unread_queue = []
         store._mas_ai_unread_delivery_queued = False
 
         def _mas_ai_ack_single_async(aid):
@@ -619,8 +732,7 @@ label mas_ai_unread_delivery:
         if getattr(store, "_mas_ai_interrupt_speech", False):
             python:
                 if _ntf_items:
-                    with _mas_ai_notif_queue_lock:
-                        store._mas_ai_unread_queue = list(_ntf_items) + list(store._mas_ai_unread_queue)
+                    store._mas_ai_unread_queue = list(_ntf_items) + list(store._mas_ai_unread_queue)
             $ store._mas_ai_interrupt_speech = False
             if hasattr(store, "mas_ai_set_dialogue_active"):
                 $ store.mas_ai_set_dialogue_active(True, source="player")

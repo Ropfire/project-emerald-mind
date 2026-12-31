@@ -18,9 +18,22 @@ init 1015 python:
     except ImportError:
         _gp_u2 = None
 
+    try:
+        import em_runtime as _gp_rt
+    except ImportError:
+        _gp_rt = None
+
+    def _em_gp_get_rt():
+        global _gp_rt
+        if _gp_rt is None:
+            try:
+                import em_runtime as _gp_rt
+            except ImportError:
+                return None
+        return _gp_rt
+
     _em_gp_status = {}
     _em_gp_last_poll_ts = 0.0
-    _em_gp_poll_thread = None
     _em_gp_in_emptydesk = False
     _em_gp_recall_clicked = False
     _em_gp_entered_at = 0.0
@@ -109,12 +122,16 @@ init 1015 python:
 
     def _em_gp_record_auth_failure():
         fails = int(getattr(store, "_em_gp_auth_fail_count", 0) or 0) + 1
-        store._em_gp_auth_fail_count = fails
         delay = min(300.0, 30.0 * (2 ** min(fails - 1, 4)))
-        store._em_gp_auth_backoff_until = _gp_time.time() + delay
+        rt = _em_gp_get_rt()
+        if rt is not None:
+            rt.enqueue_main("set_store", {
+                "_em_gp_auth_fail_count": fails,
+                "_em_gp_auth_backoff_until": _gp_time.time() + delay,
+            })
 
     def em_gp_fetch_status(timeout=2.5):
-        """Fetch GET /api/gaming/mas/status safely without blocking GUI."""
+        """Fetch GET /api/gaming/mas/status safely without blocking GUI or mutating store from worker."""
         now = _gp_time.time()
         backoff_until = float(getattr(store, "_em_gp_auth_backoff_until", 0.0) or 0.0)
         if backoff_until > now:
@@ -122,6 +139,7 @@ init 1015 python:
         url = _em_gp_base_url() + "/api/gaming/mas/status"
         hdrs = _em_gp_headers()
         data = None
+        auth_ok = False
         if _gp_req is not None:
             resp = None
             try:
@@ -129,8 +147,7 @@ init 1015 python:
                 code = int(getattr(resp, "status_code", 0) or 0)
                 if code == 200:
                     data = resp.json()
-                    store._em_gp_auth_fail_count = 0
-                    store._em_gp_auth_backoff_until = 0.0
+                    auth_ok = True
                 elif code in (401, 403):
                     _em_gp_record_auth_failure()
             except Exception:
@@ -150,8 +167,7 @@ init 1015 python:
                 code = int(handler.getcode() or 0)
                 if code == 200:
                     data = _gp_json.loads(handler.read().decode("utf-8", "ignore"))
-                    store._em_gp_auth_fail_count = 0
-                    store._em_gp_auth_backoff_until = 0.0
+                    auth_ok = True
                 elif code in (401, 403):
                     _em_gp_record_auth_failure()
             except _gp_u2.HTTPError as exc:
@@ -167,22 +183,28 @@ init 1015 python:
                     except Exception:
                         pass
         if data is not None and hasattr(data, "get"):
-            store._em_gp_status = data
+            updates = {"_em_gp_status": data}
+            if auth_ok:
+                updates["_em_gp_auth_fail_count"] = 0
+                updates["_em_gp_auth_backoff_until"] = 0.0
             if not bool(data.get("emptydesk_active", False)):
-                store._em_gp_last_hb_seen = 0.0
+                updates["_em_gp_last_hb_seen"] = 0.0
             else:
                 hb = data.get("last_heartbeat_ts")
                 hb_age = data.get("last_heartbeat_age_s")
                 if hb is not None:
                     try:
-                        store._em_gp_last_hb_seen = float(hb)
+                        updates["_em_gp_last_hb_seen"] = float(hb)
                     except Exception:
                         pass
                 elif hb_age is not None:
                     try:
-                        store._em_gp_last_hb_seen = _gp_time.time() - max(0.0, float(hb_age))
+                        updates["_em_gp_last_hb_seen"] = _gp_time.time() - max(0.0, float(hb_age))
                     except Exception:
                         pass
+            rt = _em_gp_get_rt()
+            if rt is not None:
+                rt.enqueue_main("set_store", updates)
             return data
         return None
 
@@ -233,13 +255,15 @@ init 1015 python:
             return
         if (now - float(getattr(store, "_em_gp_last_poll_ts", 0.0) or 0.0)) < float(min_interval):
             return
-        thr = getattr(store, "_em_gp_poll_thread", None)
+        rt = _em_gp_get_rt()
+        thr = rt.get_handle("gp_poll_thread", None) if rt is not None else None
         if thr is not None and thr.is_alive():
             return
         store._em_gp_last_poll_ts = now
         t = _gp_th.Thread(target=em_gp_fetch_status)
         t.daemon = True
-        store._em_gp_poll_thread = t
+        if rt is not None:
+            rt.set_handle("gp_poll_thread", t)
         t.start()
 
     def em_gp_should_enter_emptydesk():
@@ -290,9 +314,43 @@ init 1015 python:
     def em_gp_recall_button_action():
         store._em_gp_recall_clicked = True
         try:
-            renpy.restart_interaction()
+            renpy.end_interaction("player_recall")
+        except renpy.display.core.EndInteraction:
+            raise
+        except renpy.game.CONTROL_EXCEPTIONS:
+            raise
         except Exception:
             pass
+
+    def em_gp_emptydesk_tick():
+        drain_fn = getattr(store, "mas_ai_drain_main_queue", None)
+        if callable(drain_fn):
+            drain_fn()
+        em_gp_poll_async(min_interval=3.0)
+        if getattr(store, "_em_gp_recall_clicked", False):
+            renpy.end_interaction("player_recall")
+            return None
+        st = getattr(store, "_em_gp_status", None) or {}
+        if not bool(st.get("emptydesk_active", False)):
+            renpy.end_interaction("game_exit")
+            return None
+        if em_gp_should_auto_return(st, now_ts=_gp_time.time(), entered_ts=getattr(store, "_em_gp_entered_at", 0.0)):
+            renpy.end_interaction("crash_timeout_60s")
+            return None
+        return None
+
+    def _em_gp_on_quit():
+        store._em_gp_in_emptydesk = False
+        store._em_gp_recall_clicked = False
+        rt = _em_gp_get_rt()
+        if rt is not None:
+            rt.pop_handle("gp_poll_thread", None)
+
+    try:
+        if _em_gp_on_quit not in config.quit_callbacks:
+            config.quit_callbacks.append(_em_gp_on_quit)
+    except Exception:
+        pass
 
     def em_gp_note_display_text():
         st = getattr(store, "_em_gp_status", None) or {}
@@ -343,6 +401,7 @@ init 5 python:
 
 screen mas_ai_emptydesk_note():
     zorder 65
+    timer 1.0 repeat True action Function(em_gp_emptydesk_tick, _update_screens=False)
     python:
         _gp_note = em_gp_note_display_text()
         _gp_style = em_gp_style_label()
@@ -384,30 +443,17 @@ label monika_ai_game_emptydesk_event:
 
     # Canonical MAS empty chair transition (characters/monika is NEVER touched)
     call mas_transition_to_emptydesk(hide_dlg_box=True)
-    show screen mas_ai_emptydesk_note
-
-    python:
-        _gp_reason = "game_exit"
-        while True:
-            renpy.pause(0.5, hard=False)
-            em_gp_poll_async(min_interval=3.0)
-            if getattr(store, "_em_gp_recall_clicked", False):
-                _gp_reason = "player_recall"
-                break
-            _gp_st = getattr(store, "_em_gp_status", None) or {}
-            if not bool(_gp_st.get("emptydesk_active", False)):
-                _gp_reason = "game_exit"
-                break
-            if em_gp_should_auto_return(_gp_st, now_ts=_gp_time.time(), entered_ts=getattr(store, "_em_gp_entered_at", 0.0)):
-                _gp_reason = "crash_timeout_60s"
-                break
-
-    hide screen mas_ai_emptydesk_note
+    call screen mas_ai_emptydesk_note
+    $ _gp_reason = _return if _return in ("player_recall", "game_exit", "crash_timeout_60s") else "game_exit"
 
     python:
         _gp_recall_res = {}
         if _gp_reason in ("player_recall", "crash_timeout_60s"):
-            _gp_recall_res = em_gp_post_recall(reason=_gp_reason) or {}
+            _gp_think = getattr(store, "mas_ai_call_with_thinking", None)
+            if callable(_gp_think):
+                _gp_recall_res = _gp_think(lambda: em_gp_post_recall(reason=_gp_reason)) or {}
+            else:
+                _gp_recall_res = em_gp_post_recall(reason=_gp_reason) or {}
         _gp_st = getattr(store, "_em_gp_status", None) or {}
         _gp_afterglow = _em_gp_unicode(
             _gp_recall_res.get("afterglow_hint") or _gp_st.get("afterglow_hint") or u"",

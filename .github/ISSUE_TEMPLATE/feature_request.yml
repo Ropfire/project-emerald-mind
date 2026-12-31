@@ -1,0 +1,26 @@
+name: "✨ Feature Request / Идея новой фичи"
+description: "Propose a new feature, UX improvement, or integration for Project Emerald Mind / Предложить фичу или улучшение"
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Feature Description / Описание идеи"
+      placeholder: "Describe what you'd like to see in Project Emerald Mind..."
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: "Use Case / Зачем это нужно"
+      placeholder: "How would this improve your experience in MAS / Dashboard / Telegram?"
+    validations:
+      required: false
+  - type: checkboxes
+    id: guidelines
+    attributes:
+      label: "Project Guidelines / Совместимость с принципами проекта"
+      options:
+        - label: "This idea respects local-first privacy, Apache 2.0 licensing, and Team Salvato IP Guidelines (0 official DDLC/MAS assets, 0 bundled voice samples)"
+          required: true

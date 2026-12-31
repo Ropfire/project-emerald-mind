@@ -11,13 +11,25 @@ import json
 import os
 import re
 import socket
+import sys
 import time
 import urllib2
 import urlparse
 
+try:
+    import ssl
+except ImportError:
+    ssl = None
+
 
 _WHITELIST_W_RE = re.compile(r"^\{w=(\d+(?:\.\d+)?)\}$")
 _INVALID_WIN_FILENAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_MD_BOLD_ITALIC_RE = re.compile(r"\*\*\*(?!\s)(.+?)(?<!\s)\*\*\*", re.DOTALL)
+_MD_BOLD_RE = re.compile(r"\*\*(?!\s)(.+?)(?<!\s)\*\*", re.DOTALL)
+_MD_ITALIC_RE = re.compile(r"(?<!\*)\*(?!\s)([^\*]+?)(?<!\s)\*(?!\*)", re.DOTALL)
+_SENTENCE_SPLIT_RE = re.compile(ur".+?(?:(?<=[.!?])(?=[\s\n]|$)|(?<=\n)|$)", re.DOTALL)
+_CLAUSE_SPLIT_RE = re.compile(ur".+?(?:(?<=[,;:\u2014\u2013\-])(?=[\s]|$)|$)", re.DOTALL)
+_WORD_SPAN_RE = re.compile(ur"\S+")
 
 
 def normalize_renpy_value(obj, _visiting=None):
@@ -184,6 +196,269 @@ def em_prepare_for_renpy(text):
     return u"".join(out_parts)
 
 
+def _convert_markdown_emphasis(text):
+    """Convert markdown ``***...***``, ``**...**``, ``*...*`` into Ren'Py tags."""
+    src = _to_unicode(text)
+    if u"*" not in src:
+        return src
+    src = _MD_BOLD_ITALIC_RE.sub(u"{b}{i}\\1{/i}{/b}", src)
+    src = _MD_BOLD_RE.sub(u"{b}\\1{/b}", src)
+    src = _MD_ITALIC_RE.sub(u"{i}\\1{/i}", src)
+    return src
+
+
+def _tokenize_prepared_renpy(prepared):
+    """Split ``em_prepare_for_renpy`` output into indivisible tag and visible atoms."""
+    atoms = []
+    vis_chars = []
+    pos = 0
+    n = len(prepared)
+    while pos < n:
+        if prepared.startswith(u"{{", pos):
+            atoms.append(("vis", u"{{"))
+            vis_chars.append(u"{")
+            pos += 2
+            continue
+        if prepared.startswith(u"[[", pos):
+            atoms.append(("vis", u"[["))
+            vis_chars.append(u"[")
+            pos += 2
+            continue
+        if prepared.startswith(u"%%", pos):
+            atoms.append(("vis", u"%%"))
+            vis_chars.append(u"%")
+            pos += 2
+            continue
+        if prepared.startswith(u"{i}", pos):
+            atoms.append(("open", u"i"))
+            pos += 3
+            continue
+        if prepared.startswith(u"{b}", pos):
+            atoms.append(("open", u"b"))
+            pos += 3
+            continue
+        if prepared.startswith(u"{/i}", pos):
+            atoms.append(("close", u"i"))
+            pos += 4
+            continue
+        if prepared.startswith(u"{/b}", pos):
+            atoms.append(("close", u"b"))
+            pos += 4
+            continue
+        if prepared[pos] == u"{":
+            end = prepared.find(u"}", pos + 1)
+            if end != -1:
+                cand = prepared[pos : end + 1]
+                if _WHITELIST_W_RE.match(cand) is not None:
+                    atoms.append(("pause", cand))
+                    pos = end + 1
+                    continue
+        ch = prepared[pos]
+        atoms.append(("vis", ch))
+        vis_chars.append(ch)
+        pos += 1
+    return atoms, u"".join(vis_chars)
+
+
+def _trim_span(text, start, end):
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    return start, end
+
+
+def _split_visible_ranges(vis_text, max_len):
+    """Return non-empty trimmed ``(start, end)`` visible spans of length ``<= max_len``."""
+    total_start, total_end = _trim_span(vis_text, 0, len(vis_text))
+    if total_start >= total_end:
+        return []
+    if (total_end - total_start) <= max_len:
+        return [(total_start, total_end)]
+
+    units = []
+    for m_sent in _SENTENCE_SPLIT_RE.finditer(vis_text, total_start, total_end):
+        s, e = _trim_span(vis_text, m_sent.start(), m_sent.end())
+        if s >= e:
+            continue
+        if (e - s) <= max_len:
+            units.append((s, e))
+            continue
+        for m_cl in _CLAUSE_SPLIT_RE.finditer(vis_text, s, e):
+            cs, ce = _trim_span(vis_text, m_cl.start(), m_cl.end())
+            if cs >= ce:
+                continue
+            if (ce - cs) <= max_len:
+                units.append((cs, ce))
+                continue
+            for m_w in _WORD_SPAN_RE.finditer(vis_text, cs, ce):
+                ws, we = m_w.start(), m_w.end()
+                if (we - ws) <= max_len:
+                    units.append((ws, we))
+                else:
+                    cursor = ws
+                    while cursor < we:
+                        nxt = min(cursor + max_len, we)
+                        units.append((cursor, nxt))
+                        cursor = nxt
+
+    if not units:
+        return [(total_start, total_end)]
+
+    ranges = []
+    cur_s, cur_e = units[0]
+    for u_s, u_e in units[1:]:
+        if (u_e - cur_s) <= max_len:
+            cur_e = u_e
+        else:
+            ranges.append((cur_s, cur_e))
+            cur_s, cur_e = u_s, u_e
+    ranges.append((cur_s, cur_e))
+    return ranges
+
+
+def _pop_tag_from_stack(stack, tag):
+    for idx in range(len(stack) - 1, -1, -1):
+        if stack[idx] == tag:
+            del stack[idx:]
+            return
+
+
+def _split_prepared_balanced(prepared, max_len=180):
+    """Split prepared Ren'Py text into chunks with strictly balanced ``{i}``/``{b}`` tags."""
+    if not prepared:
+        return []
+    limit = max(1, int(max_len))
+    atoms, vis_text = _tokenize_prepared_renpy(prepared)
+    ranges = _split_visible_ranges(vis_text, limit)
+    if not ranges:
+        return []
+    if len(ranges) == 1:
+        stripped = prepared.strip()
+        return [stripped] if stripped else []
+
+    chunks = []
+    open_stack = []
+    atom_idx = 0
+    atom_count = len(atoms)
+    vis_pos = 0
+
+    for vs, ve in ranges:
+        # Advance through gap atoms strictly before vs, updating open_stack.
+        while atom_idx < atom_count:
+            kind, val = atoms[atom_idx]
+            if kind == "vis":
+                if vis_pos >= vs:
+                    break
+                vis_pos += 1
+                atom_idx += 1
+            elif kind == "open":
+                open_stack.append(val)
+                atom_idx += 1
+            elif kind == "close":
+                _pop_tag_from_stack(open_stack, val)
+                atom_idx += 1
+            else:
+                # Skip stray pause tags located strictly inside inter-chunk whitespace.
+                atom_idx += 1
+
+        parts = [u"{%s}" % t for t in open_stack]
+
+        # Emit atoms spanning visible offsets [vs, ve).
+        while atom_idx < atom_count and vis_pos < ve:
+            kind, val = atoms[atom_idx]
+            if kind == "vis":
+                parts.append(val)
+                vis_pos += 1
+            elif kind == "open":
+                open_stack.append(val)
+                parts.append(u"{%s}" % val)
+            elif kind == "close":
+                _pop_tag_from_stack(open_stack, val)
+                parts.append(u"{/%s}" % val)
+            elif kind == "pause":
+                parts.append(val)
+            atom_idx += 1
+
+        # Consume trailing close/pause tags attached directly to the end of this chunk.
+        while atom_idx < atom_count:
+            kind, val = atoms[atom_idx]
+            if kind == "close":
+                _pop_tag_from_stack(open_stack, val)
+                parts.append(u"{/%s}" % val)
+                atom_idx += 1
+            elif kind == "pause":
+                parts.append(val)
+                atom_idx += 1
+            else:
+                break
+
+        # Close any tags still open across the chunk boundary (reopened on next chunk).
+        for t in reversed(open_stack):
+            parts.append(u"{/%s}" % t)
+
+        chunk_str = u"".join(parts)
+        if chunk_str:
+            chunks.append(chunk_str)
+
+    return chunks
+
+
+def em_split_and_prepare_boxes(segments, fallback_text=None, fallback_exp="1eua", max_len=180):
+    """Prepare and split dialogue segments into tag-balanced Ren'Py box dicts.
+
+    Converts markdown ``**...**`` / ``*...*`` emphasis, escapes ``[``, ``{``, ``%``
+    via ``em_prepare_for_renpy``, and chunks lines exceeding ``max_len`` visible
+    characters while closing and reopening active ``{i}`` / ``{b}`` tags on every
+    chunk boundary.
+    """
+    eff_exp = fallback_exp or "1eua"
+    limit = max(1, int(max_len)) if max_len is not None else 180
+    boxes = []
+
+    if segments and hasattr(segments, "__iter__") and not isinstance(segments, basestring):
+        for seg in segments:
+            if not hasattr(seg, "get"):
+                continue
+            exp = seg.get("expression") or seg.get("sprite") or eff_exp
+            keep_exp = bool(seg.get("keep_expression", seg.get("keep", False)))
+            audio_id = seg.get("audio_id")
+            audio_url = seg.get("audio_url")
+            tts_silent = bool(seg.get("tts_silent", False))
+            txt = seg.get("text", u"")
+            if not txt:
+                continue
+            norm_txt = _to_unicode(txt).replace(u"\r\n", u"\n").replace(u"\r", u"\n")
+            prepared = em_prepare_for_renpy(_convert_markdown_emphasis(norm_txt))
+            for idx, ch in enumerate(_split_prepared_balanced(prepared, max_len=limit)):
+                if ch:
+                    boxes.append({
+                        "expression": exp,
+                        "text": ch,
+                        "keep_expression": keep_exp if idx == 0 else True,
+                        "audio_id": audio_id if idx == 0 else None,
+                        "audio_url": audio_url if idx == 0 else None,
+                        "tts_silent": tts_silent,
+                    })
+        if boxes:
+            return boxes
+
+    if fallback_text:
+        norm_fb = _to_unicode(fallback_text).replace(u"\r\n", u"\n").replace(u"\r", u"\n")
+        prepared_fb = em_prepare_for_renpy(_convert_markdown_emphasis(norm_fb))
+        for idx, ch in enumerate(_split_prepared_balanced(prepared_fb, max_len=limit)):
+            if ch:
+                boxes.append({
+                    "expression": eff_exp,
+                    "text": ch,
+                    "keep_expression": idx > 0,
+                    "audio_id": None,
+                    "audio_url": None,
+                    "tts_silent": False,
+                })
+    return boxes
+
+
 def parse_sse_lines(line_iter):
     """Yield ``(event_name, parsed_dict)`` pairs from an iterable of SSE lines.
 
@@ -262,7 +537,319 @@ def _build_endpoint_path(parsed_url, suffix):
     return base_path + suffix
 
 
-def _iter_http_response_lines(resp, cancel_check=None, deadline=None):
+def _resolve_ca_bundle(ca_path=None):
+    """Locate a PEM CA bundle, preferring explicit path, SSL_CERT_FILE, or MAS certifi."""
+    candidates = []
+    if ca_path:
+        candidates.append(ca_path)
+
+    env_ca = os.environ.get("SSL_CERT_FILE")
+    if env_ca:
+        candidates.append(env_ca)
+
+    try:
+        import certifi
+        where_fn = getattr(certifi, "where", None)
+        if callable(where_fn):
+            candidates.append(where_fn())
+    except Exception:
+        pass
+
+    renpy_mod = sys.modules.get("renpy")
+    if renpy_mod is not None:
+        gamedir = getattr(getattr(renpy_mod, "config", None), "gamedir", None)
+        if gamedir:
+            candidates.append(os.path.join(gamedir, "python-packages", "certifi", "cacert.pem"))
+
+    try:
+        cur = os.path.dirname(os.path.abspath(__file__))
+        for _ in range(5):
+            candidates.append(os.path.join(cur, "python-packages", "certifi", "cacert.pem"))
+            candidates.append(os.path.join(cur, "game", "python-packages", "certifi", "cacert.pem"))
+            parent = os.path.dirname(cur)
+            if not parent or parent == cur:
+                break
+            cur = parent
+    except Exception:
+        pass
+
+    for cand in candidates:
+        if not cand:
+            continue
+        try:
+            if os.path.isfile(cand):
+                return cand
+        except Exception:
+            continue
+    return None
+
+
+def _build_ssl_context(ca_path=None):
+    """Build a verified SSLContext using MAS bundled certifi/cacert.pem when available.
+
+    Returns ``None`` gracefully on older Python 2.7 builds or when MAS's dummy
+    ``ssl`` package shadows stdlib ``ssl``.
+    """
+    if ssl is None:
+        return None
+
+    resolved_ca = _resolve_ca_bundle(ca_path=ca_path)
+
+    create_default = getattr(ssl, "create_default_context", None)
+    if callable(create_default):
+        if resolved_ca:
+            try:
+                return create_default(cafile=resolved_ca)
+            except Exception:
+                # Fallback for non-ASCII Windows paths where OpenSSL fopen may fail.
+                try:
+                    with open(resolved_ca, "rb") as fh:
+                        pem_text = fh.read().decode("ascii", "ignore")
+                    if pem_text:
+                        return create_default(cadata=pem_text)
+                except Exception:
+                    pass
+        try:
+            return create_default()
+        except Exception:
+            return None
+
+    ssl_context_cls = getattr(ssl, "SSLContext", None)
+    if ssl_context_cls is not None:
+        proto = getattr(ssl, "PROTOCOL_TLSv1_2", None) or getattr(ssl, "PROTOCOL_SSLv23", None)
+        if proto is None:
+            return None
+        try:
+            ctx = ssl_context_cls(proto)
+            ctx.verify_mode = getattr(ssl, "CERT_REQUIRED", 2)
+            try:
+                ctx.check_hostname = True
+            except Exception:
+                pass
+            if resolved_ca and hasattr(ctx, "load_verify_locations"):
+                try:
+                    ctx.load_verify_locations(cafile=resolved_ca)
+                except Exception:
+                    with open(resolved_ca, "rb") as fh:
+                        pem_text = fh.read().decode("ascii", "ignore")
+                    if pem_text:
+                        ctx.load_verify_locations(cadata=pem_text)
+            return ctx
+        except Exception:
+            return None
+
+    return None
+
+
+def _is_read_timeout_error(exc):
+    if isinstance(exc, socket.timeout):
+        return True
+    if ssl is not None:
+        ssl_err = getattr(ssl, "SSLError", None)
+        if ssl_err is not None and isinstance(exc, ssl_err):
+            if "timed out" in str(exc).lower():
+                return True
+    return False
+
+
+def _drain_complete_lines(line_buf):
+    lines = []
+    while True:
+        nl = line_buf.find("\n")
+        if nl == -1:
+            break
+        lines.append(bytes(line_buf[: nl + 1]))
+        del line_buf[: nl + 1]
+    return lines
+
+
+def _iter_socket_chunked_lines(resp, sock, chunk_size, cancel_check=None, deadline=None):
+    raw_buf = bytearray()
+    fp = getattr(resp, "fp", None)
+    rbuf = getattr(fp, "_rbuf", None) if fp is not None else None
+    if rbuf is not None:
+        try:
+            leftover = rbuf.read()
+            if leftover:
+                raw_buf.extend(leftover)
+        except Exception:
+            pass
+
+    line_buf = bytearray()
+    chunk_left = getattr(resp, "chunk_left", None)
+    if chunk_left is not None and chunk_left < 0:
+        raise httplib.IncompleteRead(bytes(line_buf))
+    need_crlf = False
+
+    while True:
+        if cancel_check is not None and cancel_check():
+            return
+        if deadline is not None and time.time() >= deadline:
+            raise socket.timeout("timed out")
+
+        # Decode all currently buffered chunk framing before blocking on recv().
+        done_chunked = False
+        while True:
+            if need_crlf:
+                if len(raw_buf) < 2:
+                    if len(raw_buf) == 1 and raw_buf[0] == ord("\n"):
+                        del raw_buf[:1]
+                        need_crlf = False
+                        continue
+                    break
+                if raw_buf[:2] == "\r\n":
+                    del raw_buf[:2]
+                    need_crlf = False
+                    continue
+                if raw_buf[0] == ord("\n"):
+                    del raw_buf[:1]
+                    need_crlf = False
+                    continue
+                raise httplib.IncompleteRead(bytes(line_buf))
+
+            if chunk_left is None:
+                nl = raw_buf.find("\n")
+                if nl == -1:
+                    break
+                size_line = bytes(raw_buf[:nl]).strip()
+                del raw_buf[: nl + 1]
+                semi = size_line.find(";")
+                if semi != -1:
+                    size_line = size_line[:semi].strip()
+                if not size_line:
+                    continue
+                if size_line[0] in ("-", "+"):
+                    raise httplib.IncompleteRead(bytes(line_buf))
+                chunk_val = int(size_line, 16)
+                if chunk_val < 0:
+                    raise httplib.IncompleteRead(bytes(line_buf))
+                if chunk_val == 0:
+                    done_chunked = True
+                    break
+                chunk_left = chunk_val
+
+            if chunk_left == 0:
+                done_chunked = True
+                break
+
+            if chunk_left > 0:
+                if not raw_buf:
+                    break
+                take = min(chunk_left, len(raw_buf))
+                line_buf.extend(raw_buf[:take])
+                del raw_buf[:take]
+                chunk_left -= take
+                if chunk_left == 0:
+                    chunk_left = None
+                    need_crlf = True
+            else:
+                break
+
+        for line in _drain_complete_lines(line_buf):
+            yield line
+            if cancel_check is not None and cancel_check():
+                return
+
+        if done_chunked:
+            if line_buf:
+                yield bytes(line_buf)
+            return
+
+        try:
+            data = sock.recv(chunk_size)
+        except Exception as exc:
+            if _is_read_timeout_error(exc):
+                if cancel_check is not None and cancel_check():
+                    return
+                if deadline is not None and time.time() >= deadline:
+                    raise socket.timeout("timed out")
+                continue
+            raise
+
+        if not data:
+            if line_buf:
+                yield bytes(line_buf)
+            return
+        raw_buf.extend(data)
+
+
+def _iter_socket_raw_lines(resp, sock, chunk_size, cancel_check=None, deadline=None):
+    remaining = getattr(resp, "length", None)
+    line_buf = bytearray()
+    fp = getattr(resp, "fp", None)
+    rbuf = getattr(fp, "_rbuf", None) if fp is not None else None
+    if rbuf is not None:
+        try:
+            leftover = rbuf.read()
+            if leftover:
+                if remaining is not None and len(leftover) > remaining:
+                    leftover = leftover[:remaining]
+                if remaining is not None:
+                    remaining -= len(leftover)
+                line_buf.extend(leftover)
+        except Exception:
+            pass
+
+    while True:
+        for line in _drain_complete_lines(line_buf):
+            yield line
+            if cancel_check is not None and cancel_check():
+                return
+
+        if remaining is not None and remaining <= 0:
+            if line_buf:
+                yield bytes(line_buf)
+            return
+
+        if cancel_check is not None and cancel_check():
+            return
+        if deadline is not None and time.time() >= deadline:
+            raise socket.timeout("timed out")
+
+        to_read = min(chunk_size, remaining) if remaining is not None else chunk_size
+        try:
+            data = sock.recv(to_read)
+        except Exception as exc:
+            if _is_read_timeout_error(exc):
+                if cancel_check is not None and cancel_check():
+                    return
+                if deadline is not None and time.time() >= deadline:
+                    raise socket.timeout("timed out")
+                continue
+            raise
+
+        if not data:
+            if line_buf:
+                yield bytes(line_buf)
+            return
+        if remaining is not None:
+            remaining -= len(data)
+        line_buf.extend(data)
+
+
+def _iter_http_response_lines(resp, chunk_size=4096, cancel_check=None, deadline=None):
+    """Yield newline-delimited raw byte lines from ``resp`` using buffered reads."""
+    eff_chunk = max(1, int(chunk_size))
+
+    # For real httplib.HTTPResponse, use buffered sock.recv(chunk_size) directly so
+    # keep-alive/chunked SSE events yield immediately without blocking until 4096B
+    # or dropping buffered bytes on poll timeouts.
+    if isinstance(resp, httplib.HTTPResponse):
+        fp = getattr(resp, "fp", None)
+        sock = getattr(fp, "_sock", None) if fp is not None else None
+        if sock is not None and hasattr(sock, "recv"):
+            if getattr(resp, "chunked", False):
+                for line in _iter_socket_chunked_lines(
+                    resp, sock, eff_chunk, cancel_check=cancel_check, deadline=deadline
+                ):
+                    yield line
+                return
+            for line in _iter_socket_raw_lines(
+                resp, sock, eff_chunk, cancel_check=cancel_check, deadline=deadline
+            ):
+                yield line
+            return
+
     buf = bytearray()
     while True:
         if cancel_check is not None and cancel_check():
@@ -270,21 +857,24 @@ def _iter_http_response_lines(resp, cancel_check=None, deadline=None):
         if deadline is not None and time.time() >= deadline:
             raise socket.timeout("timed out")
         try:
-            ch = resp.read(1)
-        except socket.timeout:
-            if cancel_check is not None and cancel_check():
-                return
-            if deadline is not None and time.time() >= deadline:
-                raise
-            continue
-        if not ch:
+            chunk = resp.read(eff_chunk)
+        except Exception as exc:
+            if _is_read_timeout_error(exc):
+                if cancel_check is not None and cancel_check():
+                    return
+                if deadline is not None and time.time() >= deadline:
+                    raise socket.timeout("timed out")
+                continue
+            raise
+        if not chunk:
             if buf:
                 yield bytes(buf)
             return
-        buf.extend(ch)
-        if ch == "\n":
-            yield bytes(buf)
-            buf = bytearray()
+        buf.extend(chunk)
+        for line in _drain_complete_lines(buf):
+            yield line
+            if cancel_check is not None and cancel_check():
+                return
 
 
 def _set_response_read_timeout(conn, resp, timeout_read):
@@ -352,7 +942,18 @@ def stream_chat_sse(
 
     try:
         if scheme == "https":
-            conn = httplib.HTTPSConnection(parsed.netloc, timeout=float(timeout_connect))
+            ssl_ctx = _build_ssl_context()
+            if ssl_ctx is not None:
+                try:
+                    conn = httplib.HTTPSConnection(
+                        parsed.netloc,
+                        timeout=float(timeout_connect),
+                        context=ssl_ctx,
+                    )
+                except TypeError:
+                    conn = httplib.HTTPSConnection(parsed.netloc, timeout=float(timeout_connect))
+            else:
+                conn = httplib.HTTPSConnection(parsed.netloc, timeout=float(timeout_connect))
         else:
             conn = httplib.HTTPConnection(parsed.netloc, timeout=float(timeout_connect))
 
@@ -470,7 +1071,15 @@ def post_chat_fallback(base_url, payload, headers, timeout=125.0):
     )
 
     req = urllib2.Request(url, data=body, headers=req_headers)
-    opener = urllib2.build_opener(_NoRedirectHandler())
+    handlers = [_NoRedirectHandler()]
+    if base_str.lower().startswith("https://"):
+        ssl_ctx = _build_ssl_context()
+        if ssl_ctx is not None:
+            try:
+                handlers.append(urllib2.HTTPSHandler(context=ssl_ctx))
+            except TypeError:
+                pass
+    opener = urllib2.build_opener(*handlers)
     resp = opener.open(req, timeout=float(timeout))
     try:
         raw_text = resp.read()

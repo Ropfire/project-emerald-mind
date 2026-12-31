@@ -14,7 +14,55 @@ init -2 python:
     import tempfile
     import threading
     import subprocess
+    import urlparse
     import webbrowser
+
+    try:
+        import em_runtime as _em_br_rt
+    except ImportError:
+        _em_br_rt = None
+
+    def _mas_ai_br_get_rt():
+        global _em_br_rt
+        if _em_br_rt is None:
+            try:
+                import em_runtime as _em_br_rt
+            except ImportError:
+                return None
+        return _em_br_rt
+
+    def _mas_ai_br_safe_path(path_val):
+        rt = _mas_ai_br_get_rt()
+        if rt is not None:
+            try:
+                return rt.get_winapi().get_short_path(path_val)
+            except Exception:
+                pass
+        if isinstance(path_val, unicode):
+            try:
+                return path_val.encode("mbcs" if os.name == "nt" else "utf-8", "ignore")
+            except Exception:
+                return path_val.encode("utf-8", "ignore")
+        return str(path_val or "")
+
+    def _mas_ai_br_sanitized_env():
+        blocked = (
+            "MONIKA_API_TOKEN",
+            "MONIKA_TELEMETRY_TOKEN",
+            "OPENAI_API_KEY",
+            "DEEPSEEK_API_KEY",
+            "OPENROUTER_API_KEY",
+            "GEMINI_API_KEY",
+        )
+        out = {}
+        for k, v in os.environ.items():
+            ku = str(k).upper()
+            if ku in blocked or ku.endswith("_SECRET") or ku.endswith("_TOKEN"):
+                continue
+            out[k] = v
+        out["PYTHONIOENCODING"] = "utf-8"
+        out["PYTHONUTF8"] = "1"
+        return out
 
     def mas_ai_flush_all_logs():
         """Принудительно сбрасывает буферы всех логгеров MAS перед сбором багрепорта."""
@@ -31,7 +79,16 @@ init -2 python:
         try:
             mgr = getattr(logging.Logger, "manager", None)
             if mgr and hasattr(mgr, "loggerDict"):
-                for item in mgr.loggerDict.values():
+                acq = getattr(logging, "_acquireLock", None)
+                rel = getattr(logging, "_releaseLock", None)
+                if callable(acq):
+                    acq()
+                try:
+                    snapshot_vals = list(mgr.loggerDict.values())
+                finally:
+                    if callable(rel):
+                        rel()
+                for item in snapshot_vals:
                     if isinstance(item, logging.Logger):
                         loggers.append(item)
         except Exception:
@@ -165,26 +222,37 @@ init -2 python:
 
         # 1. Основной путь: автономный ПК-коллектор (собирает локальные логи + бэкенд)
         if script_path:
+            desc_tmp_path = None
             try:
-                py_cmd = _mas_ai_find_python3_exe(root_dir)
+                py_cmd = [_mas_ai_br_safe_path(p) for p in _mas_ai_find_python3_exe(root_dir)]
+                safe_script = _mas_ai_br_safe_path(script_path)
+                safe_root = _mas_ai_br_safe_path(root_dir)
+                try:
+                    tf = tempfile.NamedTemporaryFile(prefix="em_br_desc_", suffix=".json", delete=False)
+                    desc_tmp_path = tf.name
+                    tf.write(json.dumps({"description": description}, ensure_ascii=False).encode("utf-8"))
+                    tf.close()
+                except Exception:
+                    desc_tmp_path = None
+                _b_url_b = backend_url.encode("utf-8", "ignore") if isinstance(backend_url, unicode) else str(backend_url)
+                _cat_u = category if isinstance(category, unicode) else unicode(str(category or "auto"), "utf-8", "ignore")
                 cmd = py_cmd + [
-                    script_path,
-                    "--game-dir", root_dir,
-                    "--backend-url", backend_url,
-                    "--category", str(category or "auto"),
-                    "--description", description.encode("utf-8"),
+                    safe_script,
+                    "--game-dir", safe_root,
+                    "--backend-url", _b_url_b,
+                    "--category", _cat_u.encode("ascii", "ignore") or "auto",
+                    "--description", description.encode("ascii", "ignore") if os.name == "nt" else description.encode("utf-8"),
                     "--no-open",
                     "--json-out",
                 ]
-                child_env = dict(os.environ)
-                child_env["PYTHONIOENCODING"] = "utf-8"
-                auth_hdr = _mas_ai_get_api_auth_header(backend_url)
-                if auth_hdr and auth_hdr.lower().startswith("bearer "):
-                    child_env["MONIKA_API_TOKEN"] = auth_hdr[7:].strip()
+                child_env = _mas_ai_br_sanitized_env()
+                if desc_tmp_path:
+                    child_env["EM_BUGREPORT_DESC_FILE"] = _mas_ai_br_safe_path(desc_tmp_path)
 
                 creation_flags = 0x08000000 if os.name == "nt" else 0
                 devnull_fh = None
                 proc = None
+                out_raw = ""
                 try:
                     try:
                         devnull_fh = open(os.devnull, "wb")
@@ -198,33 +266,38 @@ init -2 python:
                     if devnull_fh is not None:
                         popen_kwargs["stderr"] = devnull_fh
                     proc = subprocess.Popen(cmd, **popen_kwargs)
-                    deadline = time.time() + 18.0
-                    while proc.poll() is None and time.time() < deadline:
-                        time.sleep(0.15)
-                    if proc.poll() is None:
+                    comm_box = [""]
+                    def _drain_stdout():
+                        try:
+                            o_data, _e_data = proc.communicate()
+                            comm_box[0] = o_data or ""
+                        except Exception:
+                            comm_box[0] = ""
+                    reader_t = threading.Thread(target=_drain_stdout)
+                    reader_t.daemon = True
+                    reader_t.start()
+                    reader_t.join(18.0)
+                    if reader_t.is_alive():
                         try:
                             proc.terminate()
                         except Exception:
                             pass
-                    out_raw = ""
-                    try:
-                        out_raw = proc.stdout.read() if proc.stdout else ""
-                    except Exception:
-                        out_raw = ""
+                        reader_t.join(1.0)
+                    out_raw = comm_box[0]
                 finally:
-                    if proc is not None and getattr(proc, "stdout", None) is not None:
-                        try:
-                            proc.stdout.close()
-                        except Exception:
-                            pass
                     if proc is not None and proc.poll() is None:
                         try:
-                            proc.wait()
+                            proc.kill()
                         except Exception:
                             pass
                     if devnull_fh is not None:
                         try:
                             devnull_fh.close()
+                        except Exception:
+                            pass
+                    if desc_tmp_path and os.path.isfile(desc_tmp_path):
+                        try:
+                            os.remove(desc_tmp_path)
                         except Exception:
                             pass
                 if out_raw:
@@ -238,7 +311,11 @@ init -2 python:
                             data.setdefault("summary_markdown", data.get("summary_md") or u"")
                             return data
             except Exception:
-                pass
+                if desc_tmp_path and os.path.isfile(desc_tmp_path):
+                    try:
+                        os.remove(desc_tmp_path)
+                    except Exception:
+                        pass
 
         # 2. Фолбэк: прямой запрос к POST /api/diagnostics/bundle на бэкенде
         try:
@@ -304,7 +381,14 @@ init -2 python:
         if not url:
             return False
         try:
-            webbrowser.open(str(url))
+            u_str = url.encode("utf-8", "ignore") if isinstance(url, unicode) else str(url)
+            u_str = u_str.strip()
+            parsed = urlparse.urlsplit(u_str)
+            if (parsed.scheme or "").lower() not in ("http", "https"):
+                return False
+            if not parsed.netloc:
+                return False
+            webbrowser.open(u_str)
             return True
         except Exception:
             return False
@@ -355,6 +439,14 @@ init 15 python:
             return
         if not mas_inEVL("mas_ai_bugreport_wizard"):
             MASEventList.push("mas_ai_bugreport_wizard")
+        try:
+            renpy.end_interaction(True)
+        except renpy.display.core.EndInteraction:
+            raise
+        except renpy.game.CONTROL_EXCEPTIONS:
+            raise
+        except Exception:
+            pass
 
     if "mas_ai_bugreport_overlay" not in config.overlay_screens:
         config.overlay_screens.append("mas_ai_bugreport_overlay")
@@ -369,7 +461,7 @@ screen mas_ai_bugreport_overlay():
                 ypos 46
                 idle _mas_ai_submod_asset("bug_icon.png")
                 hover _mas_ai_submod_asset("bug_icon_hover.png")
-                action [Function(mas_ai_prepare_bugreport_wizard), Jump("ch30_loop")]
+                action Function(mas_ai_prepare_bugreport_wizard)
 
 
 screen mas_ai_bugreport_menu():

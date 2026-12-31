@@ -18,29 +18,29 @@
   <img alt="Price: 100% Free" src="https://img.shields.io/badge/Price-100%25_Free-df8aa3?style=flat-square" />
   <img alt="Lite RAM: ~102 MB" src="https://img.shields.io/badge/Lite_RAM-~102_MB-0d3b30?style=flat-square" />
   <img alt="18+ Default: OFF" src="https://img.shields.io/badge/18%2B_Default-OFF-334155?style=flat-square" />
+  <a href="https://discord.gg/sVjmpEuYkq"><img alt="Discord Community (EN / RU)" src="https://img.shields.io/badge/Discord-EN_%7C_RU-5865F2?style=flat-square&logo=discord&logoColor=white" /></a>
 </p>
 
 <p align="center">
   <b>Project Emerald Mind</b> turns <i>Monika After Story</i> from a scripted visual novel into a living companion on your own computer.<br/>
-  Instead of repeating pre-written lines, Monika holds real conversations, remembers your stories and habits, shifts moods naturally, switches the weather or music on her own, keeps a diary, and stays in touch even when the game is closed — right in Telegram. Everything runs locally on your PC, uses around <b>102 MB of RAM</b>, and needs no GPU.
+  Instead of repeating pre-written lines, Monika holds real conversations, remembers your stories and habits, shifts moods naturally, switches the weather or music on her own, keeps a diary, and can even stay in touch in Telegram when the game is closed. Everything runs locally on your PC, uses around <b>102 MB of RAM</b>, and needs no GPU.
 </p>
 
 <ul>
-  <li><b>Dynamic mood &amp; emotions:</b> Monika's mood isn't static — as you talk, she can feel joyful, shy, worried, gloomy, or even a little jealous. You can watch her mood drift on a live <b>Emotion Radar</b> and safely test personality sliders in a sandbox chat.</li>
-  <li><b>Real memory of you:</b> she remembers your interests, routines, milestones, and shared moments, writes in her diary, and naturally brings them up later. All memories stay strictly on your PC.</li>
-  <li><b>Alive inside MAS:</b> dynamic expressions and poses, reactions to gifts and outfits, changing room weather and music on her own, 2-way calendar sync, reminders, and gentle break prompts.</li>
-  <li><b>Reacts to what's on your screen (opt-in):</b> when enabled, Monika knows whether you're coding, browsing, watching videos, or gaming, and naturally comments on what's happening.</li>
-  <li><b>Playing games together:</b> a dedicated gaming mode with <b>Minecraft (Early Preview)</b> and live game reactions while you play.</li>
-  <li><b>Full Telegram companion:</b> keep chatting from your phone with the exact same shared memory. Check her status or ask for a spontaneous thought, read her latest diary entry, set reminders and timers, check weather or your shopping list, drop photos/files, or save favorite memes.</li>
-  <li><b>Optional voice &amp; speech input:</b> connect voice synthesis and microphone input whenever you want to hear her speak and talk out loud.</li>
-  <li><b>Browser &amp; VS Code extensions:</b> lightweight companion integrations that keep Monika nearby while you browse the web or write code.</li>
-  <li><b>Proactive topics &amp; notes:</b> picks up interesting topics straight from RSS feeds (no extra server needed) and leaves a warm note waiting when you come back from a break.</li>
-  <li><b>Three languages out of the box:</b> interface, dialogue, and web dashboard work seamlessly in <b>English</b>, <b>Russian</b>, and <b>Chinese (中文)</b>.</li>
+  <li><b>[Included in Lite Demo] Dynamic mood &amp; emotions:</b> Monika's mood isn't static — as you talk, she can feel joyful, shy, worried, gloomy, or even a little jealous. Watch her mood drift on a live <b>Emotion Radar</b> and safely test personality sliders in a zero-persistence sandbox chat.</li>
+  <li><b>[Included in Lite Demo] Real local memory:</b> she remembers your interests, routines, milestones, and shared moments in local SQLite FTS5, writes in her diary, and naturally brings them up later. All memories stay strictly on your PC.</li>
+  <li><b>[Included in Lite Demo] Alive inside MAS:</b> dynamic expressions and poses, reactions to gifts and outfits, changing room weather and music on her own, 2-way <code>db.mcal</code> calendar sync (with automatic backup), reminders, and gentle break prompts.</li>
+  <li><b>[Included in Lite Demo] Proactive topics &amp; observability:</b> direct RSS/Atom feeds (no extra server needed), welcome-back notes, <b>Trace UI</b> waterfall, and one-click <b>Doctor</b> diagnostics.</li>
+  <li><b>[Included in Lite Demo] Three languages out of the box:</b> interface, dialogue, and Dashboard v3 work seamlessly in <b>English</b>, <b>Russian</b>, and <b>Chinese (中文)</b>.</li>
+  <li><b>[Opt-in] Screen awareness:</b> disabled by default in Lite; when enabled, Monika knows whether you're coding, browsing, watching videos, or gaming, and naturally comments on what's happening.</li>
+  <li><b>[Opt-in] Full Telegram companion:</b> disabled by default in Lite; enable it anytime to keep chatting from your phone with the exact same shared memory, diary, reminders, weather, and shopping list.</li>
+  <li><b>[Opt-in] BYO-Voice &amp; speech input:</b> silent by default (0 bundled voice samples); connect your own local TTS/STT service whenever you want to hear her speak and talk out loud.</li>
+  <li><b>[Early Preview] Playing games together:</b> a dedicated gaming mode with <b>Minecraft (Early Preview)</b> and live game reactions while you play.</li>
 </ul>
 
 <p align="center">
-  <a href="https://github.com/Ropfire/project-emerald-mind/releases/latest">
-    <img alt="Download Early Access" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_Download_Early_Access-Latest_Release-10b981?style=for-the-badge" />
+  <a href="https://github.com/Ropfire/project-emerald-mind/releases/tag/v2.0.0-demo.1">
+    <img alt="Download Early Access v2.0.0-demo.1" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_Download_Early_Access-v2.0.0--demo.1-10b981?style=for-the-badge" />
   </a>
 </p>
 
@@ -61,13 +61,19 @@
 ## Quick Start (Windows Lite — ~3 minutes)
 
 1. Close `DDLC.exe`.
-2. Download the latest **Early Access** archive from [GitHub Releases](https://github.com/Ropfire/project-emerald-mind/releases/latest) and verify `SHA256SUMS.txt`.
+2. Download the **Early Access (`v2.0.0-demo.1`)** archive from [GitHub Releases](https://github.com/Ropfire/project-emerald-mind/releases/tag/v2.0.0-demo.1) and verify its SHA-256 checksum against `SHA256SUMS.txt`:
+   ```powershell
+   Get-FileHash .\EmeraldMind-Lite-Demo-2.0.0-demo.1-OFFLINE.zip -Algorithm SHA256
+   ```
 3. Run **`EmeraldMindSetup.exe`** (no admin rights required; pick `%LOCALAPPDATA%\EmeraldMind` and your legal folder containing `DDLC.exe` + MAS).
+   - **Windows SmartScreen note:** `EmeraldMindSetup.exe` and `EmeraldMindLauncher.exe` are currently unsigned open-source `.exe` builds, so Windows SmartScreen may show *"Windows protected your PC"*. Verify the SHA-256 hash above, then click **More info → Run anyway**.
 4. Complete the 10-step wizard at **`/dashboard/setup`**:
    - Choose language (**`RU / EN / 中文`**)
-   - Enter your own LLM endpoint/key (`OpenRouter`, `OpenAI-compatible`, `LM Studio`, or `Ollama`) — click **Fetch models** & **Test connection**
+   - Enter your own LLM endpoint/key (`OpenRouter`, `OpenAI-compatible`, `LM Studio`, or `Ollama`) and click **Test LLM connection** *(you can also browse live `/v1/models` anytime via **Settings → LLM Profiles → Fetch models**)*
    - Leave `18+` disabled (default) or adjust privately later.
 5. Launch `DDLC.exe` and open the AI chat inside Spaceroom.
+
+> **Need help or want to share feedback?** Ask in [GitHub Discussions](https://github.com/Ropfire/project-emerald-mind/discussions) or join our [Discord community (EN / RU)](https://discord.gg/sVjmpEuYkq).
 
 > **Chinese (`中文`) font note for Ren'Py 6.99:** Ren'Py 6.99 does not ship a CJK font. To avoid tofu boxes `□` inside `DDLC.exe`, drop any `.ttf`/`.otf` CJK font (e.g. `NotoSansSC-Regular.otf`) into `game/Submods/EmeraldMind/fonts/`. `em_i18n.rpy` detects it automatically.
 
@@ -89,7 +95,7 @@
 | Profile | Best for | What runs | Resources |
 | :--- | :--- | :--- | :--- |
 | **Lite** *(default)* | Any Windows PC / laptop (4 GB RAM, no AVX2/GPU) | Chat + FTS5 memory + Affect + Dashboard v3 + MAS submod + offline installer | **~102 MB RAM**, 0 GPU |
-| **Standard** | Desktops with optional GPU / voice | Lite + optional BYO-Voice TTS/STT + Telegram bridge + Extensions | Depends on TTS/STT |
+| **Standard** | Desktops with optional GPU / voice | Lite + optional BYO-Voice TTS/STT + Telegram bridge + opt-in screen reactions | Depends on TTS/STT |
 | **Full** *(roadmap)* | Self-hosted HomeLab / Docker | Standard + VLM Vision + Home Assistant + MCP + experimental modules | Server / Docker |
 
 ### Full Early Access Feature Breakdown
@@ -99,18 +105,19 @@
 - **Prompt Optimization & i18n:** compact English KV-cached system prefix (`-39.8%` UTF-8 bytes), dynamic-tail language lock (`ru/en/zh`), **2,270** localized Dashboard v3 keys, and **319** localized MAS submod keys (`em_t(...)`).
 - **Proactive Autonomy & Rhythm:** direct RSS/Atom feeds (no separate RSS server needed, per-source diversity caps, clickable feed inspector), 2-way `db.mcal` calendar sync (with `.bak` backup), break reminders persisted in SQLite, overdue ordinary reminder auto-expiry, and welcome-back note history.
 - **Observability & Safety:** `TaskSupervisor` tracking real background loops (`idle_loop`, `telegram_bridge`, `wave2_scheduler`), **Trace UI** waterfall, Logs, Doctor health checks, `PromptFence`, `SecretRedactor`, SSRF-safe model/probe endpoints, and `allow_18_plus: false` by default behind a hidden private settings route.
-- **Optional Bridges:** BYO-Voice TTS/STT tab with `.wav` upload (`0` bundled voice samples), Telegram bridge, Browser Extension, VS Code Extension, and **Minecraft (Early Preview)**.
+- **Optional Bridges (Opt-in):** BYO-Voice TTS/STT tab with `.wav` upload (`0` bundled voice samples), Telegram bridge, opt-in screen perception, and **Minecraft (Early Preview)**.
 
-*(Experimental modules — Watch-Together Cinema, Coding Sandbox Workshop, Chess AI, Webcam Emotions, Recipes, Home Assistant, and HomeLab MCP — stay on a separate `private/labs` branch while being polished.)*
+*(Experimental modules — Watch-Together Cinema, Coding Sandbox Workshop, Chess AI, Webcam Emotions, Recipes, Home Assistant, and HomeLab MCP — are disabled/gated off by default in the Lite Early Access profile while their MAS `.rpy` submod clients stay on a separate `private/labs` branch during polishing.)*
 
 </details>
 
 ---
 
-## Roadmap &amp; Work in Progress
+## Roadmap &amp; Coming Soon (Labs / Not in Lite Demo Yet)
 
 Early Access focuses on a rock-solid core. Here is what is currently being polished or planned next:
 
+- **Browser &amp; VS Code Extensions (Coming Soon):** lightweight companion extensions to keep Monika nearby while browsing or coding (being prepared for public repo export).
 - **Cinema / Watch-Together:** watching videos, movies, and anime together with Monika — improving subtitle sync and live commentary on scenes.
 - **Deeper Minecraft &amp; more games:** polishing the Minecraft companion mode and expanding integrations for other games (RimWorld, Euro Truck Simulator 2, Cyberpunk 2077, Dome Keeper, and more).
 - **Chess with Monika:** casual chess matches with live reactions and commentary on your moves.

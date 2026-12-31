@@ -1,0 +1,39 @@
+name: "🌐 Translation Bug / Ошибка перевода (RU / EN / 中文)"
+description: "Report typos, untranslated strings, or UI overflow in Dashboard v3 or EmeraldMind MAS submod / Опечатка, непереведённая строка или обрезка текста"
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Language / Язык"
+      options:
+        - "English (EN)"
+        - "Русский (RU)"
+        - "中文 (ZH)"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: "Where did it appear? / Где встретилась строка?"
+      options:
+        - "MAS Submod UI (em_i18n.rpy)"
+        - "Dashboard v3 / Setup Wizard"
+        - "README / Documentation"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: "Exact screen or menu / Точный экран или пункт меню"
+      placeholder: "e.g., Dashboard → Calibration Sandbox, or MAS Submod Settings"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Current text & suggested fix / Текущий текст и как лучше исправить"
+    validations:
+      required: true

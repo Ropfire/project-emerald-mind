@@ -52,13 +52,31 @@ init 10 python:
         return u_txt[:max_len]
 
     def _em_safe_change_language(lang):
+        lang_code = u"ru" if lang == "russian" else (u"zh" if lang in ("zh", "chinese", "schinese") else u"en")
         try:
             renpy.game.preferences.language = lang
+            persistent._em_ui_language = lang_code
             renpy.save_persistent()
         except Exception:
             pass
         try:
+            sdir = _em_get_submod_dir() if callable(getattr(store, "_em_get_submod_dir", None)) else None
+            if sdir:
+                pfile = os.path.join(sdir, "submod_prefs.json")
+                data = _em_load_submod_prefs() if callable(getattr(store, "_em_load_submod_prefs", None)) else {}
+                if not hasattr(data, "get"):
+                    data = {}
+                data["language"] = lang_code
+                with open(pfile, "wb") as fh:
+                    fh.write(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+                rt = _em_cfg_get_rt() if callable(getattr(store, "_em_cfg_get_rt", None)) else None
+                if rt is not None:
+                    rt.invalidate_json_cache(pfile)
+        except Exception:
+            pass
+        try:
             renpy.notify(em_t(u"ui.lang_saved", u"Язык сохранён и применится после перезапуска игры"))
+            renpy.restart_interaction()
         except Exception:
             pass
 
@@ -66,10 +84,11 @@ init 10 python:
         cleaned = _em_safe_str(city_text, 80)
         if not cleaned:
             return
-        persistent.mas_geolocation = cleaned
+        persistent._em_geolocation = cleaned
         renpy.save_persistent()
         try:
-            renpy.notify(em_t(u"ui.city_updated", u"Город для погоды обновлён: {city}").format(city=cleaned))
+            safe_city = mas_ai_prepare_for_renpy(cleaned)
+            renpy.notify(em_t(u"ui.city_updated", u"Город для погоды обновлён: {city}").format(city=safe_city))
         except Exception:
             pass
 
@@ -119,16 +138,32 @@ init 10 python:
     def _em_recall_monika_from_game():
         act_fn = getattr(store, "em_gp_recall_button_action", None)
         post_fn = getattr(store, "em_gp_post_recall", None)
-        if callable(act_fn):
-            try:
-                act_fn()
-            except Exception:
-                pass
         if callable(post_fn):
             try:
                 post_fn("settings_recall")
             except Exception:
                 pass
+        if callable(act_fn):
+            try:
+                act_fn()
+            except renpy.display.core.EndInteraction:
+                raise
+            except renpy.game.CONTROL_EXCEPTIONS:
+                raise
+            except Exception:
+                pass
+
+    def _em_open_spaceroom_chat_btn():
+        try:
+            if callable(getattr(store, "mas_ai_prepare_spaceroom_chat", None)):
+                store.mas_ai_prepare_spaceroom_chat()
+            renpy.end_interaction(True)
+        except renpy.display.core.EndInteraction:
+            raise
+        except renpy.game.CONTROL_EXCEPTIONS:
+            raise
+        except Exception:
+            pass
 
     def _em_input_tick():
         """Timer callback for em_input_screen: strictly returns None."""
@@ -141,7 +176,8 @@ init 10 python:
 
 screen em_setting_pane():
     python:
-        _city_disp = mas_ai_prepare_for_renpy(_em_safe_str(getattr(persistent, "mas_geolocation", u""), 60) or u"-")
+        _city_raw = getattr(persistent, "_em_geolocation", None) or getattr(persistent, "mas_geolocation", u"")
+        _city_disp = mas_ai_prepare_for_renpy(_em_safe_str(_city_raw, 60) or u"-")
         _backend_disp = mas_ai_prepare_for_renpy(_em_safe_str(em_backend_url(), 80))
         _voice_disp = em_t(u"ui.voice_on_short", u"ВКЛ") if bool(getattr(persistent, "_em_voice_enabled", False)) else em_t(u"ui.voice_silent_short", u"Silent")
 
@@ -177,7 +213,8 @@ screen em_setting():
         _min_min = int(getattr(persistent, "_em_proactive_interval_min", 600) or 600) // 60
         _max_min = int(getattr(persistent, "_em_proactive_interval_max", 1800) or 1800) // 60
         _wait_batch = (getattr(persistent, "_em_tts_prefetch_mode", "all_blocking") == "all_blocking")
-        _city_disp = mas_ai_prepare_for_renpy(_em_safe_str(getattr(persistent, "mas_geolocation", u""), 60) or u"-")
+        _city_raw = getattr(persistent, "_em_geolocation", None) or getattr(persistent, "mas_geolocation", u"")
+        _city_disp = mas_ai_prepare_for_renpy(_em_safe_str(_city_raw, 60) or u"-")
         _backend_disp = mas_ai_prepare_for_renpy(_em_safe_str(em_backend_url(), 80))
 
     modal True
@@ -355,7 +392,7 @@ screen mas_ai_interval_select():
             textbutton em_t(u"close", u"Закрыть") action Hide("mas_ai_interval_select")
 
 screen em_location_input():
-    default cur_city = _em_safe_str(getattr(persistent, "mas_geolocation", u""), 80)
+    default cur_city = _em_safe_str(getattr(persistent, "_em_geolocation", None) or getattr(persistent, "mas_geolocation", u""), 80)
     use em_confirm_dialog(em_t(u"ui.city_dialog_title", u"Город для прогноза погоды:"), ok_label=em_t(u"save", u"Сохранить"), cancel_label=em_t(u"cancel", u"Отмена"), ok_action=[Function(_em_set_weather_city, cur_city), Hide("em_location_input")], cancel_action=Hide("em_location_input")):
         input value ScreenVariableInputValue("cur_city") length 80
 
@@ -373,7 +410,7 @@ screen em_input_screen(prompt, use_return_button=False, return_button_prompt=Non
         _ret_lbl = return_button_prompt if (use_return_button and return_button_prompt is not None) else em_t(u"cancel", u"Отмена")
         _prompt_safe = mas_ai_prepare_for_renpy(prompt)
 
-    timer 0.35 repeat True action Function(_em_input_tick)
+    timer 0.35 repeat True action Function(_em_input_tick, _update_screens=False)
     key "K_ESCAPE" action Function(store.mas_ai_input_action_esc)
 
     vbox:
@@ -437,12 +474,12 @@ screen mas_ai_idle_chat_button():
     style_prefix "hkb"
     if renpy.get_screen("hkb_overlay"):
         if store.hkb_button.talk_enabled:
-            timer 0.6 repeat True action Function(mas_ai_tick_voice_inbox)
+            timer 0.6 repeat True action Function(mas_ai_tick_voice_inbox, _update_screens=False)
         vbox:
             xpos 0.05
             yanchor 1.0
             ypos 545
             if store.hkb_button.talk_enabled:
-                textbutton em_t(u"ui.ai_chat_btn", u"AI Чат") action [Function(mas_ai_prepare_spaceroom_chat), Jump("ch30_loop")]
+                textbutton em_t(u"ui.ai_chat_btn", u"AI Чат") action Function(_em_open_spaceroom_chat_btn)
             else:
                 textbutton em_t(u"ui.ai_chat_btn", u"AI Чат")

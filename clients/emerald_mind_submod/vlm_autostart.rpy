@@ -17,7 +17,20 @@ init 99 python:
     import tempfile as _mas_vlm_tempfile
     import time as _mas_vlm_time
 
-    _mas_ai_vlm_proc = None
+    try:
+        import em_runtime as _mas_vlm_rt
+    except ImportError:
+        _mas_vlm_rt = None
+
+    def _mas_ai_vlm_get_rt():
+        global _mas_vlm_rt
+        if _mas_vlm_rt is None:
+            try:
+                import em_runtime as _mas_vlm_rt
+            except ImportError:
+                return None
+        return _mas_vlm_rt
+
     _mas_ai_vlm_pid = None
     _mas_ai_vlm_owned_by_mas = False
 
@@ -35,18 +48,12 @@ init 99 python:
     def _mas_ai_win32_short_path(path_u):
         if _mas_vlm_os.name != "nt":
             return _mas_ai_vlm_to_mbcs(path_u)
-        try:
-            return path_u.encode("mbcs")
-        except Exception:
-            pass
-        try:
-            import ctypes
-            buf = ctypes.create_unicode_buffer(512)
-            res = ctypes.windll.kernel32.GetShortPathNameW(path_u, buf, 512)
-            if res > 0:
-                return buf.value.encode("ascii", "ignore")
-        except Exception:
-            pass
+        rt = _mas_ai_vlm_get_rt()
+        if rt is not None:
+            try:
+                return rt.get_winapi().get_short_path(path_u, buf_len=512)
+            except Exception:
+                pass
         return _mas_ai_vlm_to_mbcs(path_u)
 
     def _mas_ai_is_pid_alive(pid):
@@ -58,16 +65,19 @@ init 99 python:
             return False
         if _mas_vlm_os.name == "nt":
             try:
-                import ctypes
+                rt = _mas_ai_vlm_get_rt()
+                k32 = rt.get_winapi().kernel32 if rt is not None else None
+                if k32 is None:
+                    return False
                 SYNCHRONIZE = 0x00100000
                 WAIT_TIMEOUT = 0x00000102
-                h = ctypes.windll.kernel32.OpenProcess(SYNCHRONIZE, False, pid_int)
+                h = k32.OpenProcess(SYNCHRONIZE, 0, pid_int)
                 if not h:
                     return False
                 try:
-                    return ctypes.windll.kernel32.WaitForSingleObject(h, 0) == WAIT_TIMEOUT
+                    return k32.WaitForSingleObject(h, 0) == WAIT_TIMEOUT
                 finally:
-                    ctypes.windll.kernel32.CloseHandle(h)
+                    k32.CloseHandle(h)
             except Exception:
                 return False
         try:
@@ -143,7 +153,6 @@ init 99 python:
             repo_candidates.append(basedir)
         repo_candidates.append(_mas_vlm_os.path.join(user_home, u"project-emerald-mind"))
         repo_candidates.append(_mas_vlm_os.path.join(user_home, u"Projects", u"project-emerald-mind"))
-        repo_candidates.append(_mas_vlm_os.path.join(user_home, u"\u041f\u0440\u043e\u0435\u043a\u0442\u044b", u"\u041c\u043e\u043d\u044f)"))
 
         repo_root = None
         observer_script = None
@@ -171,13 +180,15 @@ init 99 python:
         return python_exe, repo_root, observer_script
 
     def _mas_ai_start_vlm_observer():
-        global _mas_ai_vlm_proc, _mas_ai_vlm_pid, _mas_ai_vlm_owned_by_mas
+        global _mas_ai_vlm_pid, _mas_ai_vlm_owned_by_mas
         if _mas_vlm_os.name != "nt":
             return False
 
-        if _mas_ai_vlm_proc is not None:
+        rt = _mas_ai_vlm_get_rt()
+        vlm_proc = rt.get_handle("vlm_proc", None) if rt is not None else None
+        if vlm_proc is not None:
             try:
-                if _mas_ai_vlm_proc.poll() is None:
+                if vlm_proc.poll() is None:
                     return True
             except Exception:
                 pass
@@ -224,9 +235,20 @@ init 99 python:
         if prev_pp:
             pp_parts.append(_mas_ai_vlm_to_mbcs(prev_pp))
 
+        _blocked_env = (
+            "MONIKA_API_TOKEN",
+            "MONIKA_TELEMETRY_TOKEN",
+            "OPENAI_API_KEY",
+            "DEEPSEEK_API_KEY",
+            "OPENROUTER_API_KEY",
+            "GEMINI_API_KEY",
+        )
         env = {}
         for k, v in _mas_vlm_os.environ.items():
             try:
+                ku = str(k).upper()
+                if ku in _blocked_env or ku.endswith("_SECRET") or ku.endswith("_TOKEN"):
+                    continue
                 kb = _mas_ai_vlm_to_mbcs(k)
                 vb = _mas_ai_vlm_to_mbcs(v)
                 env[kb] = vb
@@ -264,26 +286,18 @@ init 99 python:
         except Exception:
             startupinfo = None
 
-        log_fh = None
-        try:
-            log_fh = open(_mas_ai_vlm_log_file(), "wb")
-        except Exception:
-            log_fh = None
-
         try:
             popen_kwargs = {
                 "cwd": _mas_ai_win32_short_path(repo_root),
                 "env": env,
-                "close_fds": False,
+                "close_fds": True,
                 "creationflags": CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
             }
             if startupinfo is not None:
                 popen_kwargs["startupinfo"] = startupinfo
-            if log_fh is not None:
-                popen_kwargs["stdout"] = log_fh
-                popen_kwargs["stderr"] = _mas_vlm_subprocess.STDOUT
             proc = _mas_vlm_subprocess.Popen(cmd, **popen_kwargs)
-            _mas_ai_vlm_proc = proc
+            if rt is not None:
+                rt.set_handle("vlm_proc", proc)
             _mas_ai_vlm_pid = proc.pid
             _mas_ai_vlm_owned_by_mas = True
             try:
@@ -301,18 +315,14 @@ init 99 python:
             except Exception:
                 pass
             return False
-        finally:
-            if log_fh is not None:
-                try:
-                    log_fh.close()
-                except Exception:
-                    pass
 
     def _mas_ai_stop_vlm_observer(force=False):
-        global _mas_ai_vlm_proc, _mas_ai_vlm_pid, _mas_ai_vlm_owned_by_mas
+        global _mas_ai_vlm_pid, _mas_ai_vlm_owned_by_mas
         if _mas_vlm_os.name != "nt":
             return
 
+        rt = _mas_ai_vlm_get_rt()
+        vlm_proc = rt.get_handle("vlm_proc", None) if rt is not None else None
         own_pid = _mas_vlm_os.getpid()
         lock_pid, lock_parent, lock_owned = _mas_ai_read_vlm_lock()
         is_owned = bool(force or _mas_ai_vlm_owned_by_mas or (lock_owned and lock_parent and int(lock_parent) == int(own_pid)))
@@ -324,7 +334,7 @@ init 99 python:
             target_pid = int(lock_pid)
 
         # Only signal shutdown if this game instance started/owns the observer
-        if not target_pid and _mas_ai_vlm_proc is None:
+        if not target_pid and vlm_proc is None:
             return
 
         try:
@@ -337,20 +347,21 @@ init 99 python:
         except Exception:
             pass
 
-        # Give pc_observer up to ~1.2s to execute icon.stop() and clean up tray cleanly
-        deadline = _mas_vlm_time.time() + 1.2
+        # Bounded atexit wait (<= 0.3s) so game exit never hangs
+        deadline = _mas_vlm_time.time() + 0.3
         while _mas_vlm_time.time() < deadline:
-            if _mas_ai_vlm_proc is not None:
+            if vlm_proc is not None:
                 try:
-                    if _mas_ai_vlm_proc.poll() is not None:
+                    if vlm_proc.poll() is not None:
                         break
                 except Exception:
                     pass
             elif target_pid and not _mas_ai_is_pid_alive(target_pid):
                 break
-            _mas_vlm_time.sleep(0.1)
+            _mas_vlm_time.sleep(0.05)
 
-        _mas_ai_vlm_proc = None
+        if rt is not None:
+            rt.pop_handle("vlm_proc", None)
         _mas_ai_vlm_pid = None
 
     def mas_ai_toggle_autostart_vlm():
@@ -362,7 +373,11 @@ init 99 python:
         else:
             _mas_ai_stop_vlm_observer(force=True)
 
+    @store.mas_submod_utils.functionplugin("ch30_preloop", priority=-20)
+    def _mas_ai_vlm_on_preloop():
+        if "lint" not in getattr(_mas_vlm_sys, "argv", []):
+            if bool(getattr(persistent, "_mas_ai_autostart_vlm", True)):
+                _mas_ai_start_vlm_observer()
+
     if "lint" not in getattr(_mas_vlm_sys, "argv", []):
         atexit.register(_mas_ai_stop_vlm_observer)
-        if bool(getattr(persistent, "_mas_ai_autostart_vlm", True)):
-            _mas_ai_start_vlm_observer()

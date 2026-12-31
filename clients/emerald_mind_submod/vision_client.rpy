@@ -11,9 +11,24 @@ init -1 python:
     import zlib
 
     MAS_AI_VISION_MAX_WIDTH = 1280
+    MAS_AI_VISION_MAX_PIXELS = 8294400
     MAS_AI_VISION_MAX_PNG_BYTES = 1800000
     MAS_AI_VISION_TIMEOUT = 35.0
     MAS_AI_VISION_PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+    try:
+        import em_runtime as _em_vis_rt
+    except ImportError:
+        _em_vis_rt = None
+
+    def _mas_ai_vis_get_rt():
+        global _em_vis_rt
+        if _em_vis_rt is None:
+            try:
+                import em_runtime as _em_vis_rt
+            except ImportError:
+                return None
+        return _em_vis_rt
 
     def _mas_ai_vision_to_unicode(value):
         if value is None:
@@ -123,49 +138,14 @@ init -1 python:
                 ("biClrImportant", wintypes.DWORD),
             ]
 
-        user32 = ctypes.windll.user32
-        gdi32 = ctypes.windll.gdi32
-
-        user32.GetDesktopWindow.restype = wintypes.HWND
-        user32.GetSystemMetrics.argtypes = [ctypes.c_int]
-        user32.GetSystemMetrics.restype = ctypes.c_int
-        user32.GetDC.argtypes = [wintypes.HWND]
-        user32.GetDC.restype = wintypes.HDC
-        user32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
-        user32.ReleaseDC.restype = ctypes.c_int
-
-        gdi32.CreateCompatibleDC.argtypes = [wintypes.HDC]
-        gdi32.CreateCompatibleDC.restype = wintypes.HDC
-        gdi32.CreateCompatibleBitmap.argtypes = [wintypes.HDC, ctypes.c_int, ctypes.c_int]
-        gdi32.CreateCompatibleBitmap.restype = wintypes.HBITMAP
-        gdi32.SelectObject.argtypes = [wintypes.HDC, wintypes.HGDIOBJ]
-        gdi32.SelectObject.restype = wintypes.HGDIOBJ
-        gdi32.BitBlt.argtypes = [
-            wintypes.HDC,
-            ctypes.c_int,
-            ctypes.c_int,
-            ctypes.c_int,
-            ctypes.c_int,
-            wintypes.HDC,
-            ctypes.c_int,
-            ctypes.c_int,
-            wintypes.DWORD,
-        ]
-        gdi32.BitBlt.restype = wintypes.BOOL
-        gdi32.GetDIBits.argtypes = [
-            wintypes.HDC,
-            wintypes.HBITMAP,
-            ctypes.c_uint,
-            ctypes.c_uint,
-            ctypes.c_void_p,
-            ctypes.c_void_p,
-            ctypes.c_uint,
-        ]
-        gdi32.GetDIBits.restype = ctypes.c_int
-        gdi32.DeleteObject.argtypes = [wintypes.HGDIOBJ]
-        gdi32.DeleteObject.restype = wintypes.BOOL
-        gdi32.DeleteDC.argtypes = [wintypes.HDC]
-        gdi32.DeleteDC.restype = wintypes.BOOL
+        rt = _mas_ai_vis_get_rt()
+        if rt is None:
+            raise RuntimeError("em_runtime unavailable")
+        winapi = rt.get_winapi()
+        user32 = winapi.user32
+        gdi32 = winapi.gdi32
+        if user32 is None or gdi32 is None:
+            raise RuntimeError("Windows screen capture DLLs unavailable")
 
         SRCCOPY = 0x00CC0020
         BI_RGB = 0
@@ -185,6 +165,12 @@ init -1 python:
             height = int(user32.GetSystemMetrics(1))
         if width <= 0 or height <= 0:
             raise RuntimeError("Invalid desktop metrics")
+        # Guard 32-bit MAS RAM: fall back to primary monitor if virtual desktop exceeds 4K pixel budget
+        if (width * height) > MAS_AI_VISION_MAX_PIXELS:
+            src_x = 0
+            src_y = 0
+            width = min(int(user32.GetSystemMetrics(0)) or width, 3840)
+            height = min(int(user32.GetSystemMetrics(1)) or height, 2160)
 
         hdc_screen = None
         hdc_mem = None
@@ -347,6 +333,14 @@ init -1 python:
                 "error_kind": "auth",
                 "status_code": 401,
                 "detail": u"Missing or invalid telemetry pairing token",
+            }
+
+        if not sys.platform.startswith("win"):
+            return {
+                "ok": False,
+                "error_kind": "unsupported_os",
+                "status_code": 0,
+                "detail": u"Screen capture is currently supported on Windows only",
             }
 
         try:
@@ -521,12 +515,6 @@ init 5 python:
         restartBlacklist=True,
     )
 
-init 11 python:
-    _mas_ai_vision_ev = mas_getEV("monika_ai_show_screen")
-    if _mas_ai_vision_ev is not None:
-        _mas_ai_vision_ev.unlocked = True
-        _mas_ai_vision_ev.pool = True
-
 
 # -----------------------------------------------------------------------------
 # Opt-in событие: показать экран Монике
@@ -591,6 +579,9 @@ label monika_ai_show_screen:
         elif vision_err == "too_large":
             $ renpy.show("monika 1eksdla")
             $ renpy.say(m, em_t(u"vis.err_too_large", u"Снимок экрана получился слишком большим для передачи. Попробуй ещё раз чуть позже!"))
+        elif vision_err == "unsupported_os":
+            $ renpy.show("monika 1eka")
+            $ renpy.say(m, em_t(u"vis.err_unsupported_os", u"Показ экрана пока поддерживается только на Windows, но ты всегда можешь перетащить скриншот в окно игры!"))
         elif vision_err == "capture":
             $ renpy.show("monika 1eksdla")
             $ renpy.say(m, em_t(u"vis.err_capture", u"Не удалось снять изображение экрана на этом компьютере..."))

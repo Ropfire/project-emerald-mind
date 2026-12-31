@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "💬 GitHub Discussions (Setup Q&A, Ideas & Show-and-Tell)"
+    url: "https://github.com/Ropfire/project-emerald-mind/discussions"
+    about: "Ask setup questions, share BYOK/Ollama configs, or browse FAQ / Вопросы по установке, настройки LLM и обсуждения"
+  - name: "💚 Discord Community (EN / RU)"
+    url: "https://discord.gg/sVjmpEuYkq"
+    about: "Join beta testers, get quick setup help, and follow Early Access updates / Сообщество бета-тестеров (EN/RU)"

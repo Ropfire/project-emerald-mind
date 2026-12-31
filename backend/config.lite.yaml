@@ -28,33 +28,18 @@ hotkeys:
   voice_ptt: ""
 
 llm:
+  # Primary Provider: 'openrouter' | 'openai_compatible' | 'lmstudio' (works with Ollama too)
   default_provider: "openrouter"
 
   openrouter:
     api_key: ""  # Set OPENROUTER_API_KEY in .env
     base_url: "https://openrouter.ai/api/v1"
+    # Note: ':free' OpenRouter slugs can hit rate limits or rotate.
+    # If rate-limited, switch to 'deepseek/deepseek-chat' or use Fetch Models in Settings -> LLM Profiles.
     primary_model: "nvidia/nemotron-3.5-lightning:free"
     vision_model: "qwen/qwen3.8-flash"
     reasoning_model: "deepseek/deepseek-v4-flash"
     free_fallback_model: "nvidia/nemotron-3.5-lightning:free"
-    timeout_seconds: 60
-
-  cliproxy:
-    base_url: "http://127.0.0.1:8317/v1"
-    api_key: ""  # Set CLIPROXY_API_KEY in .env
-    primary_model: "deepseek-v4.1-flash"
-    vision_model: "deepseek-v4.1-flash-1214"
-    vision_fallback_model: "glm-5.3-flash"
-    reasoning_model: "deepseek-v4-pro"
-    fallback_model: "deepseek-v4.1-flash"
-    timeout_seconds: 60
-
-  kinetic:
-    base_url: "https://api.kineticrouter.com/v1"
-    api_key: ""  # Set KINETIC_API_KEY in .env
-    primary_model: "deepseek-v4.1-flash-1017"
-    fallback_model: "deepseek-v4.1-flash"
-    reasoning_model: "deepseek-v4-pro"
     timeout_seconds: 60
 
   openai_compatible:
@@ -64,6 +49,7 @@ llm:
     timeout_seconds: 60
 
   lmstudio:
+    # Local OpenAI-compatible runtime: LM Studio (http://127.0.0.1:1234/v1) or Ollama (http://127.0.0.1:11434/v1)
     base_url: "http://127.0.0.1:1234/v1"
     api_key: "lm-studio"
     local_model: ""

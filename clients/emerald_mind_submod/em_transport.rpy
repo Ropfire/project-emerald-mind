@@ -12,16 +12,37 @@ init -4 python:
     except ImportError:
         _em_lib = None
 
+    try:
+        import em_runtime as _em_tr_rt
+    except ImportError:
+        _em_tr_rt = None
+
+    def _em_tr_get_rt():
+        global _em_tr_rt
+        if _em_tr_rt is None:
+            try:
+                import em_runtime as _em_tr_rt
+            except ImportError:
+                return None
+        return _em_tr_rt
+
+    def _em_tr_dlg_cond():
+        rt = _em_tr_get_rt()
+        if rt is None:
+            return None
+        cond = rt.get_handle("dlg_sync_cond", None)
+        if cond is None:
+            cond = threading.Condition(rt.get_lock("dlg_sync"))
+            rt.set_handle("dlg_sync_cond", cond)
+        return cond
+
     store._mas_ai_dialogue_active = False
     store._mas_ai_dialogue_source = None
     store._mas_ai_thinking_detail = u""
     store._mas_ai_thinking_aborted = False
     store._em_transport_busy = False
-    store._em_stream_box_queue = []
-    store._em_stream_lock = threading.Lock()
 
     _em_thinking_box = [u""]
-    _em_active_worker = None
     _em_thinking_tick_seen = [u""]
 
     _EM_DIALOGUE_EVENT_LABELS = (
@@ -71,29 +92,33 @@ init -4 python:
         if source == "player":
             store._mas_ai_unread_delivery_queued = False
 
-    _em_dlg_sync_lock = threading.Lock()
-    _em_dlg_sync_cond = threading.Condition(_em_dlg_sync_lock)
     _em_dlg_desired = [None]
     _em_dlg_seq = [int(time.time() * 1000)]
     _em_dlg_flushed_seq = [_em_dlg_seq[0]]
     _em_dlg_worker_started = [False]
 
     def _em_dlg_sync_loop():
+        cond = _em_tr_dlg_cond()
+        if cond is None:
+            return
         while True:
-            with _em_dlg_sync_cond:
+            with cond:
                 while _em_dlg_desired[0] is None:
-                    _em_dlg_sync_cond.wait()
+                    cond.wait()
                 item = _em_dlg_desired[0]
                 _em_dlg_desired[0] = None
             em_http_request("POST", "/api/notifications/dialogue-state", {"active": bool(item[0]), "source": item[1], "seq": int(item[2])}, timeout=3.0)
-            with _em_dlg_sync_cond:
+            with cond:
                 if item[2] > _em_dlg_flushed_seq[0]:
                     _em_dlg_flushed_seq[0] = item[2]
-                _em_dlg_sync_cond.notifyAll()
+                cond.notifyAll()
 
     def mas_ai_notify_dialogue_state_async(active, source=None):
         try:
-            with _em_dlg_sync_cond:
+            cond = _em_tr_dlg_cond()
+            if cond is None:
+                return
+            with cond:
                 _em_dlg_seq[0] += 1
                 _em_dlg_desired[0] = (bool(active), source, _em_dlg_seq[0])
                 if not _em_dlg_worker_started[0]:
@@ -101,20 +126,23 @@ init -4 python:
                     t = threading.Thread(target=_em_dlg_sync_loop)
                     t.daemon = True
                     t.start()
-                _em_dlg_sync_cond.notifyAll()
+                cond.notifyAll()
         except Exception:
             pass
 
     def mas_ai_flush_dialogue_state_sync(timeout=1.5):
         try:
+            cond = _em_tr_dlg_cond()
+            if cond is None:
+                return True
             deadline = time.time() + max(0.05, float(timeout))
-            with _em_dlg_sync_cond:
+            with cond:
                 target_seq = _em_dlg_seq[0]
                 while _em_dlg_flushed_seq[0] < target_seq:
                     rem = deadline - time.time()
                     if rem <= 0:
                         return False
-                    _em_dlg_sync_cond.wait(rem)
+                    cond.wait(rem)
             return True
         except Exception:
             return False
@@ -192,7 +220,7 @@ init -4 python:
         ctx = {}
         if win_snap:
             ctx["client_telemetry"] = win_snap
-        geo = getattr(persistent, "mas_geolocation", None)
+        geo = getattr(persistent, "_em_geolocation", None) or getattr(persistent, "mas_geolocation", None)
         if geo and em_to_unicode(geo).strip():
             ctx["geolocation"] = em_to_unicode(geo).strip()[:80]
         ctx["use_tools"] = bool(getattr(persistent, "_em_tools_enabled", True))
@@ -281,13 +309,10 @@ init -4 python:
                 lbl = _em_format_status_label(raw_lbl)
                 if lbl:
                     _em_thinking_box[0] = lbl
-                    store._mas_ai_thinking_detail = lbl
                     if callable(on_status):
                         on_status(lbl)
             elif evt_name == "box_ready":
                 collected["boxes"].append(evt_data)
-                with store._em_stream_lock:
-                    store._em_stream_box_queue.append(evt_data)
                 if callable(on_box):
                     on_box(evt_data)
             elif evt_name == "actions":
@@ -299,15 +324,18 @@ init -4 python:
         def _cancelled():
             return bool(getattr(store, "_mas_ai_thinking_aborted", False))
 
-        with store._em_stream_lock:
-            store._em_stream_box_queue = []
-
         allow_fallback = True
         if _em_lib is not None and hasattr(_em_lib, "stream_chat_sse"):
             try:
                 res = _em_lib.stream_chat_sse(base_url, payload, headers, _on_event, timeout_connect=5.0, timeout_read=690.0, cancel_check=_cancelled)
                 if hasattr(res, "get") and not res.get("fallback_needed", False) and (collected["boxes"] or collected["done"]):
                     done_data = collected["done"] if hasattr(collected["done"], "get") else {}
+                    is_partial = bool(collected["boxes"] and not collected["done"])
+                    if is_partial:
+                        try:
+                            store.mas_submod_utils.submod_log.warning("SSE stream ended after {} box(es) without done frame".format(len(collected["boxes"])))
+                        except Exception:
+                            pass
                     segs = collected["boxes"] or done_data.get("segments") or []
                     resp_txt = done_data.get("response") or u" ".join(em_to_unicode(b.get("text")) for b in segs if hasattr(b, "get"))
                     first_expr = "1eua"
@@ -324,6 +352,7 @@ init -4 python:
                             "pending_approvals": collected["pending_approvals"] or done_data.get("pending_approvals") or [],
                             "milestone_affection_gain": done_data.get("milestone_affection_gain", 0),
                             "streamed": True,
+                            "partial": is_partial,
                         }
                 if hasattr(res, "get") and not res.get("fallback_needed", True):
                     allow_fallback = False
@@ -345,41 +374,29 @@ init -4 python:
         return _em_format_chat_response(data, streamed=False) if (200 <= code < 300) else None
 
     def _mas_ai_post_chat_worker(message, request_id=None, extra_context=None):
-        store._em_transport_busy = True
-        try:
-            return em_send_chat_stream(message, request_id=request_id, extra_context=extra_context)
-        finally:
-            store._em_transport_busy = False
-            try: renpy.restart_interaction()
-            except Exception: pass
+        return em_send_chat_stream(message, request_id=request_id, extra_context=extra_context)
 
     def _mas_ai_get_proactive_thought_worker(manual=False):
-        store._em_transport_busy = True
-        try:
-            p_min = max(60, int(getattr(persistent, "_em_proactive_interval_min", 600) or 600))
-            p_max = max(p_min, int(getattr(persistent, "_em_proactive_interval_max", 1800) or 1800))
-            extra = {"proactive_interval_min_sec": p_min, "proactive_interval_max_sec": p_max}
-            if manual:
-                extra["force_window_tact_bypass"], extra["manual_trigger"] = True, True
-            payload = em_build_chat_payload(message=None, extra_context=extra, stream=False)
-            payload.pop("message", None)
-            if manual:
-                payload["reason"] = "manual"
-            code, data = em_http_request("POST", "/api/proactive", payload, timeout=690.0)
-            if not (200 <= code < 300):
-                return None
-            if getattr(store, "_mas_ai_thinking_aborted", False) or getattr(store, "_mas_ai_dialogue_source", None) == "player":
-                return None
-            fmt = _em_format_chat_response(data, streamed=False)
-            if fmt is not None:
-                return fmt
-            if hasattr(data, "get") and data.get("suppressed"):
-                return {"response": u"", "suppressed": True, "suppressed_reason": em_to_unicode(data.get("suppressed_reason") or u""), "retry_after_sec": data.get("retry_after_sec")}
+        p_min = max(60, int(getattr(persistent, "_em_proactive_interval_min", 600) or 600))
+        p_max = max(p_min, int(getattr(persistent, "_em_proactive_interval_max", 1800) or 1800))
+        extra = {"proactive_interval_min_sec": p_min, "proactive_interval_max_sec": p_max}
+        if manual:
+            extra["force_window_tact_bypass"], extra["manual_trigger"] = True, True
+        payload = em_build_chat_payload(message=None, extra_context=extra, stream=False)
+        payload.pop("message", None)
+        if manual:
+            payload["reason"] = "manual"
+        code, data = em_http_request("POST", "/api/proactive", payload, timeout=690.0)
+        if not (200 <= code < 300):
             return None
-        finally:
-            store._em_transport_busy = False
-            try: renpy.restart_interaction()
-            except Exception: pass
+        if getattr(store, "_mas_ai_thinking_aborted", False) or getattr(store, "_mas_ai_dialogue_source", None) == "player":
+            return None
+        fmt = _em_format_chat_response(data, streamed=False)
+        if fmt is not None:
+            return fmt
+        if hasattr(data, "get") and data.get("suppressed"):
+            return {"response": u"", "suppressed": True, "suppressed_reason": em_to_unicode(data.get("suppressed_reason") or u""), "retry_after_sec": data.get("retry_after_sec")}
+        return None
 
     def _mas_ai_thinking_status_dd(st, at):
         cur = em_to_unicode(_em_thinking_box[0] or getattr(store, "_mas_ai_thinking_detail", u"") or em_t(u"tr.status_thinking", u"подбирает слова..."))
@@ -389,10 +406,13 @@ init -4 python:
 
     def _mas_ai_thinking_tick():
         """Screen timer callback: MUST return None while waiting; end_interaction raises EndInteraction."""
+        if hasattr(store, "mas_ai_drain_main_queue"):
+            store.mas_ai_drain_main_queue()
         if getattr(store, "_mas_ai_thinking_aborted", False):
             renpy.end_interaction(False)
             return None
-        w = _em_active_worker
+        rt = _em_tr_get_rt()
+        w = rt.get_handle("active_thinking_worker") if rt is not None else None
         if w is not None and not w.is_alive():
             renpy.end_interaction(True)
             return None
@@ -412,27 +432,31 @@ init -4 python:
         renpy.end_interaction(False)
 
     def mas_ai_call_with_thinking(target_func, *args, **kwargs):
-        global _em_active_worker
         show_delay = float(kwargs.pop("_show_delay", 0.0) or 0.0)
         store._mas_ai_thinking_aborted = False
         store._em_transport_busy = True
+        rt = _em_tr_get_rt()
         worker = MasAiWorkerThread(target_func, args=args, kwargs=kwargs)
         try:
             _em_thinking_box[0] = store._mas_ai_thinking_detail = _em_thinking_tick_seen[0] = em_t(u"tr.status_thinking", u"подбирает слова...")
-            _em_active_worker = worker
+            if rt is not None:
+                rt.set_handle("active_thinking_worker", worker)
             worker.start()
             if show_delay > 0.0:
                 worker.join(show_delay)
             while worker.is_alive() and not getattr(store, "_mas_ai_thinking_aborted", False):
                 try:
                     renpy.call_screen("mas_ai_thinking")
+                except renpy.game.CONTROL_EXCEPTIONS:
+                    raise
                 except Exception:
                     try: renpy.show_screen("mas_ai_thinking")
                     except Exception: pass
                     renpy.pause(0.15, hard=True)
             return None if getattr(store, "_mas_ai_thinking_aborted", False) else worker.result
         finally:
-            _em_active_worker = None
+            if rt is not None:
+                rt.pop_handle("active_thinking_worker", None)
             store._em_transport_busy = False
             _em_thinking_box[0] = store._mas_ai_thinking_detail = _em_thinking_tick_seen[0] = u""
             try:

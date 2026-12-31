@@ -6,10 +6,10 @@ init -10 python:
     def em_ui_is_dark():
         """Return True when MAS dark mode is active."""
         try:
-            fn = getattr(store, "mas_isNightNow", None)
-            mg = getattr(store, "mas_gui", None)
+            mg = getattr(store, "mas_globals", None)
             if mg is not None and getattr(mg, "dark_mode", None) is not None:
                 return bool(mg.dark_mode)
+            fn = getattr(store, "mas_isNightNow", None)
             if callable(fn) and getattr(persistent, "_mas_dark_mode_enabled", None) is None:
                 return bool(fn())
         except Exception:
@@ -80,13 +80,13 @@ init -1:
     style em_check_button is check_button:
         padding (28, 4, 4, 4)
 
-    style em_check_button_dark is check_button_dark:
+    style em_check_dark_button is check_button_dark:
         padding (28, 4, 4, 4)
 
     style em_check_button_text is check_button_text:
         size 20
 
-    style em_check_button_text_dark is check_button_text_dark:
+    style em_check_dark_button_text is check_button_text_dark:
         size 20
 
     style em_tooltip_text is main_menu_version:

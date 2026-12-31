@@ -991,6 +991,28 @@ init -120 python:
 
     def em_get_language():
         try:
+            p_lang = getattr(persistent, "_em_ui_language", None)
+            if p_lang:
+                cand_p = unicode(p_lang).strip().lower()
+                if cand_p in EM_SUPPORTED_LANGUAGES:
+                    return cand_p
+        except Exception:
+            pass
+        try:
+            r_prefs = getattr(getattr(renpy, "game", None), "preferences", None)
+            if r_prefs is not None and hasattr(r_prefs, "language"):
+                rl = r_prefs.language
+                if rl is not None:
+                    rl_low = unicode(rl).strip().lower()
+                    if rl_low.startswith(u"ru"):
+                        return u"ru"
+                    if rl_low.startswith(u"zh") or u"chinese" in rl_low:
+                        return u"zh"
+                    if rl_low.startswith(u"en"):
+                        return u"en"
+        except Exception:
+            pass
+        try:
             prefs = _em_load_submod_prefs()
         except Exception:
             prefs = {}

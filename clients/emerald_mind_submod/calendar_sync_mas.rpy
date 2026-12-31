@@ -7,9 +7,24 @@ default persistent._em_cal_day_details = {}
 
 init 1015 python:
     import datetime as _emcal_dt
+    import json as _emcal_json
     import os as _emcal_os
     import shutil as _emcal_shutil
     import threading as _emcal_th
+
+    try:
+        import em_runtime as _emcal_rt
+    except ImportError:
+        _emcal_rt = None
+
+    def _em_cal_get_rt():
+        global _emcal_rt
+        if _emcal_rt is None:
+            try:
+                import em_runtime as _emcal_rt
+            except ImportError:
+                return None
+        return _emcal_rt
 
     def _em_cal_collect_calendar_snapshot():
         """Read-only collector for persistent._mas_player_bday, first_session, mas_calendar, _mas_evl_last_seen."""
@@ -95,16 +110,62 @@ init 1015 python:
             return u"{0}  {1}".format(t_rng, label)
         return label
 
-    def em_cal_apply_calendar_sync():
-        """Strictly opt-in Backend -> MAS db.mcal sync with compact day count and full popup details."""
+    def _em_cal_atomic_save_db(cal_obj):
+        """Atomically write db.mcal via db.mcal.tmp + flush/fsync + backup + replace on main thread."""
+        savedir = getattr(config, "savedir", None)
+        encoder = getattr(store, "CustomEncoder", None)
+        if not savedir or encoder is None:
+            return False
+        mcal_path = _emcal_os.path.join(savedir, "db.mcal")
+        tmp_path = _emcal_os.path.join(savedir, "db.mcal.tmp")
+        bak_path = mcal_path + ".bak"
+        try:
+            if _emcal_os.path.isfile(mcal_path):
+                _emcal_shutil.copy2(mcal_path, bak_path)
+            raw = _emcal_json.dumps(cal_obj.calendar_database, cls=encoder)
+            if isinstance(raw, unicode):
+                raw = raw.encode("utf-8")
+            with open(tmp_path, "wb") as fh:
+                fh.write(raw)
+                fh.flush()
+                try:
+                    _emcal_os.fsync(fh.fileno())
+                except Exception:
+                    pass
+            try:
+                if _emcal_os.path.isfile(mcal_path):
+                    _emcal_os.remove(mcal_path)
+                _emcal_os.rename(tmp_path, mcal_path)
+            except Exception:
+                _emcal_shutil.copy2(tmp_path, mcal_path)
+                try:
+                    _emcal_os.remove(tmp_path)
+                except Exception:
+                    pass
+            return True
+        except Exception as save_err:
+            try:
+                store.mas_submod_utils.submod_log.warning("em_cal atomic db.mcal save failed: {0}".format(save_err))
+            except Exception:
+                pass
+            return False
+
+    def em_cal_fetch_calendar_sync():
+        """Worker-safe HTTP fetch of calendar sync payload (no store/persistent/db.mcal mutations)."""
+        code, data = em_http_request("GET", "/api/proactive/calendar/mas-sync", timeout=4.0)
+        if not (200 <= code < 300) or not hasattr(data, "get") or not data.get("enabled"):
+            return None
+        return data
+
+    def _em_cal_apply_fetched_data_main(data):
+        """Main-thread-only application of fetched calendar sync data to mas_calendar and db.mcal."""
         try:
             _em_cal_install_calendar_popup_hook()
         except Exception:
             pass
         if not bool(getattr(persistent, "_em_write_mas_mcal", False)):
             return {"status": "opt_in_disabled"}
-        code, data = em_http_request("GET", "/api/proactive/calendar/mas-sync", timeout=4.0)
-        if not (200 <= code < 300) or not hasattr(data, "get") or not data.get("enabled"):
+        if not hasattr(data, "get") or not data.get("enabled"):
             return {"status": "backend_disabled"}
 
         cal_obj = getattr(store, "mas_calendar", None)
@@ -136,7 +197,6 @@ init 1015 python:
                         del evs[k]
                         removed += 1
 
-        # Group events by (year_tuple, month, day): compact grid count + full timed popup details
         grouped = {}
         details_store = {}
         for item in (data.get("events") or []):
@@ -196,16 +256,29 @@ init 1015 python:
             pass
 
         if removed or added:
-            try:
-                encoder = getattr(store, "CustomEncoder", None)
-                if encoder is not None:
-                    cal_obj.saveCalendarDatabase(encoder)
-            except Exception as save_err:
-                try:
-                    store.mas_submod_utils.submod_log.warning("em_cal_apply_calendar_sync save failed: {0}".format(save_err))
-                except Exception:
-                    pass
+            _em_cal_atomic_save_db(cal_obj)
         return {"status": "synced", "removed": removed, "added": added, "detail_days": len(details_store)}
+
+    def em_cal_apply_calendar_sync():
+        """Main-thread opt-in Backend -> MAS db.mcal sync."""
+        if not bool(getattr(persistent, "_em_write_mas_mcal", False)):
+            return {"status": "opt_in_disabled"}
+        data = em_cal_fetch_calendar_sync()
+        if data is None:
+            return {"status": "backend_disabled"}
+        return _em_cal_apply_fetched_data_main(data)
+
+    @store.mas_submod_utils.functionplugin("ch30_loop", priority=-140)
+    def _em_cal_drain_pending_main():
+        rt = _em_cal_get_rt()
+        if rt is None:
+            return
+        pending = rt.pop_handle("cal_pending_sync_data", None)
+        if pending is not None:
+            try:
+                _em_cal_apply_fetched_data_main(pending)
+            except Exception:
+                pass
 
     def _em_cal_lookup_day_details(year, month, day):
         dmap = getattr(persistent, "_em_cal_day_details", None)
@@ -234,14 +307,20 @@ init 1015 python:
             try:
                 if getattr(self, "can_select_date", False):
                     return
+                cal_mod = getattr(store, "mas_calendar", None)
+                min_y = int(getattr(cal_mod, "MIN_GLITCH_YEAR", 1900))
+                max_y = int(getattr(cal_mod, "MAX_GLITCH_YEAR", 3000))
+                sel_year = int(getattr(self, "selected_year", 0) or 0)
+                if not (min_y < sel_year < max_y):
+                    return
                 dates_list = getattr(self, "dates", None) or []
                 btns_list = getattr(self, "day_buttons", None) or []
                 events_month = self.database.get(self.selected_month) if hasattr(getattr(self, "database", None), "get") else None
                 for idx in range(min(len(dates_list), len(btns_list))):
                     c_date = dates_list[idx]
-                    if c_date.month != self.selected_month:
+                    if c_date is None or getattr(c_date, "month", None) != self.selected_month:
                         continue
-                    extra_lines = _em_cal_lookup_day_details(self.selected_year, c_date.month, c_date.day)
+                    extra_lines = _em_cal_lookup_day_details(sel_year, c_date.month, c_date.day)
                     if not extra_lines:
                         continue
                     combined = []
@@ -297,10 +376,10 @@ init 1015 python:
             pass
         if _em_cal_sync_busy:
             return
+        _em_cal_sync_busy = True
 
         def _sync_worker():
-            global _em_cal_sync_busy
-            _em_cal_sync_busy = True
+            rt = _em_cal_get_rt()
             try:
                 em_http_request(
                     "POST",
@@ -309,43 +388,52 @@ init 1015 python:
                     timeout=4.0,
                 )
                 if new_val:
-                    em_cal_apply_calendar_sync()
+                    fetched = em_cal_fetch_calendar_sync()
+                    if fetched is not None and rt is not None:
+                        rt.set_handle("cal_pending_sync_data", fetched)
             except Exception:
                 pass
             finally:
-                _em_cal_sync_busy = False
-                try:
-                    renpy.restart_interaction()
-                except Exception:
-                    pass
+                if rt is not None:
+                    rt.enqueue_main("set_store", {"_em_cal_sync_busy": False})
 
         t = _emcal_th.Thread(target=_sync_worker)
         t.daemon = True
         t.start()
 
-    def _em_cal_on_ch30_init():
+    def _em_cal_on_ch30_preloop():
+        global _em_cal_sync_busy
+        if _em_cal_sync_busy:
+            return
+        _em_cal_sync_busy = True
+        write_enabled = bool(getattr(persistent, "_em_write_mas_mcal", False))
+        snap = _em_cal_collect_calendar_snapshot()
+
         def _boot_worker():
-            global _em_cal_sync_busy
-            _em_cal_sync_busy = True
+            rt = _em_cal_get_rt()
             try:
-                em_cal_send_heartbeat(focused=True)
-                if bool(getattr(persistent, "_em_write_mas_mcal", False)):
-                    em_cal_apply_calendar_sync()
+                em_http_request(
+                    "POST",
+                    "/api/proactive/mas-heartbeat",
+                    {"running": True, "focused": True, "calendar_snapshot": snap},
+                    timeout=4.0,
+                )
+                if write_enabled:
+                    fetched = em_cal_fetch_calendar_sync()
+                    if fetched is not None and rt is not None:
+                        rt.set_handle("cal_pending_sync_data", fetched)
             except Exception:
                 pass
             finally:
-                _em_cal_sync_busy = False
-                try:
-                    renpy.restart_interaction()
-                except Exception:
-                    pass
+                if rt is not None:
+                    rt.enqueue_main("set_store", {"_em_cal_sync_busy": False})
 
         t = _emcal_th.Thread(target=_boot_worker)
         t.daemon = True
         t.start()
 
     try:
-        store.mas_submod_utils.registerFunction("ch30_init", _em_cal_on_ch30_init)
+        store.mas_submod_utils.registerFunction("ch30_preloop", _em_cal_on_ch30_preloop)
     except Exception:
         pass
 
@@ -362,15 +450,6 @@ init 5 python:
             ),
             restartBlacklist=True
         )
-    except Exception:
-        pass
-
-init 11 python:
-    try:
-        _cal_ev = mas_getEV("em_calendar_sync_menu")
-        if _cal_ev is not None:
-            _cal_ev.unlocked = True
-            _cal_ev.pool = True
     except Exception:
         pass
 
@@ -397,11 +476,21 @@ label em_calendar_sync_menu:
             $ renpy.say(m, em_t(u"cal.toggled_off", u"Хорошо, остановила синхронизацию календаря в MAS."))
     elif _em_cal_choice == "sync":
         python:
+            _cal_write_flag = bool(getattr(persistent, "_em_write_mas_mcal", False))
+            _cal_snap = _em_cal_collect_calendar_snapshot()
             def _manual_cal_sync():
+                rt = _em_cal_get_rt()
                 try:
-                    em_cal_send_heartbeat(focused=True)
-                    if bool(getattr(persistent, "_em_write_mas_mcal", False)):
-                        em_cal_apply_calendar_sync()
+                    em_http_request(
+                        "POST",
+                        "/api/proactive/mas-heartbeat",
+                        {"running": True, "focused": True, "calendar_snapshot": _cal_snap},
+                        timeout=4.0,
+                    )
+                    if _cal_write_flag:
+                        fetched = em_cal_fetch_calendar_sync()
+                        if fetched is not None and rt is not None:
+                            rt.set_handle("cal_pending_sync_data", fetched)
                 except Exception:
                     pass
             _mt = _emcal_th.Thread(target=_manual_cal_sync)

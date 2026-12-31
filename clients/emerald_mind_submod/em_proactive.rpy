@@ -8,16 +8,28 @@ init 10 python:
     import threading as _em_th
     import time as _em_time
 
+    try:
+        import em_runtime as _em_pro_rt
+    except ImportError:
+        _em_pro_rt = None
+
+    def _em_pro_get_rt():
+        global _em_pro_rt
+        if _em_pro_rt is None:
+            try:
+                import em_runtime as _em_pro_rt
+            except ImportError:
+                return None
+        return _em_pro_rt
+
     mas_ai_next_proactive_time = None
     mas_ai_unanswered_streak = 0
     mas_ai_last_mouse_pos = None
     mas_ai_last_user_activity = _em_time.time()
     mas_ai_last_mouse_check_time = 0.0
     mas_ai_last_telemetry_time = 0.0
-    mas_ai_telemetry_worker = None
 
     _em_last_light_sync_ts = 0.0
-    _em_last_free_mem_ts = _em_time.time()
     _em_sync_busy = False
     _em_exit_dispatched = False
     _em_start_dispatched = False
@@ -80,10 +92,6 @@ init 10 python:
             em_http_request("POST", "/api/mas/sync_save", {"relationship": {"player_name": player_name, "affection": affection, "session_minutes": sess_min}}, timeout=4.0)
         finally:
             _em_sync_busy = False
-            try:
-                renpy.restart_interaction()
-            except Exception:
-                pass
 
     def _em_start_daemon(target_fn):
         t = _em_th.Thread(target=target_fn)
@@ -114,18 +122,16 @@ init 10 python:
             "native_lines": mas_ai_collect_native_history(6), "pending_exit": getattr(persistent, "_em_pending_session_exit", None),
         }
         def _worker():
-            store._em_transport_busy = True
+            rt = _em_pro_get_rt()
             try:
                 code, _ = em_http_request("POST", "/api/session/mas-event", payload, timeout=4.0)
-                if 200 <= code < 300:
-                    persistent._em_pending_session_exit = None
-                    persistent._mas_ai_pending_session_exit = None
-            finally:
-                store._em_transport_busy = False
-                try:
-                    renpy.restart_interaction()
-                except Exception:
-                    pass
+                if 200 <= code < 300 and rt is not None:
+                    rt.enqueue_main("set_persistent", {
+                        "_em_pending_session_exit": None,
+                        "_mas_ai_pending_session_exit": None,
+                    })
+            except Exception:
+                pass
         _em_start_daemon(_worker)
 
     def em_dispatch_session_exit(trigger_label=None):
@@ -161,46 +167,38 @@ init 10 python:
 
     @store.mas_submod_utils.functionplugin("ch30_preloop", priority=-30)
     def em_ch30_preloop_startup():
-        global _em_last_light_sync_ts
+        global _em_last_light_sync_ts, _em_last_greeting_label
         em_migrate_legacy_persistent()
         store._mas_ai_dialogue_active = False
         store._mas_ai_dialogue_source = None
         _em_last_light_sync_ts = _em_time.time()
+        _em_last_greeting_label = em_to_unicode(getattr(store, "selected_greeting", None) or getattr(store.mas_submod_utils, "last_label", None) or u"")
         if mas_ai_next_proactive_time is None:
             mas_ai_reset_proactive_timer(min_delay=300, max_delay=600)
         _em_start_daemon(_em_light_sync_save_worker)
         _em_dispatch_session_start_async()
 
-    _em_prev_label_cb = getattr(config, "label_callback", None)
-
-    def _em_session_label_callback(name, abnormal):
-        global _em_last_farewell_label, _em_last_farewell_prompt, _em_last_greeting_label
-        if callable(_em_prev_label_cb):
-            _em_prev_label_cb(name, abnormal)
+    def _em_track_farewell_from_submod_utils():
+        global _em_last_farewell_label, _em_last_farewell_prompt
         try:
-            lname = em_to_unicode(name)
+            last_lbl = em_to_unicode(getattr(store.mas_submod_utils, "last_label", None) or getattr(store.mas_submod_utils, "current_label", None) or u"")
+            if not last_lbl:
+                return
             evh = getattr(store, "evhand", None)
             fare_db = (getattr(evh, "farewell_database", None) if evh is not None else None) or {}
-            gre_db = (getattr(evh, "greeting_database", None) if evh is not None else None) or {}
-            if lname.startswith(u"bye_") or lname in fare_db or lname in (u"mtrigger_leave", u"mtrigger_takeout"):
-                _em_last_farewell_label = lname
-                ev = fare_db.get(lname) if hasattr(fare_db, "get") else None
+            if last_lbl.startswith(u"bye_") or last_lbl in fare_db:
+                _em_last_farewell_label = last_lbl
+                ev = fare_db.get(last_lbl) if hasattr(fare_db, "get") else None
                 _em_last_farewell_prompt = em_to_unicode(getattr(ev, "prompt", None) if ev is not None else None)
-            elif lname in (u"ch30_loop", u"ch30_visual_skip", u"prompt_menu_end"):
-                _em_last_farewell_label, _em_last_farewell_prompt = None, u""
-                if lname == u"ch30_loop" and getattr(store, "_mas_ai_dialogue_active", False):
-                    if (not mas_ai_has_queued_dialogue_event()) and not any(renpy.get_screen(s) for s in ("mas_ai_voice_input", "em_input_screen", "mas_input_screen", "input")):
-                        mas_ai_set_dialogue_active(False)
-            if lname.startswith(u"greeting_") or lname in gre_db:
-                _em_last_greeting_label = lname
-            if lname in (u"_quit", u"quit"):
-                em_dispatch_session_exit(trigger_label=lname)
         except Exception:
             pass
 
-    config.label_callback = _em_session_label_callback
-    if hasattr(config, "quit_callbacks") and em_dispatch_session_exit not in config.quit_callbacks:
-        config.quit_callbacks.append(em_dispatch_session_exit)
+    def _em_quit_cb_wrapper():
+        _em_track_farewell_from_submod_utils()
+        em_dispatch_session_exit(trigger_label="quit_callback")
+
+    if hasattr(config, "quit_callbacks") and _em_quit_cb_wrapper not in config.quit_callbacks:
+        config.quit_callbacks.append(_em_quit_cb_wrapper)
 
     def _em_send_client_telemetry_worker():
         base_url = em_backend_url()
@@ -216,9 +214,14 @@ init 10 python:
 
     @store.mas_submod_utils.functionplugin("ch30_loop", priority=-150)
     def mas_ai_proactive_ch30_hook():
-        global mas_ai_next_proactive_time, mas_ai_last_telemetry_time, mas_ai_telemetry_worker, _em_last_light_sync_ts, _em_last_free_mem_ts
+        global mas_ai_next_proactive_time, mas_ai_last_telemetry_time, _em_last_light_sync_ts
+        if hasattr(store, "mas_ai_drain_main_queue"):
+            store.mas_ai_drain_main_queue()
         mas_ai_update_activity()
         now = _em_time.time()
+        if getattr(store, "_mas_ai_dialogue_active", False):
+            if (not mas_ai_has_queued_dialogue_event()) and not any(renpy.get_screen(s) for s in ("mas_ai_voice_input", "em_input_screen", "mas_input_screen", "input")):
+                mas_ai_set_dialogue_active(False)
         if (not _em_sync_busy) and (now - _em_last_light_sync_ts) >= 1800.0:
             _em_last_light_sync_ts = now
             _em_start_daemon(_em_light_sync_save_worker)
@@ -226,12 +229,8 @@ init 10 python:
             if mas_ai_next_proactive_time is not None:
                 mas_ai_reset_proactive_timer(preserve_streak=True)
             return
-        if getattr(store.hkb_button, "talk_enabled", False) and (now - _em_last_free_mem_ts) >= 600.0:
-            _em_last_free_mem_ts = now
-            try:
-                renpy.free_memory()
-            except Exception:
-                pass
+        if bool(getattr(getattr(store, "mas_globals", None), "in_idle_mode", False)):
+            return
         if hasattr(store, "mas_ai_sync_wake_word_async"):
             store.mas_ai_sync_wake_word_async()
         if hasattr(store, "mas_ai_has_inbox_item") and store.mas_ai_has_inbox_item():
@@ -239,9 +238,13 @@ init 10 python:
                 return MASEventList.push("monika_ai_voice_inbox_event")
         if getattr(persistent, "_em_telemetry_heartbeat_enabled", True) and not mas_ai_is_player_afk():
             hb_iv = max(30, int(getattr(persistent, "_em_telemetry_heartbeat_interval", 60) or 60))
-            if (now - mas_ai_last_telemetry_time) >= hb_iv and (mas_ai_telemetry_worker is None or not mas_ai_telemetry_worker.is_alive()):
-                mas_ai_telemetry_worker = MasAiWorkerThread(_em_send_client_telemetry_worker)
-                mas_ai_telemetry_worker.start()
+            rt = _em_pro_get_rt()
+            tel_w = rt.get_handle("telemetry_worker") if rt is not None else None
+            if (now - mas_ai_last_telemetry_time) >= hb_iv and (tel_w is None or not tel_w.is_alive()):
+                tel_w = MasAiWorkerThread(_em_send_client_telemetry_worker)
+                if rt is not None:
+                    rt.set_handle("telemetry_worker", tel_w)
+                tel_w.start()
                 mas_ai_last_telemetry_time = now
         if (not getattr(persistent, "_em_proactive_enabled", True)) or mas_ai_is_player_afk() or (not mas_isMoniNormal(higher=True)):
             return
@@ -267,16 +270,11 @@ init 5 python:
     for _bg_lbl in ("monika_ai_proactive_event", "monika_ai_voice_inbox_event"):
         addEvent(Event(persistent.event_database, eventlabel=_bg_lbl, pool=False, random=False, unlocked=False, rules={"no_unlock": None}), restartBlacklist=True)
 
-init 11 python:
-    for _ev_lbl in ("monika_ai_ask_thoughts", "monika_ai_spaceroom_chat", "monika_ai_our_memories", "monika_ai_open_dashboard"):
-        _ev = mas_getEV(_ev_lbl)
-        if _ev is not None:
-            _ev.unlocked = True
-            _ev.pool = True
-
 init 15 python:
     def mas_ai_prepare_spaceroom_chat():
         if not getattr(store.hkb_button, "talk_enabled", False):
+            return
+        if bool(getattr(getattr(store, "mas_globals", None), "in_idle_mode", False)):
             return
         mas_ai_log_action("client.idle_button.chat", details={"source": "hkb_overlay"})
         mas_ai_set_dialogue_active(True, source="player")
@@ -284,15 +282,17 @@ init 15 python:
             MASEventList.push("monika_ai_spaceroom_chat")
 
     def mas_ai_tick_voice_inbox():
-        """Timer callback in idle overlay: strictly returns None."""
+        """Timer callback in idle overlay: strictly returns None, never calls renpy.jump."""
+        if hasattr(store, "mas_ai_drain_main_queue"):
+            store.mas_ai_drain_main_queue()
         if hasattr(store, "mas_ai_poll_file_drop_queue"):
             store.mas_ai_poll_file_drop_queue(open_chat_if_idle=True)
-        if getattr(store.hkb_button, "talk_enabled", False) and (not mas_ai_is_dialogue_active()):
+        in_idle_mode = bool(getattr(getattr(store, "mas_globals", None), "in_idle_mode", False))
+        if getattr(store.hkb_button, "talk_enabled", False) and (not in_idle_mode) and (not mas_ai_is_dialogue_active()):
             if hasattr(store, "mas_ai_has_inbox_item") and store.mas_ai_has_inbox_item():
                 if not any(renpy.get_screen(s) for s in ("mas_input_screen", "em_input_screen", "mas_ai_voice_input", "input")):
                     if not mas_inEVL("monika_ai_voice_inbox_event"):
                         MASEventList.push("monika_ai_voice_inbox_event", skipeval=True)
-                        renpy.jump("ch30_loop")
         return None
 
     if "mas_ai_idle_chat_button" not in config.overlay_screens:
@@ -475,6 +475,8 @@ label monika_ai_open_dashboard:
     $ mas_ai_set_dialogue_active(False)
     return
 label monika_ai_our_memories:
+    $ renpy.dynamic("player_reply")
+    $ player_reply = u""
     $ mas_ai_set_dialogue_active(True, source="player")
     $ _pro_pl = mas_ai_prepare_for_renpy(getattr(persistent, "playername", u""))
     $ renpy.show("monika 1ekbfa")

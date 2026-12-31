@@ -24,7 +24,24 @@ init 11 python:
         _em_rm_urllib2 = None
         _em_rm_urllib = None
 
-    _em_rm_lock = _em_rm_threading.Lock()
+    try:
+        import em_runtime as _em_rm_rt
+    except ImportError:
+        _em_rm_rt = None
+
+    def _em_rm_get_rt():
+        global _em_rm_rt
+        if _em_rm_rt is None:
+            try:
+                import em_runtime as _em_rm_rt
+            except ImportError:
+                return None
+        return _em_rm_rt
+
+    def _em_rm_enqueue_store(updates):
+        rt = _em_rm_get_rt()
+        if rt is not None and updates:
+            rt.enqueue_main("set_store", updates)
 
     def _em_rm_to_unicode(val):
         if val is None:
@@ -98,18 +115,25 @@ init 11 python:
                 except Exception:
                     pass
 
-    def _em_rm_apply_state(data):
+    def _em_rm_build_state_updates(data):
         if not hasattr(data, "get"):
-            return
-        store._mas_ai_rm_status = _em_rm_to_unicode(data.get("status") or "stopped")
-        store._mas_ai_rm_source = _em_rm_to_unicode(data.get("source") or "")
-        store._mas_ai_rm_title = _em_rm_to_unicode(data.get("title") or "")
-        store._mas_ai_rm_artist = _em_rm_to_unicode(data.get("artist") or "")
+            return {}
+        updates = {
+            "_mas_ai_rm_status": _em_rm_to_unicode(data.get("status") or "stopped"),
+            "_mas_ai_rm_source": _em_rm_to_unicode(data.get("source") or ""),
+            "_mas_ai_rm_title": _em_rm_to_unicode(data.get("title") or ""),
+            "_mas_ai_rm_artist": _em_rm_to_unicode(data.get("artist") or ""),
+            "_mas_ai_rm_error": u"",
+        }
         try:
-            store._mas_ai_rm_volume = max(0, min(100, int(data.get("volume", 55))))
+            updates["_mas_ai_rm_volume"] = max(0, min(100, int(data.get("volume", 55))))
         except Exception:
             pass
-        store._mas_ai_rm_error = u""
+        return updates
+
+    def _em_rm_apply_state(data):
+        for sk, sv in _em_rm_build_state_updates(data).items():
+            setattr(store, sk, sv)
 
     def _em_rm_mute_mas_bgm():
         try:
@@ -121,16 +145,17 @@ init 11 python:
         except Exception:
             pass
 
-    def _em_rm_refresh_ui():
-        try:
-            renpy.restart_interaction()
-        except Exception:
-            pass
-
     def _em_rm_spawn(fn):
         t = _em_rm_threading.Thread(target=fn)
         t.daemon = True
         t.start()
+
+    def mas_ai_rm_tick():
+        drain_fn = getattr(store, "mas_ai_drain_main_queue", None)
+        if callable(drain_fn):
+            drain_fn()
+        mas_ai_rm_refresh_async(force=False)
+        return None
 
     def mas_ai_rm_refresh_async(force=False):
         now = _em_rm_time.time()
@@ -139,10 +164,12 @@ init 11 python:
         store._mas_ai_rm_last_poll = now
 
         def _worker():
-            code, data = _em_rm_request("GET", "/api/music/status", timeout=4.0)
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-                _em_rm_refresh_ui()
+            try:
+                code, data = _em_rm_request("GET", "/api/music/status", timeout=4.0)
+                if code == 200 and hasattr(data, "get"):
+                    _em_rm_enqueue_store(_em_rm_build_state_updates(data))
+            except Exception:
+                pass
 
         _em_rm_spawn(_worker)
 
@@ -150,15 +177,21 @@ init 11 python:
         store._mas_ai_rm_busy = True
         store._mas_ai_rm_error = u""
         _em_rm_mute_mas_bgm()
+        err_msg = em_t(u"rm.err_subwave", u"Не удалось запустить SubWave")
 
         def _worker():
-            code, data = _em_rm_request("POST", "/api/music/play", payload={"source": "subwave"}, timeout=8.0)
-            store._mas_ai_rm_busy = False
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-            else:
-                store._mas_ai_rm_error = em_t(u"rm.err_subwave", u"Не удалось запустить SubWave")
-            _em_rm_refresh_ui()
+            updates = {"_mas_ai_rm_busy": False}
+            try:
+                code, data = _em_rm_request("POST", "/api/music/play", payload={"source": "subwave"}, timeout=8.0)
+                if code == 200 and hasattr(data, "get"):
+                    updates.update(_em_rm_build_state_updates(data))
+                else:
+                    updates["_mas_ai_rm_error"] = err_msg
+            except Exception:
+                updates["_mas_ai_rm_error"] = err_msg
+            finally:
+                updates["_mas_ai_rm_busy"] = False
+                _em_rm_enqueue_store(updates)
 
         _em_rm_spawn(_worker)
 
@@ -173,25 +206,31 @@ init 11 python:
         store._mas_ai_rm_busy = True
         store._mas_ai_rm_error = u""
         _em_rm_mute_mas_bgm()
+        err_msg = em_t(u"rm.err_track", u"Не удалось запустить трек")
 
         def _worker():
-            code, data = _em_rm_request(
-                "POST",
-                "/api/music/play",
-                payload={
-                    "source": "navidrome",
-                    "track_id": tid,
-                    "title": title,
-                    "artist": artist,
-                },
-                timeout=8.0,
-            )
-            store._mas_ai_rm_busy = False
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-            else:
-                store._mas_ai_rm_error = em_t(u"rm.err_track", u"Не удалось запустить трек")
-            _em_rm_refresh_ui()
+            updates = {"_mas_ai_rm_busy": False}
+            try:
+                code, data = _em_rm_request(
+                    "POST",
+                    "/api/music/play",
+                    payload={
+                        "source": "navidrome",
+                        "track_id": tid,
+                        "title": title,
+                        "artist": artist,
+                    },
+                    timeout=8.0,
+                )
+                if code == 200 and hasattr(data, "get"):
+                    updates.update(_em_rm_build_state_updates(data))
+                else:
+                    updates["_mas_ai_rm_error"] = err_msg
+            except Exception:
+                updates["_mas_ai_rm_error"] = err_msg
+            finally:
+                updates["_mas_ai_rm_busy"] = False
+                _em_rm_enqueue_store(updates)
 
         _em_rm_spawn(_worker)
 
@@ -200,20 +239,23 @@ init 11 python:
         endpoint = "/api/music/resume" if is_paused else "/api/music/pause"
 
         def _worker():
-            code, data = _em_rm_request("POST", endpoint, payload={}, timeout=5.0)
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-                _em_rm_refresh_ui()
+            try:
+                code, data = _em_rm_request("POST", endpoint, payload={}, timeout=5.0)
+                if code == 200 and hasattr(data, "get"):
+                    _em_rm_enqueue_store(_em_rm_build_state_updates(data))
+            except Exception:
+                pass
 
         _em_rm_spawn(_worker)
 
     def mas_ai_rm_stop(silent=False):
         def _worker():
-            code, data = _em_rm_request("POST", "/api/music/stop", payload={}, timeout=5.0)
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-                if not silent:
-                    _em_rm_refresh_ui()
+            try:
+                code, data = _em_rm_request("POST", "/api/music/stop", payload={}, timeout=5.0)
+                if code == 200 and hasattr(data, "get"):
+                    _em_rm_enqueue_store(_em_rm_build_state_updates(data))
+            except Exception:
+                pass
 
         _em_rm_spawn(_worker)
 
@@ -223,10 +265,12 @@ init 11 python:
         store._mas_ai_rm_volume = nxt
 
         def _worker():
-            code, data = _em_rm_request("POST", "/api/music/volume", payload={"volume": nxt}, timeout=5.0)
-            if code == 200 and hasattr(data, "get"):
-                _em_rm_apply_state(data)
-                _em_rm_refresh_ui()
+            try:
+                code, data = _em_rm_request("POST", "/api/music/volume", payload={"volume": nxt}, timeout=5.0)
+                if code == 200 and hasattr(data, "get"):
+                    _em_rm_enqueue_store(_em_rm_build_state_updates(data))
+            except Exception:
+                pass
 
         _em_rm_spawn(_worker)
 
@@ -238,24 +282,30 @@ init 11 python:
         store._mas_ai_rm_query = q
         store._mas_ai_rm_busy = True
         store._mas_ai_rm_error = u""
+        err_urllib = em_t(u"rm.err_urllib", u"urllib недоступен")
+        err_not_found = em_t(u"rm.err_not_found", u"Ничего не найдено")
+        err_search = em_t(u"rm.err_search", u"Ошибка поиска Navidrome")
 
         def _worker():
-            if _em_rm_urllib is None:
-                store._mas_ai_rm_busy = False
-                store._mas_ai_rm_error = em_t(u"rm.err_urllib", u"urllib недоступен")
-                _em_rm_refresh_ui()
-                return
-            qs = _em_rm_urllib.urlencode({"q": q.encode("utf-8"), "limit": 12})
-            code, data = _em_rm_request("GET", "/api/music/search?" + qs, timeout=8.0)
-            store._mas_ai_rm_busy = False
-            if code == 200 and hasattr(data, "get"):
-                tracks = data.get("tracks") or []
-                store._mas_ai_rm_results = list(tracks)
-                if not tracks:
-                    store._mas_ai_rm_error = em_t(u"rm.err_not_found", u"Ничего не найдено")
-            else:
-                store._mas_ai_rm_error = em_t(u"rm.err_search", u"Ошибка поиска Navidrome")
-            _em_rm_refresh_ui()
+            updates = {"_mas_ai_rm_busy": False}
+            try:
+                if _em_rm_urllib is None:
+                    updates["_mas_ai_rm_error"] = err_urllib
+                    return
+                qs = _em_rm_urllib.urlencode({"q": q.encode("utf-8"), "limit": 12})
+                code, data = _em_rm_request("GET", "/api/music/search?" + qs, timeout=8.0)
+                if code == 200 and hasattr(data, "get"):
+                    tracks = data.get("tracks") or []
+                    updates["_mas_ai_rm_results"] = list(tracks)
+                    if not tracks:
+                        updates["_mas_ai_rm_error"] = err_not_found
+                else:
+                    updates["_mas_ai_rm_error"] = err_search
+            except Exception:
+                updates["_mas_ai_rm_error"] = err_search
+            finally:
+                updates["_mas_ai_rm_busy"] = False
+                _em_rm_enqueue_store(updates)
 
         _em_rm_spawn(_worker)
 
@@ -332,7 +382,7 @@ screen mas_ai_room_music_overlay():
     zorder 210
 
     if renpy.get_screen("music_menu"):
-        timer 2.0 repeat True action Function(mas_ai_rm_refresh_async)
+        timer 2.0 repeat True action Function(mas_ai_rm_tick, _update_screens=False)
         on "show" action Function(mas_ai_rm_refresh_async, True)
 
         frame:
@@ -416,7 +466,7 @@ screen mas_ai_room_music_overlay():
                         padding (8, 5)
                         xsize 410
                         input:
-                            value VariableInputValue("_mas_ai_rm_query")
+                            value VariableInputValue("_mas_ai_rm_query", default=False)
                             length 80
                             color "#FFFFFF"
                             size 17
